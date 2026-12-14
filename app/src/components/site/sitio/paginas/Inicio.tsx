@@ -137,7 +137,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
                       <ArrowUpRight size={20} className="text-slate-400 transition-all group-hover:text-indigo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </div>
                     <p className="mt-5 text-[15px] leading-[1.75] text-slate-600">{a.resumen}</p>
-                    <ul className="mt-8 pt-8 border-t border-slate-100 space-y-3.5 text-sm leading-relaxed text-slate-500">
+                    <ul className="mt-9 space-y-3.5 text-sm leading-relaxed text-slate-500">
                       {a.servicios.slice(0, 3).map((s) => <li key={s} className="flex gap-3"><span aria-hidden className="mt-[0.7rem] h-px w-3 bg-slate-400 shrink-0" />{s}</li>)}
                     </ul>
                   </Link>
