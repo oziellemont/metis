@@ -18,8 +18,11 @@ body { font-feature-settings: "tnum" 1; }
 .th { @apply text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400 px-3 py-2; }
 .td { @apply px-3 py-3 text-sm align-middle; }
 
+.solo-print { display: none; }
 @media print {
   .no-print { display: none !important; }
+  .solo-print { display: block !important; }
+  .sitio-oculto { opacity: 1 !important; transform: none !important; }
   body { background: white; }
   .card { box-shadow: none; border: 1px solid #e5e7eb; }
 }
