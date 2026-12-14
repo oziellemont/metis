@@ -4,7 +4,7 @@
  */
 import { INTERESES, type InteresId } from "@/components/site/sitio/contenido";
 
-export interface Contacto { nombre: string; correo: string; empresa: string; puesto: string; tamano: string; interes: InteresId; mensaje: string }
+export interface Contacto { nombre: string; correo: string; empresa: string; puesto: string; tamano: string; interes: InteresId; mensaje: string; idioma: "es" | "en" }
 
 export const TAMANOS = ["Menos de 50", "50 a 200", "201 a 500", "501 a 1,500", "Más de 1,500"] as const;
 
@@ -26,6 +26,7 @@ export function validaContacto(raw: Record<string, unknown>): { ok: true; datos:
     tamano: TAMANOS.includes(raw.tamano as (typeof TAMANOS)[number]) ? (raw.tamano as string) : "",
     interes: interesValido(raw.interes),
     mensaje: limpia(raw.mensaje, 4000),
+    idioma: raw.idioma === "en" ? "en" : "es",
   };
   const errores: Record<string, string> = {};
   if (datos.nombre.length < 2) errores.nombre = "Escribe tu nombre.";
@@ -40,6 +41,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export function correoContacto(d: Contacto): { subject: string; html: string; text: string } {
   const interes = INTERESES.find((i) => i.id === d.interes)?.label ?? "Contacto";
   const filas: [string, string][] = [["Nombre", d.nombre], ["Correo", d.correo], ["Empresa", d.empresa], ["Puesto", d.puesto || "Sin indicar"], ["Tamaño", d.tamano || "Sin indicar"], ["Interés", interes]];
+  if (d.idioma === "en") filas.push(["Idioma", "Inglés (escribió desde la versión en inglés del sitio)"]);
   const subject = `${interes} · ${d.empresa}`.slice(0, 180);
   const html = `<div style="font-family:Poppins,Arial,sans-serif;max-width:600px;color:#171A3A">
 <p style="font-size:18px;font-weight:600;margin:0 0 16px">Nuevo mensaje desde metisalign.mx</p>
