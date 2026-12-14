@@ -195,4 +195,12 @@ describe("inglés con estándar editorial", () => {
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_TERMINOLOGY.md"))).toBe(true);
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "AUDITORIA_INGLES_2026-12.md"))).toBe(true);
   });
+  it("el lema aprobado aparece sólo en el pie de página en inglés", () => {
+    const pie = readFileSync(join(__dirname, "..", "components", "site", "sitio", "Pie.tsx"), "utf8");
+    const lema = "Strategy by design. Alignment by people. Growth by execution.";
+    const en = pie.slice(pie.indexOf("  en: {"));
+    const es = pie.slice(pie.indexOf("  es: {"), pie.indexOf("  en: {"));
+    expect(en).toContain(lema);
+    expect(es).not.toContain(lema);
+  });
 });

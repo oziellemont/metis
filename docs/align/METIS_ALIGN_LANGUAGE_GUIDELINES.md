@@ -84,6 +84,6 @@ The English version is part of the definition of done. It is not a follow-up tas
 - [ ] Checked at 1440, 768, and 390 px wide, with no overflow or awkward wrapping.
 - [ ] The Spanish version is unchanged (or the change is intentional and reviewed).
 
-## 8. Brand line under review (not yet in use)
+## 8. Brand line (approved)
 
-"Strategy by design. Alignment by people. Growth by execution." is a proposed positioning line. It is not part of the site until leadership approves it. See the proposal in `docs/align/AUDITORIA_INGLES_2026-12.md`.
+"Strategy by design. Alignment by people. Growth by execution." is the approved English positioning line. On the site it appears only in the English footer, below the firm description. Do not use it in heroes, where it would compete with the approved headlines, and do not translate it word for word into Spanish. It may also be used in proposals, presentations, and email signatures in English.
