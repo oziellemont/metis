@@ -163,14 +163,16 @@ El glosario de `METIS_ALIGN_TERMINOLOGY.md` ya sirve como base para ese proyecto
 - El HTML que entrega el servidor declara `lang="es-MX"` y el idioma se corrige en el navegador al cargar las páginas en inglés. Los metadatos SEO sí salen en inglés desde el servidor.
 - Las respuestas guardadas del formulario y del Índice conservan sus valores internos en español para no alterar reportes ni la calificación.
 
-## 6. Propuesta de tagline (no implementada)
+## 6. Tagline (aprobado e implementado)
 
 > **Strategy by design. Alignment by people. Growth by execution.**
 
-La frase sigue la estructura de las tres áreas de práctica (Strategy, Strategic Alignment, Growth) y funciona como firma de marca. Opciones de uso, sujetas a aprobación:
+La frase sigue la estructura de las tres áreas de práctica (Strategy, Strategic Alignment, Growth) y funciona como firma de marca. Opciones de uso propuestas:
 
 1. Debajo de la descripción del pie de página en inglés, como firma discreta.
 2. En el cierre de la página de Soluciones, antes del botón de propuesta.
 3. En presentaciones, propuestas y firmas de correo, fuera del sitio.
 
-No se recomienda usarla en el hero, porque competiría con el titular aprobado «Turning strategy into growth.». No se agregó al sitio.
+No se recomienda usarla en el hero, porque competiría con el titular aprobado «Turning strategy into growth.».
+
+**Decisión:** Oziel aprobó la opción 1. La frase se muestra solo en el pie de página de las páginas en inglés, debajo de la descripción de la firma. El pie en español no cambia.

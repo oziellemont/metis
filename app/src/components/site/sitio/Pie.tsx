@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { RUTAS, propuestaHref, demoHref, type Idioma } from "./idioma";
 
-const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: string; ciudad: string; derechos: string; lema: string }> = {
+const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: string; ciudad: string; derechos: string; lema: string; firma?: string }> = {
   es: {
     columnas: [
       ["Firma", [["Inicio", RUTAS.inicio.es], ["Soluciones", RUTAS.soluciones.es], ["Plataforma", RUTAS.plataforma.es], ["Contacto", RUTAS.contacto.es]]],
@@ -25,6 +25,7 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: strin
     ciudad: "Monterrey, N.L., Mexico",
     derechos: "© 2026 mêtis. All rights reserved.",
     lema: "Strategy · Alignment · Growth",
+    firma: "Strategy by design. Alignment by people. Growth by execution.",
   },
 };
 
@@ -37,6 +38,7 @@ export function Pie({ idioma = "es" }: { idioma?: Idioma }) {
           <div className="max-w-sm">
             <Logo variant="mono" height={28} />
             <p className="mt-5 text-sm leading-relaxed">{t.texto}</p>
+            {t.firma && <p className="mt-4 text-sm font-medium leading-relaxed text-white">{t.firma.split(". ").map((f, i, a) => <span key={f} className="block">{i < a.length - 1 ? `${f}.` : f}</span>)}</p>}
             <p className="mt-5 text-sm"><a href={`mailto:${CONTACT_EMAIL}`} className="text-white hover:underline underline-offset-4">{CONTACT_EMAIL}</a><br />{t.ciudad}</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
