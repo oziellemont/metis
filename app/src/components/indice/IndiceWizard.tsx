@@ -102,7 +102,7 @@ export function IndiceWizard() {
     <section className="pt-8">
       <div className="no-print flex flex-wrap items-center gap-2 mb-6">
         <button className="btn-ghost" onClick={() => window.print()}><Printer size={14} /> Descargar PDF</button>
-        <a className="btn-primary" href="mailto:hola@metisalign.mx?subject=Revisar%20mi%20%C3%8Dndice%20de%20Alineaci%C3%B3n"><CalendarCheck size={14} /> Agendar revisión de 45 min sin costo</a>
+        <a className="btn-primary" href="/contacto?interes=indice"><CalendarCheck size={14} /> Agendar revisión de 45 min sin costo</a>
         {mode === "local" && <span className="text-xs text-slate-400 ml-auto">Modo demo: el lead se guardó localmente (sin Supabase).</span>}
       </div>
 

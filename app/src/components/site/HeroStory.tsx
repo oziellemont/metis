@@ -92,7 +92,7 @@ function Dato() {
   return (
     <div>
       <div className="rounded-xl bg-white border border-slate-100 p-3">
-        <div className="flex items-center justify-between text-[11px]"><span className="font-semibold text-ink">OTIF · Región Norte</span><span className="chip bg-indigo-soft text-indigo !text-[10px]">Owner: Diego</span></div>
+        <div className="flex items-center justify-between text-[11px]"><span className="font-semibold text-ink">OTIF · Región Norte</span><span className="chip bg-indigo-soft text-indigo !text-[10px]">Responsable: Diego</span></div>
         <div className="mt-2 flex items-center gap-2">
           <div className={clsx("flex-1 rounded-lg border px-2.5 py-1.5 text-[12px] tabular-nums transition-colors", done ? "border-mint/50 bg-mint-soft/40" : "border-indigo/30 ring-2 ring-indigo/10")}>
             {q}<span className={clsx("inline-block w-px h-3 bg-indigo align-middle", done ? "opacity-0" : "animate-pulse")} />%

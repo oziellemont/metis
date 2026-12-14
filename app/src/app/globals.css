@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -103,3 +103,11 @@ body { font-feature-settings: "tnum" 1; }
 @keyframes bank-wave { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
 .bank-wave { animation: bank-wave .9s ease-in-out infinite; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .ops-pin, .ops-pulse, .ops-bar, .bank-wave { animation: none; } }
+
+/* Sitio público mêtis align: aparición discreta al bajar (sin movimiento si la persona lo pide). */
+@keyframes sitio-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.sitio-oculto { opacity: 0; }
+.sitio-in { animation: sitio-in .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes sitio-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+.sitio-zoom { animation: sitio-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .sitio-oculto { opacity: 1; } .sitio-in, .sitio-zoom { animation: none; } }

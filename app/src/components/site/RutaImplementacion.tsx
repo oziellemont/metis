@@ -6,11 +6,11 @@
 import { useEffect, useRef, useState } from "react";
 
 const STEPS: [string, string, string][] = [
-  ["1–3", "Diagnóstico", "Entrevistas, KPIs actuales e Índice de Alineación."],
-  ["3–6", "Diseño estratégico", "MEGA, líneas de acción, KPIs y proyectos."],
-  ["6–8", "Cascadeo y metas", "Alcances, Owners, Contributors y metas."],
+  ["1–3", "Diagnóstico", "Entrevistas, indicadores actuales e Índice de Alineación."],
+  ["3–6", "Diseño estratégico", "Gran meta, líneas de acción, indicadores y proyectos."],
+  ["6–8", "Cascadeo y metas", "Objetivos por área, responsables y metas."],
   ["8–10", "Configuración y capacitación", "Plataforma lista, carga inicial y Academia."],
-  ["10–12", "Primer cierre y ritmo", "Primer cierre mensual y sesiones WTW / WTM."],
+  ["10–12", "Primer cierre y ritmo", "Primer cierre mensual y sesiones de seguimiento."],
 ];
 const STEP_MS = 280;
 

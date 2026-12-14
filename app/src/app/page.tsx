@@ -1,113 +1,165 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { PRICE_TIERS } from "@/lib/billing";
-import { ArrowRight, Check, GitBranch, Link2, CalendarClock, Scale, ShieldCheck, Sparkles } from "lucide-react";
-import { SiteNav, SiteFooter } from "@/components/site/SiteNav";
-import { HeroStory } from "@/components/site/HeroStory";
-import { RutaImplementacion } from "@/components/site/RutaImplementacion";
+import { ArrowUpRight } from "lucide-react";
+import { Encabezado } from "@/components/site/sitio/Encabezado";
+import { Pie } from "@/components/site/sitio/Pie";
+import { Aparece } from "@/components/site/sitio/Aparece";
+import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "@/components/site/sitio/piezas";
+import { AREAS, ENFOQUE, RETOS, PROPUESTA_HREF, DEMO_HREF } from "@/components/site/sitio/contenido";
 
-export default function Landing() {
+export const metadata: Metadata = {
+  title: { absolute: "mêtis · Strategy, Strategic Alignment & Growth" },
+  description: "Firma de consultoría en estrategia, alineación estratégica y crecimiento. Diseñamos la estrategia contigo, la llevamos al trabajo de cada persona y sostenemos el ritmo que la convierte en resultados.",
+};
+
+export default function Inicio() {
   return (
     <>
-      <div className="bg-gradient-to-br from-[#141735] via-[#1E1A5E] to-[#2B1F8A] text-white">
-        <SiteNav dark />
-        <section className="mx-auto max-w-6xl px-6 pt-14 pb-24 grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="chip bg-white/10 text-white/90">Plataforma SaaS + Consultoría en Alineación y Growth</span>
-            <h1 className="mt-5 text-4xl leading-[1.2] sm:text-5xl sm:leading-[1.2] font-semibold tracking-tight">Que toda tu empresa empuje hacia el mismo lado.</h1>
-            <p className="mt-5 text-lg text-white/75 max-w-xl">mêtis convierte la estrategia de tu empresa en objetivos, KPIs y proyectos claros para cada área y cada persona, medidos mes a mes.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/indice" className="btn bg-mint text-white hover:bg-mint-light !px-5 !py-3">Mide tu Índice de Alineación <ArrowRight size={16} /></Link>
-              <Link href="/inicio" className="btn bg-white/10 text-white hover:bg-white/20 !px-5 !py-3">Ver la plataforma en demo</Link>
-            </div>
-            <p className="mt-4 text-xs text-white/50">Gratis · 6 minutos · resultado inmediato en PDF</p>
-          </div>
-          <HeroStory />
-        </section>
-      </div>
+      <Encabezado sobreFoto />
+      <main id="contenido">
+        <Portada
+          foto="/sitio/cumbres-rosa.webp"
+          alt="Cordillera nevada al atardecer"
+          posicion="center 70%"
+          etiqueta="Strategy · Strategic Alignment · Growth"
+          titulo={<>Estrategia que se convierte en <strong className="font-semibold">crecimiento.</strong></>}
+          texto="Diseñamos contigo la estrategia, la llevamos al trabajo de cada persona y sostenemos el ritmo que la convierte en resultados, mes a mes."
+          acciones={<>
+            <BotonPrincipal href={PROPUESTA_HREF} claro>Solicita una propuesta</BotonPrincipal>
+            <BotonSecundario href="/indice" claro>Mide tu Índice de Alineación</BotonSecundario>
+          </>}
+        />
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="max-w-2xl">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo">El reto de crecer</div>
-          <h2 className="mt-2 text-3xl font-semibold">La estrategia existe. El problema es que no baja.</h2>
-          <p className="mt-3 text-slate-600">Cuando una empresa crece, la visión del consejo y lo que hace cada colaborador el lunes por la mañana se separan. Aparecen objetivos en Excel que nadie actualiza, KPIs duplicados entre áreas y reuniones donde se discute el dato en lugar de la decisión.</p>
-        </div>
-        <div className="mt-10 grid md:grid-cols-3 gap-5">
-          {[["Metas desconectadas", "Cada área define sus objetivos por su lado y nadie puede explicar cómo su trabajo mueve el resultado de la compañía."], ["Un dato, cinco versiones", "El mismo KPI se reporta distinto en cada región o unidad de negocio. No hay un dueño claro del dato."], ["Desempeño por percepción", "Archivos por correo, cierres tardíos y bonos que se deciden sin conexión con la estrategia."]].map(([t, d]) => (
-            <div key={t} className="card p-6"><h3 className="font-semibold">{t}</h3><p className="mt-2 text-sm text-slate-600">{d}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section id="plataforma" className="bg-white border-y border-slate-100">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo">La cascada mêtis</div>
-          <h2 className="mt-2 text-3xl font-semibold max-w-2xl">De la visión del consejo al KPI de cada persona.</h2>
-          <div className="mt-10 grid lg:grid-cols-4 gap-5">
-            {[
-              [GitBranch, "Cascada conectada", "MEGA → Líneas de Acción → KPIs y proyectos por alcance → responsables. Si cambias una línea de acción, sabes exactamente qué se ve afectado."],
-              [Link2, "Un dato, una captura", "El Owner (dueño del resultado) carga el dato una vez; los Contributors se actualizan solos. Adiós a capturas duplicadas."],
-              [CalendarClock, "Ritmo de gestión automatizado", "Sesiones WTW / WTM con deck automático, comentarios previos, transcripción y compromisos con IA."],
-              [Scale, "Compensación conectada a la estrategia", "Cumplimiento ponderado por persona, con metas mínima, satisfactoria y sobresaliente aprobadas por su jefe. La base objetiva para tu bono variable."],
-            ].map(([Icon, t, d]) => { const I = Icon as React.ElementType; return (
-              <div key={t as string} className="rounded-2xl border border-slate-100 p-6"><span className="h-10 w-10 rounded-xl bg-indigo-soft text-indigo inline-flex items-center justify-center"><I size={18} /></span><h3 className="mt-4 font-semibold">{t as string}</h3><p className="mt-2 text-sm text-slate-600">{d as string}</p></div>
-            ); })}
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-500"><span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} /> 100% en la nube · datos cifrados · respaldos diarios</span><span className="inline-flex items-center gap-1.5"><Sparkles size={14} /> En español, en pesos, con acompañamiento local</span></div>
-        </div>
-      </section>
-
-      <section id="consultoria" className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid lg:grid-cols-2 gap-10 items-center">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-indigo">mêtis Growth Advisory</div>
-            <h2 className="mt-2 text-3xl font-semibold">La herramienta ordena. El acompañamiento hace crecer.</h2>
-            <p className="mt-3 text-slate-600">No te dejamos solo con un software. Diseñamos contigo la estrategia, la cascadeamos hasta cada responsable y te ayudamos a sostener el ritmo de gestión.</p>
-            <ul className="mt-8 space-y-5 hidden lg:block">
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <Aparece>
+              <Titulo className="max-w-4xl">Una empresa que crece sin una estrategia compartida <strong className="font-semibold">termina empujando hacia lados distintos.</strong></Titulo>
+            </Aparece>
+            <div className="mt-14 grid md:grid-cols-3 gap-8 md:gap-0 md:divide-x divide-slate-200">
               {[
-                ["Diagnóstico de Alineación", "Dónde está hoy tu empresa y qué la frena."],
-                ["Arquitectura Estratégica", "La MEGA, sus líneas de acción, KPIs y proyectos, conectados."],
-                ["Growth Sprints de 90 días", "Ciclos cortos para mover los indicadores que importan."],
-                ["Estratega Fraccional", "Un director de estrategia en tu mesa, sin el costo de tiempo completo."],
-                ["Academia mêtis", "Talleres prácticos para que tu equipo domine el método."],
-              ].map(([t, d]) => (
-                <li key={t} className="flex items-start gap-3">
-                  <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-mint/15 text-mint grid place-items-center"><Check size={12} strokeWidth={3} /></span>
-                  <div><div className="font-medium text-ink">{t}</div><div className="text-sm text-slate-500">{d}</div></div>
-                </li>
+                "La dirección tiene clara la visión, pero no llega con la misma fuerza a cada área.",
+                "Los indicadores se multiplican y cada equipo mide el éxito a su manera.",
+                "Las reuniones discuten el dato, no la decisión, y el plan anual se queda en el cajón.",
+              ].map((t, i) => (
+                <Aparece key={i} retraso={i * 90} className="md:px-8 first:md:pl-0"><p className="text-[15px] leading-relaxed text-slate-600">{t}</p></Aparece>
               ))}
-            </ul>
-            <a href="mailto:hola@metisalign.mx?subject=Quiero%20platicar%20sobre%20METIS" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-indigo hover:gap-2.5 transition-all">Platiquemos de tu caso <ArrowRight size={14} /></a>
+            </div>
           </div>
-          <RutaImplementacion />
-        </div>
-      </section>
+        </section>
 
-      <section id="precios" className="bg-white border-y border-slate-100">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo">mêtis Plataforma</div>
-          <h2 className="mt-2 text-3xl font-semibold">Un precio que crece contigo.</h2>
-          <p className="mt-2 text-slate-600 max-w-2xl">Pagas solo por los colaboradores activos con scorecard, no por toda tu plantilla. Todos los planes incluyen la cascada completa y los vínculos Owner ↔ Contributor, el corazón de mêtis.</p>
-          <div className="mt-10 grid md:grid-cols-4 gap-5">
-            {PRICE_TIERS.map((t) => [t.name, t.to ? `${t.from.toLocaleString("es-MX")} a ${t.to.toLocaleString("es-MX")}` : `Más de ${(t.from - 1).toLocaleString("es-MX")}`, t.price ? `$${t.price}` : "A la medida", t.setup, !!t.hot]).map(([n, r, p, c, hot]) => (
-              <div key={n as string} className={"rounded-2xl p-6 border " + (hot ? "border-indigo bg-indigo-soft/40 relative" : "border-slate-100")}>
-                {hot && <span className="absolute -top-3 left-6 chip bg-indigo text-white">Más elegido</span>}
-                <div className="font-semibold">{n as string}</div><div className="text-xs text-slate-500">{r as string} colaboradores con scorecard</div>
-                <div className="mt-4 text-3xl font-semibold">{p as string}</div><div className="text-xs text-slate-500">{(p as string).startsWith("$") ? "MXN por colaborador con scorecard / mes, plan anual" : "Precio por volumen y alcance"}</div>
-                <div className="mt-4 text-xs text-slate-500">Configuración inicial: {c as string}</div>
-              </div>
-            ))}
+        <section className="bg-canvas border-y border-slate-200/70">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-28 grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
+            <Aparece>
+              <Etiqueta>El reto</Etiqueta>
+              <Titulo className="mt-5">La estrategia existe. <strong className="font-semibold">El problema es que no baja.</strong></Titulo>
+              <p className="mt-6 text-[17px] leading-relaxed text-slate-600">Cuando una empresa crece, la visión del consejo y lo que hace cada colaborador el lunes por la mañana se separan.</p>
+              <p className="mt-4 text-[17px] leading-relaxed text-slate-600">mêtis existe para cerrar esa distancia: elegir con claridad, traducirla en compromisos concretos y medir si de verdad está pasando.</p>
+            </Aparece>
+            <ol className="divide-y divide-slate-200 border-y border-slate-200">
+              {RETOS.map(([t, d], i) => (
+                <Aparece key={t} como="li" retraso={i * 90} className="py-7 grid grid-cols-[3rem_1fr] gap-4">
+                  <span className="text-sm text-indigo tabular-nums pt-1">{String(i + 1).padStart(2, "0")}</span>
+                  <div><h3 className="text-xl font-medium">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-slate-600">{d}</p></div>
+                </Aparece>
+              ))}
+            </ol>
           </div>
-          <p className="mt-6 text-xs text-slate-400">Precios en MXN antes de IVA. Mínimo 15 colaboradores con scorecard. Se factura el número máximo de scorecards activos del mes. La configuración inicial se bonifica al 100% si contratas la Arquitectura Estratégica. Los primeros 10 Clientes Fundadores reciben 20% de descuento en plataforma durante 24 meses.</p>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="rounded-3xl bg-gradient-to-br from-[#141735] via-[#1E1A5E] to-[#2B1F8A] text-white p-10 md:p-14 flex flex-col md:flex-row items-start md:items-center gap-8">
-          <div className="flex-1"><h2 className="text-3xl font-semibold">Alinea hoy. Crece todo el año.</h2><p className="mt-3 text-white/75">Empieza con el Índice de Alineación: en 6 minutos sabes dónde está la brecha entre tu estrategia y tu operación, y qué hacer primero.</p></div>
-          <Link href="/indice" className="btn bg-mint text-white hover:bg-mint-light !px-6 !py-3">Medir mi alineación <ArrowRight size={16} /></Link>
-        </div>
-      </section>
-      <SiteFooter />
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <div className="flex flex-col lg:flex-row lg:items-end gap-8 justify-between">
+              <Aparece className="max-w-3xl">
+                <Etiqueta>Áreas de práctica</Etiqueta>
+                <Titulo className="mt-5">Tres prácticas, un mismo objetivo: <strong className="font-semibold">que la estrategia se cumpla.</strong></Titulo>
+              </Aparece>
+              <Aparece retraso={100}><EnlaceFlecha href="/soluciones">Ver todas las soluciones</EnlaceFlecha></Aparece>
+            </div>
+            <div className="mt-16 grid md:grid-cols-3 border-t border-slate-300">
+              {AREAS.map((a, i) => (
+                <Aparece key={a.id} retraso={i * 100} className="md:border-l first:md:border-l-0 border-slate-200">
+                  <Link href={`/soluciones#${a.id}`} className="group block h-full pt-8 pb-10 md:px-8 first:md:pl-0 border-b md:border-b-0 border-slate-200">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-2xl font-medium tracking-tight">{a.nombre}</h3>
+                      <ArrowUpRight size={20} className="text-slate-400 transition-all group-hover:text-indigo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </div>
+                    <p className="mt-4 text-[15px] leading-relaxed text-slate-600">{a.resumen}</p>
+                    <ul className="mt-6 space-y-2 text-sm text-slate-500">
+                      {a.servicios.slice(0, 3).map((s) => <li key={s} className="flex gap-3"><span aria-hidden className="mt-2 h-px w-3 bg-slate-400 shrink-0" />{s}</li>)}
+                    </ul>
+                  </Link>
+                </Aparece>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#0E1030] text-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <Aparece className="max-w-3xl">
+              <Etiqueta claro>Nuestro enfoque</Etiqueta>
+              <Titulo className="mt-5">De la claridad a las decisiones. <strong className="font-semibold">De las decisiones a los resultados.</strong></Titulo>
+            </Aparece>
+            <Pasos pasos={ENFOQUE} claro />
+          </div>
+        </section>
+
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <Aparece className="max-w-3xl">
+              <Etiqueta>Dos formas de trabajar juntos</Etiqueta>
+              <Titulo className="mt-5">Criterio experto para decidir. <strong className="font-semibold">Tecnología para sostenerlo.</strong></Titulo>
+            </Aparece>
+            <div className="mt-14 grid lg:grid-cols-2 gap-6">
+              <Aparece className="h-full">
+                <div className="h-full rounded-2xl border border-slate-200 p-8 lg:p-10 flex flex-col">
+                  <div className="text-sm text-slate-500">Consultoría</div>
+                  <h3 className="mt-3 text-2xl font-medium tracking-tight">Diseñamos y acompañamos la estrategia</h3>
+                  <p className="mt-4 text-[15px] leading-relaxed text-slate-600">Un equipo que trabaja con tu dirección: diagnóstico, arquitectura estratégica, despliegue a cada área y un ritmo de gestión que se sostiene.</p>
+                  <div className="mt-auto pt-8 flex flex-wrap gap-6 items-center">
+                    <BotonPrincipal href={PROPUESTA_HREF}>Solicita una propuesta</BotonPrincipal>
+                    <EnlaceFlecha href="/soluciones">Conoce las soluciones</EnlaceFlecha>
+                  </div>
+                </div>
+              </Aparece>
+              <Aparece retraso={100} className="h-full">
+                <div className="h-full rounded-2xl bg-indigo-soft/60 border border-indigo/10 p-8 lg:p-10 flex flex-col">
+                  <div className="text-sm text-indigo">Plataforma mêtis</div>
+                  <h3 className="mt-3 text-2xl font-medium tracking-tight">La estrategia, viva en el día a día</h3>
+                  <p className="mt-4 text-[15px] leading-relaxed text-slate-600">Objetivos, indicadores, scorecards por persona y sesiones de seguimiento en un solo lugar, con un dato y un dueño para cada cifra.</p>
+                  <div className="mt-auto pt-8 flex flex-wrap gap-6 items-center">
+                    <BotonPrincipal href={DEMO_HREF}>Solicita una demo</BotonPrincipal>
+                    <EnlaceFlecha href="/plataforma">Conoce la plataforma</EnlaceFlecha>
+                  </div>
+                </div>
+              </Aparece>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-canvas border-t border-slate-200/70">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-24 grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
+            <Aparece>
+              <Etiqueta>Índice de Alineación</Etiqueta>
+              <Titulo className="mt-5">¿Qué tan alineada está tu empresa <strong className="font-semibold">con su estrategia?</strong></Titulo>
+              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-600">Responde en seis minutos y recibe en PDF dónde está la brecha entre tu estrategia y tu operación, y qué hacer primero. Es gratis.</p>
+            </Aparece>
+            <Aparece retraso={100} className="lg:justify-self-end"><BotonPrincipal href="/indice">Medir mi alineación</BotonPrincipal></Aparece>
+          </div>
+        </section>
+
+        <Cierre
+          foto="/sitio/cumbre-noche.webp"
+          posicion="center 60%"
+          titulo={<>Hablemos de hacia dónde <strong className="font-semibold">quieres llevar tu empresa.</strong></>}
+          texto="Te escuchamos, entendemos tu contexto y te enviamos una propuesta a la medida."
+          acciones={<>
+            <BotonPrincipal href={PROPUESTA_HREF} claro>Solicita una propuesta</BotonPrincipal>
+            <BotonSecundario href="/contacto" claro>Escríbenos</BotonSecundario>
+          </>}
+        />
+      </main>
+      <Pie />
     </>
   );
 }

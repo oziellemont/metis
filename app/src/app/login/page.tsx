@@ -63,7 +63,7 @@ function Login() {
               {!hasSupabase && <p className="text-[11px] text-slate-400 text-center">Modo demo: no se envía correo, entras directo.</p>}
             </form>
           )}
-          <p className="mt-8 text-xs text-slate-400">¿Tu empresa aún no usa mêtis? <Link href="/#precios" className="text-indigo hover:underline">Conoce los planes</Link> o <Link href="/indice" className="text-indigo hover:underline">mide tu alineación gratis</Link>.</p>
+          <p className="mt-8 text-xs text-slate-400">¿Tu empresa aún no usa mêtis? <Link href="/plataforma#precios" className="text-indigo hover:underline">Conoce los planes</Link> o <Link href="/indice" className="text-indigo hover:underline">mide tu alineación gratis</Link>.</p>
         </div>
       </section>
     </main>
