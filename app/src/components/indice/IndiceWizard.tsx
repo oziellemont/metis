@@ -1,18 +1,107 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import clsx from "clsx";
+/**
+ * Índice de Alineación mêtis (/indice y /en/alignment-index).
+ * Mismo lenguaje visual que el resto del sitio: portada con foto, títulos ligeros, líneas finas y listas numeradas.
+ * La calificación siempre se calcula con questions.ts; el inglés sólo cambia los textos.
+ */
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Printer, CalendarCheck, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { DIMENSIONS, QUESTIONS, GAP_ADVICE, BENCHMARK, score, type Answers } from "@/lib/indice/questions";
+import { DIMENSIONS_EN, QUESTIONS_EN, LEVELS_EN, GAP_ADVICE_EN, SIZES_EN, INDUSTRIES_EN } from "@/lib/indice/questions.en";
 import { saveLead } from "@/lib/supabase/client";
 import { Logo } from "@/components/ui/Logo";
+import { Encabezado } from "@/components/site/sitio/Encabezado";
+import { Pie } from "@/components/site/sitio/Pie";
+import { Aparece } from "@/components/site/sitio/Aparece";
+import { Portada, Etiqueta, Titulo } from "@/components/site/sitio/piezas";
+import { RUTAS, type Idioma } from "@/components/site/sitio/idioma";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 type Step = "intro" | "quiz" | "lead" | "result";
 interface Lead { name: string; email: string; company: string; title: string; size: string; industry: string; city: string; consent: boolean }
 const SIZES = ["15-60", "61-300", "301-1500", "1500+"];
 const INDUSTRIES = ["Manufactura", "Distribución y logística", "Retail", "Servicios profesionales", "Salud privada", "Construcción", "Agroindustria", "Tecnología", "Otra"];
 
-export function IndiceWizard() {
+const T = {
+  es: {
+    etiqueta: "Índice de Alineación",
+    titulo: <>¿Qué tan alineada está tu empresa <strong className="font-semibold">con su estrategia?</strong></>,
+    texto: "Mide qué tan conectada está la estrategia con lo que hace cada persona el lunes por la mañana. Al terminar recibes tu índice de 0 a 100, tus cinco dimensiones y la primera brecha que conviene cerrar.",
+    empezar: "Empezar el diagnóstico",
+    datos: [["20", "preguntas"], ["6", "minutos"], ["Gratis", "sin compromiso"]] as [string, string][],
+    mide: "Qué mide", mideTitulo: <>Cinco dimensiones que separan a una empresa alineada <strong className="font-semibold">de una que sólo tiene un plan.</strong></>,
+    consejo: "Respóndelo pensando en cómo opera hoy tu empresa, no en cómo debería operar.",
+    alt: "Cumbre nevada bajo un cielo morado",
+    pregunta: (n: number, t: number) => `Pregunta ${n} de ${t}`, dimension: "Dimensión", salir: "Salir",
+    anterior: "Anterior", siguiente: "Siguiente", verResultado: "Ver mi resultado",
+    respondidas: (n: number, t: number) => `${n} de ${t} preguntas respondidas`,
+    casiListo: "Casi listo", leadTitulo: <>¿A nombre de quién <strong className="font-semibold">preparamos tu resultado?</strong></>,
+    leadTexto: "Lo ves en pantalla en cuanto termines y lo puedes descargar en PDF.",
+    nombre: "Nombre", correo: "Correo de trabajo", empresa: "Empresa", cargo: "Cargo", cargoPh: "Dirección General, Planeación…",
+    colaboradores: "Colaboradores", industria: "Industria", ciudad: "Ciudad", ciudadPh: "Monterrey", opcional: "(opcional)",
+    acepto: "Acepto que mêtis me contacte para revisar mis resultados y conozco el aviso de privacidad.",
+    calculando: "Calculando…", verIndice: "Ver mi Índice de Alineación",
+    resultado: "Resultado", esta: "está", de100: "de 100",
+    agendar: "Agendar revisión sin costo", pdf: "Descargar PDF",
+    porDimension: "Por dimensión", dimTitulo: <>Dónde estás fuerte <strong className="font-semibold">y dónde se abre la brecha.</strong></>,
+    referencia: (s: string, b: number) => `Referencia para empresas de ${s} colaboradores: ${b}`,
+    arriba: (n: number) => `Tu índice está ${n} puntos arriba de la referencia.`, abajo: (n: number) => `Tu índice está ${n} puntos abajo de la referencia.`,
+    marca: "Referencia", brecha: "Primera brecha a cerrar", recomendacion: "Recomendación mêtis", siguientePaso: "Siguiente paso",
+    siguienteTexto: (e: string) => `Revisemos estos resultados juntos en 45 minutos, sin costo. Te mostramos cómo se vería la estrategia de ${e} dentro de mêtis.`,
+    nota: "El Índice de Alineación es una autoevaluación. El Diagnóstico de Alineación mêtis lo complementa con entrevistas al equipo directivo y revisión de indicadores reales.",
+    demoLocal: "Modo demo: el resultado se guardó sólo en este navegador.",
+    verDemo: "¿Quieres ver cómo funciona la plataforma?", entrarDemo: "Entra a la demo",
+    fecha: "es-MX",
+  },
+  en: {
+    etiqueta: "Alignment Index",
+    titulo: <>How aligned is your company <strong className="font-semibold">with its strategy?</strong></>,
+    texto: "Measure how connected the strategy is to what every person does on Monday morning. When you finish you get your index from 0 to 100, your five dimensions and the first gap worth closing.",
+    empezar: "Start the assessment",
+    datos: [["20", "questions"], ["6", "minutes"], ["Free", "no commitment"]] as [string, string][],
+    mide: "What it measures", mideTitulo: <>Five dimensions that separate an aligned company <strong className="font-semibold">from one that just has a plan.</strong></>,
+    consejo: "Answer based on how your company operates today, not how it should.",
+    alt: "Snow-capped peak under a purple sky",
+    pregunta: (n: number, t: number) => `Question ${n} of ${t}`, dimension: "Dimension", salir: "Exit",
+    anterior: "Back", siguiente: "Next", verResultado: "See my result",
+    respondidas: (n: number, t: number) => `${n} of ${t} questions answered`,
+    casiListo: "Almost done", leadTitulo: <>Who should we <strong className="font-semibold">prepare your result for?</strong></>,
+    leadTexto: "You’ll see it on screen as soon as you finish, and you can download it as a PDF.",
+    nombre: "Name", correo: "Work email", empresa: "Company", cargo: "Role", cargoPh: "CEO, Strategy, Planning…",
+    colaboradores: "Employees", industria: "Industry", ciudad: "City", ciudadPh: "Monterrey", opcional: "(optional)",
+    acepto: "I agree that mêtis may contact me to review my results, and I have read the privacy notice.",
+    calculando: "Calculating…", verIndice: "See my Alignment Index",
+    resultado: "Result", esta: "is", de100: "out of 100",
+    agendar: "Book a free review", pdf: "Download PDF",
+    porDimension: "By dimension", dimTitulo: <>Where you are strong <strong className="font-semibold">and where the gap opens.</strong></>,
+    referencia: (s: string, b: number) => `Benchmark for companies with ${s} employees: ${b}`,
+    arriba: (n: number) => `Your index is ${n} points above the benchmark.`, abajo: (n: number) => `Your index is ${n} points below the benchmark.`,
+    marca: "Benchmark", brecha: "First gap to close", recomendacion: "mêtis recommendation", siguientePaso: "Next step",
+    siguienteTexto: (e: string) => `Let’s review these results together in 45 minutes, at no cost. We’ll show you how ${e}’s strategy would look inside mêtis.`,
+    nota: "The Alignment Index is a self-assessment. The mêtis Alignment Assessment complements it with leadership interviews and a review of real metrics.",
+    demoLocal: "Demo mode: the result was saved only in this browser.",
+    verDemo: "Want to see how the platform works?", entrarDemo: "Try the demo",
+    fecha: "en-US",
+  },
+};
+
+const campo = "w-full border-0 border-b border-slate-300 bg-transparent px-0 py-3 text-[16px] text-ink placeholder:text-slate-400 focus:border-indigo focus:outline-none focus:ring-0 transition-colors";
+const etiquetaCampo = "block text-[13px] font-medium text-slate-600";
+
+/** Botón redondo del sitio, como <button>. */
+function Boton({ children, onClick, claro = false, type = "button", disabled = false }: { children: ReactNode; onClick?: () => void; claro?: boolean; type?: "button" | "submit"; disabled?: boolean }) {
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className={"group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium transition-colors disabled:opacity-60 " + (claro ? "bg-white text-ink hover:bg-indigo-soft" : "bg-ink text-white hover:bg-indigo")}>
+      {children}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+    </button>
+  );
+}
+
+export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
+  const t = T[idioma];
+  const en = idioma === "en";
   const [step, setStep] = useState<Step>("intro");
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -20,158 +109,279 @@ export function IndiceWizard() {
   const [saving, setSaving] = useState(false);
   const [mode, setMode] = useState<"supabase" | "local" | null>(null);
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [step, i]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step, i]);
 
+  const dimTxt = (id: number) => (en ? DIMENSIONS_EN[id] : DIMENSIONS.find((d) => d.id === id)!);
   const q = QUESTIONS[i];
-  const dim = DIMENSIONS.find((d) => d.id === q?.dim)!;
+  const qTxt = q ? (en ? QUESTIONS_EN[q.id] : q) : null;
   const answered = Object.keys(answers).length;
   const result = useMemo(() => score(answers), [answers]);
 
   const pick = (v: number) => {
     setAnswers((a) => ({ ...a, [q.id]: v }));
-    setTimeout(() => { if (i < QUESTIONS.length - 1) setI(i + 1); else setStep("lead"); }, 180);
+    setTimeout(() => { if (i < QUESTIONS.length - 1) setI(i + 1); else setStep("lead"); }, 200);
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const r = await saveLead({ ...lead, answers, total: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: "indice-web" });
+    const r = await saveLead({ ...lead, answers, total: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: en ? "indice-web-en" : "indice-web" });
     setMode(r.mode); setSaving(false); setStep("result");
   };
 
+  const sobreFoto = step === "intro" || step === "result";
+
+  /* ---------- Intro ---------- */
   if (step === "intro") return (
-    <section className="pt-10">
-      <span className="chip bg-indigo-soft text-indigo">Gratis · 20 preguntas · 6 minutos</span>
-      <h1 className="mt-4 text-4xl font-semibold">Índice de Alineación mêtis</h1>
-      <p className="mt-4 text-lg text-slate-600 max-w-2xl">Mide qué tan conectada está la estrategia de tu empresa con lo que hace cada persona el lunes por la mañana. Al terminar recibes tu índice de 0 a 100, tus cinco dimensiones y la primera brecha que conviene cerrar.</p>
-      <div className="mt-8 grid sm:grid-cols-5 gap-3">
-        {DIMENSIONS.map((d) => <div key={d.id} className="card p-4"><span className="h-2 w-2 rounded-full inline-block" style={{ background: d.color }} /><div className="mt-2 font-medium text-sm">{d.name}</div><div className="text-xs text-slate-500 mt-1">{d.question}</div></div>)}
-      </div>
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button className="btn-primary !px-6 !py-3" onClick={() => setStep("quiz")}>Empezar <ArrowRight size={16} /></button>
-        <span className="text-xs text-slate-400">Respóndelo pensando en cómo opera hoy tu empresa, no en cómo debería.</span>
-      </div>
-    </section>
-  );
-
-  if (step === "quiz") return (
-    <section className="pt-8">
-      <div className="flex items-center justify-between text-xs text-slate-500 mb-2"><span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: dim.color }} />{dim.name}</span><span>{i + 1} / {QUESTIONS.length}</span></div>
-      <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo transition-all" style={{ width: `${((i) / QUESTIONS.length) * 100}%` }} /></div>
-      <h2 className="mt-8 text-2xl font-semibold leading-snug">{q.text}</h2>
-      <div className="mt-6 grid gap-2">
-        {q.options.map((o, v) => (
-          <button key={v} onClick={() => pick(v)} className={clsx("text-left rounded-2xl border px-5 py-4 transition-colors flex items-center gap-4", answers[q.id] === v ? "border-indigo bg-indigo-soft/50" : "border-slate-200 bg-white hover:border-indigo/40 hover:bg-slate-50")}>
-            <span className={clsx("h-7 w-7 rounded-full inline-flex items-center justify-center text-xs font-semibold shrink-0", answers[q.id] === v ? "bg-indigo text-white" : "bg-slate-100 text-slate-500")}>{v}</span>
-            <span className="text-sm">{o}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-6 flex items-center justify-between">
-        <button className="btn-ghost" disabled={i === 0} onClick={() => setI(i - 1)}><ArrowLeft size={14} /> Anterior</button>
-        {answers[q.id] !== undefined && i < QUESTIONS.length - 1 && <button className="btn-ghost" onClick={() => setI(i + 1)}>Siguiente <ArrowRight size={14} /></button>}
-        {answers[q.id] !== undefined && i === QUESTIONS.length - 1 && <button className="btn-primary" onClick={() => setStep("lead")}>Ver mi resultado <ArrowRight size={14} /></button>}
-      </div>
-    </section>
-  );
-
-  if (step === "lead") return (
-    <section className="pt-10 max-w-xl">
-      <div className="flex items-center gap-2 text-sob text-sm"><CheckCircle2 size={16} /> {answered} de {QUESTIONS.length} preguntas respondidas</div>
-      <h2 className="mt-3 text-3xl font-semibold">¿A dónde enviamos tu resultado?</h2>
-      <p className="mt-2 text-slate-600">Lo ves en pantalla ahora mismo y lo puedes descargar en PDF.</p>
-      <form className="mt-6 grid gap-3" onSubmit={submit}>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <div><label className="label">Nombre</label><input required className="input" value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} /></div>
-          <div><label className="label">Correo de trabajo</label><input required type="email" className="input" value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} /></div>
-          <div><label className="label">Empresa</label><input required className="input" value={lead.company} onChange={(e) => setLead({ ...lead, company: e.target.value })} /></div>
-          <div><label className="label">Cargo</label><input required className="input" value={lead.title} onChange={(e) => setLead({ ...lead, title: e.target.value })} placeholder="Director General, Planeación…" /></div>
-          <div><label className="label">Colaboradores</label><select className="input" value={lead.size} onChange={(e) => setLead({ ...lead, size: e.target.value })}>{SIZES.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div><label className="label">Industria</label><select className="input" value={lead.industry} onChange={(e) => setLead({ ...lead, industry: e.target.value })}>{INDUSTRIES.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div className="sm:col-span-2"><label className="label">Ciudad</label><input className="input" value={lead.city} onChange={(e) => setLead({ ...lead, city: e.target.value })} placeholder="Monterrey" /></div>
-        </div>
-        <label className="flex items-start gap-2 text-xs text-slate-500 mt-1"><input type="checkbox" required checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} className="mt-0.5" /> Acepto que mêtis me contacte para revisar mis resultados y conozco el aviso de privacidad.</label>
-        <button className="btn-primary !py-3 mt-2" disabled={saving}>{saving ? "Calculando…" : "Ver mi Índice de Alineación"} <ArrowRight size={16} /></button>
-      </form>
-    </section>
-  );
-
-  // result
-  const bench = BENCHMARK[lead.size] ?? 42;
-  return (
-    <section className="pt-8">
-      <div className="no-print flex flex-wrap items-center gap-2 mb-6">
-        <button className="btn-ghost" onClick={() => window.print()}><Printer size={14} /> Descargar PDF</button>
-        <a className="btn-primary" href="/contacto?interes=indice"><CalendarCheck size={14} /> Agendar revisión de 45 min sin costo</a>
-        {mode === "local" && <span className="text-xs text-slate-400 ml-auto">Modo demo: el lead se guardó localmente (sin Supabase).</span>}
-      </div>
-
-      <div className="card p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Logo height={26} />
-            <div className="text-xs text-slate-400 mt-1">Índice de Alineación · {lead.company} · {new Date().toLocaleDateString("es-MX", { dateStyle: "long" })}</div>
-            <h1 className="mt-4 text-2xl font-semibold">{lead.company} está <span style={{ color: result.level.color }}>{result.level.name.toLowerCase()}</span>.</h1>
-            <p className="mt-2 text-slate-600 max-w-xl">{result.level.reading}</p>
+    <>
+      <Encabezado sobreFoto />
+      <main id="contenido">
+        <Portada
+          foto="/sitio/cumbre-nevada.webp"
+          alt={t.alt}
+          posicion="center 45%"
+          etiqueta={t.etiqueta}
+          titulo={t.titulo}
+          texto={t.texto}
+          acciones={<>
+            <Boton claro onClick={() => setStep("quiz")}>{t.empezar}</Boton>
+            <dl className="flex gap-8 sm:ml-6 text-white">
+              {t.datos.map(([n, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-2xl font-light tabular-nums leading-none">{n}</dd><dd className="mt-1 text-xs text-white/60">{l}</dd></div>)}
+            </dl>
+          </>}
+        />
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32 grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
+            <Aparece>
+              <Etiqueta>{t.mide}</Etiqueta>
+              <Titulo className="mt-5">{t.mideTitulo}</Titulo>
+              <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.consejo}</p>
+              <div className="mt-10"><Boton onClick={() => setStep("quiz")}>{t.empezar}</Boton></div>
+            </Aparece>
+            <ol className="divide-y divide-slate-200 border-y border-slate-200">
+              {DIMENSIONS.map((d, k) => (
+                <Aparece key={d.id} como="li" retraso={k * 80} className="py-7 grid grid-cols-[3rem_1fr] gap-4">
+                  <span className="text-sm text-indigo tabular-nums pt-1">{String(k + 1).padStart(2, "0")}</span>
+                  <div><h3 className="text-xl font-medium">{dimTxt(d.id).name}</h3><p className="mt-2 text-[15px] leading-relaxed text-slate-600">{dimTxt(d.id).question}</p></div>
+                </Aparece>
+              ))}
+            </ol>
           </div>
-          <div className="text-center shrink-0">
-            <Gauge value={result.total} color={result.level.color} />
-            <div className="text-xs text-slate-400 mt-1">de 100</div>
-          </div>
-        </div>
+        </section>
+      </main>
+      <Pie idioma={idioma} />
+    </>
+  );
 
-        <div className="mt-8 grid md:grid-cols-2 gap-8 items-center">
-          <Radar dims={result.dims} />
-          <div className="space-y-3">
-            {result.dims.map((d) => (
-              <div key={d.dim.id}>
-                <div className="flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: d.dim.color }} />{d.dim.name}</span><span className="font-semibold tabular-nums">{d.pct}</span></div>
-                <div className="h-2 rounded-full bg-slate-100 mt-1 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${d.pct}%`, background: d.dim.color }} /></div>
+  /* ---------- Pregunta y datos: misma composición que Contacto ---------- */
+  if (step === "quiz" || step === "lead") {
+    const dimActual = step === "quiz" ? q.dim : 0;
+    return (
+      <>
+        <Encabezado sobreFoto={sobreFoto} />
+        <main id="contenido" className="bg-white pt-[72px]">
+          <div className="grid lg:grid-cols-[0.9fr_1.1fr] min-h-[calc(100vh-72px)]">
+            <aside className="relative isolate overflow-hidden bg-[#0E1030] text-white flex items-end min-h-[220px]">
+              <Image src="/sitio/cordillera-alba.webp" alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="-z-20 object-cover" style={{ objectPosition: "center 55%" }} />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/95 via-[#0E1030]/55 to-[#0E1030]/25" />
+              <div className="w-full px-6 lg:px-14 pt-16 pb-10 lg:pb-16">
+                <Etiqueta claro>{t.etiqueta}</Etiqueta>
+                {step === "quiz" ? (
+                  <>
+                    <p className="mt-5 text-sm text-white/60">{t.dimension} {q.dim} / {DIMENSIONS.length}</p>
+                    <h2 className="mt-1 text-3xl sm:text-4xl font-light leading-tight tracking-tight">{dimTxt(q.dim).name}</h2>
+                    <p className="mt-3 max-w-md text-white/75 leading-relaxed hidden sm:block">{dimTxt(q.dim).question}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-5 text-sm text-white/60">{t.casiListo}</p>
+                    <h2 className="mt-1 text-3xl sm:text-4xl font-light leading-tight tracking-tight">{t.respondidas(answered, QUESTIONS.length)}</h2>
+                  </>
+                )}
+                <ol aria-hidden className="mt-8 grid grid-cols-5 gap-2 max-w-md">
+                  {DIMENSIONS.map((d) => {
+                    const qs = QUESTIONS.filter((x) => x.dim === d.id);
+                    const done = qs.filter((x) => answers[x.id] !== undefined).length;
+                    return (
+                      <li key={d.id}>
+                        <div className="h-[2px] bg-white/20"><div className="h-full bg-white transition-all duration-500" style={{ width: `${(done / qs.length) * 100}%` }} /></div>
+                        <div className={"mt-2 text-[11px] truncate " + (d.id === dimActual ? "text-white" : "text-white/50")}>{dimTxt(d.id).short}</div>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
-            ))}
-            <div className="text-xs text-slate-400 pt-2">Referencia para empresas de {lead.size} colaboradores: <strong>{bench}</strong>. Tu índice está {result.total >= bench ? `${result.total - bench} puntos arriba` : `${bench - result.total} puntos abajo`}.</div>
+            </aside>
+
+            <section className="px-6 lg:px-16 py-12 lg:py-16 flex items-center">
+              {step === "quiz" && qTxt ? (
+                <div className="w-full max-w-2xl">
+                  <div className="flex items-center justify-between text-sm text-slate-500">
+                    <span className="tabular-nums">{t.pregunta(i + 1, QUESTIONS.length)}</span>
+                    <button type="button" onClick={() => setStep("intro")} className="hover:text-ink transition-colors">{t.salir}</button>
+                  </div>
+                  <div className="mt-3 h-px bg-slate-200"><div className="h-px bg-indigo transition-all duration-500" style={{ width: `${((i + 1) / QUESTIONS.length) * 100}%` }} /></div>
+                  <h1 key={q.id} className="sitio-in mt-10 text-2xl sm:text-[1.9rem] font-light leading-snug tracking-tight text-ink">{qTxt.text}</h1>
+                  <div role="radiogroup" aria-label={qTxt.text} className="mt-8 border-t border-slate-200">
+                    {qTxt.options.map((o, v) => {
+                      const sel = answers[q.id] === v;
+                      return (
+                        <button key={v} type="button" role="radio" aria-checked={sel} onClick={() => pick(v)} className={"group w-full text-left flex items-center gap-5 border-b border-slate-200 py-4 transition-colors " + (sel ? "text-ink" : "text-slate-700 hover:text-ink")}>
+                          <span className={"h-8 w-8 shrink-0 rounded-full border text-xs tabular-nums grid place-items-center transition-colors " + (sel ? "bg-ink border-ink text-white" : "border-slate-300 text-slate-500 group-hover:border-ink")}>{sel ? <Check size={14} /> : v}</span>
+                          <span className={"text-[16px] leading-snug " + (sel ? "font-medium" : "")}>{o}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-8 flex items-center justify-between">
+                    <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className="inline-flex items-center gap-2 text-[15px] text-slate-600 hover:text-ink disabled:opacity-30 transition-colors"><ArrowLeft size={15} /> {t.anterior}</button>
+                    {answers[q.id] !== undefined && i < QUESTIONS.length - 1 && <button type="button" onClick={() => setI(i + 1)} className="inline-flex items-center gap-2 text-[15px] font-medium text-ink"><span className="border-b border-current pb-0.5">{t.siguiente}</span> <ArrowRight size={15} /></button>}
+                    {answers[q.id] !== undefined && i === QUESTIONS.length - 1 && <Boton onClick={() => setStep("lead")}>{t.verResultado}</Boton>}
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full max-w-2xl">
+                  <h1 className="text-3xl sm:text-4xl font-light leading-tight tracking-tight">{t.leadTitulo}</h1>
+                  <p className="mt-4 text-[17px] text-slate-600">{t.leadTexto}</p>
+                  <form className="mt-10 space-y-8" onSubmit={submit}>
+                    <div className="grid sm:grid-cols-2 gap-x-8 gap-y-8">
+                      <div><label htmlFor="ix-nombre" className={etiquetaCampo}>{t.nombre}</label><input id="ix-nombre" required autoComplete="name" className={campo} value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} /></div>
+                      <div><label htmlFor="ix-correo" className={etiquetaCampo}>{t.correo}</label><input id="ix-correo" required type="email" autoComplete="email" className={campo} value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} /></div>
+                      <div><label htmlFor="ix-empresa" className={etiquetaCampo}>{t.empresa}</label><input id="ix-empresa" required autoComplete="organization" className={campo} value={lead.company} onChange={(e) => setLead({ ...lead, company: e.target.value })} /></div>
+                      <div><label htmlFor="ix-cargo" className={etiquetaCampo}>{t.cargo}</label><input id="ix-cargo" required autoComplete="organization-title" className={campo} value={lead.title} onChange={(e) => setLead({ ...lead, title: e.target.value })} placeholder={t.cargoPh} /></div>
+                      <div><label htmlFor="ix-tamano" className={etiquetaCampo}>{t.colaboradores}</label><select id="ix-tamano" className={campo + " cursor-pointer"} value={lead.size} onChange={(e) => setLead({ ...lead, size: e.target.value })}>{SIZES.map((s) => <option key={s} value={s}>{en ? SIZES_EN[s] : s}</option>)}</select></div>
+                      <div><label htmlFor="ix-industria" className={etiquetaCampo}>{t.industria}</label><select id="ix-industria" className={campo + " cursor-pointer"} value={lead.industry} onChange={(e) => setLead({ ...lead, industry: e.target.value })}>{INDUSTRIES.map((s) => <option key={s} value={s}>{en ? INDUSTRIES_EN[s] : s}</option>)}</select></div>
+                      <div className="sm:col-span-2"><label htmlFor="ix-ciudad" className={etiquetaCampo}>{t.ciudad} <span className="font-normal text-slate-400">{t.opcional}</span></label><input id="ix-ciudad" autoComplete="address-level2" className={campo} value={lead.city} onChange={(e) => setLead({ ...lead, city: e.target.value })} placeholder={t.ciudadPh} /></div>
+                    </div>
+                    <label className="flex items-start gap-3 text-sm text-slate-500 leading-relaxed"><input id="ix-acepto" type="checkbox" required checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} className="mt-1 h-4 w-4 rounded border-slate-300 text-ink focus:ring-indigo/30" /> {t.acepto}</label>
+                    <div className="flex flex-wrap items-center gap-6">
+                      <Boton type="submit" disabled={saving}>{saving ? t.calculando : t.verIndice}</Boton>
+                      <button type="button" onClick={() => { setStep("quiz"); setI(QUESTIONS.length - 1); }} className="inline-flex items-center gap-2 text-[15px] text-slate-600 hover:text-ink"><ArrowLeft size={15} /> {t.anterior}</button>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </section>
           </div>
-        </div>
+        </main>
+        <Pie idioma={idioma} />
+      </>
+    );
+  }
 
-        <div className="mt-8 rounded-2xl p-6" style={{ background: result.weakest.dim.color + "14" }}>
-          <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: result.weakest.dim.color }}>Primera brecha a cerrar</div>
-          <h3 className="mt-1 text-lg font-semibold">{result.weakest.dim.name} · {result.weakest.pct}/100</h3>
-          <ul className="mt-3 space-y-2 text-sm text-slate-700">{GAP_ADVICE[result.weakest.dim.id].map((a) => <li key={a} className="flex gap-2"><CheckCircle2 size={16} className="shrink-0 mt-0.5" style={{ color: result.weakest.dim.color }} />{a}</li>)}</ul>
-        </div>
-
-        <div className="mt-6 grid md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-slate-100 p-5"><div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Recomendación mêtis</div><p className="mt-2 text-sm text-slate-700">{result.level.recommendation}</p></div>
-          <div className="rounded-2xl border border-slate-100 p-5"><div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Siguiente paso</div><p className="mt-2 text-sm text-slate-700">Revisemos estos resultados juntos en 45 minutos, sin costo. Te mostramos cómo se vería la estrategia de {lead.company} dentro de mêtis.</p><a className="text-sm text-indigo font-medium mt-2 inline-block" href="mailto:hola@metisalign.mx">hola@metisalign.mx →</a></div>
-        </div>
-        <div className="mt-6 text-[10px] text-slate-400">El Índice de Alineación es una autoevaluación. El Diagnóstico de Alineación mêtis lo complementa con entrevistas al equipo directivo y revisión de KPIs reales.</div>
-      </div>
-      <div className="no-print mt-6 text-sm text-slate-500">¿Quieres ver cómo funciona la plataforma? <Link href="/inicio" className="text-indigo">Entra a la demo de Grupo Andes →</Link></div>
-    </section>
-  );
-}
-
-function Gauge({ value, color }: { value: number; color: string }) {
-  const r = 44, c = 2 * Math.PI * r;
+  /* ---------- Resultado ---------- */
+  const bench = BENCHMARK[lead.size] ?? 42;
+  const nivel = en ? LEVELS_EN[result.level.min] : result.level;
+  const consejos = en ? GAP_ADVICE_EN[result.weakest.dim.id] : GAP_ADVICE[result.weakest.dim.id];
+  const fecha = new Date().toLocaleDateString(t.fecha, { dateStyle: "long" });
+  const tamano = en ? SIZES_EN[lead.size] : lead.size;
+  const empresa = lead.company || (en ? "Your company" : "Tu empresa");
   return (
-    <svg width={120} height={120} viewBox="0 0 120 120">
-      <circle cx={60} cy={60} r={r} fill="none" stroke="#EEF0F6" strokeWidth={10} />
-      <circle cx={60} cy={60} r={r} fill="none" stroke={color} strokeWidth={10} strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 60 60)" />
-      <text x={60} y={66} textAnchor="middle" fontSize={30} fontWeight={600} fill="#171A3A">{value}</text>
-    </svg>
-  );
-}
+    <>
+      <Encabezado sobreFoto />
+      <main id="contenido">
+        {/* Encabezado sólo para el PDF */}
+        <div className="solo-print px-2 pb-6 border-b border-slate-200">
+          <Logo height={26} />
+          <p className="mt-2 text-xs text-slate-500">{t.etiqueta} · {empresa} · {fecha}</p>
+          <h1 className="mt-4 text-2xl font-light">{empresa} {t.esta} <strong className="font-semibold">{nivel.name.toLowerCase()}</strong> · {result.total}/100</h1>
+          <p className="mt-2 text-sm text-slate-600">{nivel.reading}</p>
+        </div>
 
-function Radar({ dims }: { dims: ReturnType<typeof score>["dims"] }) {
-  const N = dims.length, R = 72, cx = 170, cy = 140;
-  const pt = (k: number, v: number) => { const a = (Math.PI * 2 * k) / N - Math.PI / 2; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
-  const poly = dims.map((d, k) => pt(k, d.pct / 100).join(",")).join(" ");
-  return (
-    <svg viewBox="0 0 340 280" className="w-full max-w-[340px] mx-auto">
-      {[0.25, 0.5, 0.75, 1].map((g) => <polygon key={g} points={dims.map((_, k) => pt(k, g).join(",")).join(" ")} fill="none" stroke="#E5E7EB" />)}
-      {dims.map((_, k) => { const [x, y] = pt(k, 1); return <line key={k} x1={cx} y1={cy} x2={x} y2={y} stroke="#E5E7EB" />; })}
-      <polygon points={poly} fill="#4F3FE033" stroke="#4F3FE0" strokeWidth={2} />
-      {dims.map((d, k) => { const [x, y] = pt(k, d.pct / 100); return <circle key={k} cx={x} cy={y} r={4} fill={d.dim.color} />; })}
-      {dims.map((d, k) => { const [x, y] = pt(k, 1.18); const anchor = Math.abs(x - cx) < 6 ? "middle" : x < cx ? "end" : "start"; return <text key={k} x={x} y={y + 3} textAnchor={anchor} fontSize={10} fill="#64748B">{d.dim.short}</text>; })}
-    </svg>
+        <section className="no-print relative isolate overflow-hidden bg-[#0E1030] text-white">
+          <Image src="/sitio/cumbre-noche.webp" alt="" fill priority sizes="100vw" className="-z-20 object-cover" style={{ objectPosition: "center 65%" }} />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/95 via-[#0E1030]/60 to-[#0E1030]/35" />
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 pt-36 pb-16 lg:pb-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
+            <div>
+              <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70">{t.etiqueta} · {fecha}</div></Aparece>
+              <Aparece retraso={80}><h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.08] tracking-tight">{empresa} {t.esta} <strong className="font-semibold">{nivel.name.toLowerCase()}.</strong></h1></Aparece>
+              <Aparece retraso={160}><p className="mt-6 max-w-2xl text-lg text-white/80 leading-relaxed">{nivel.reading}</p></Aparece>
+              <Aparece retraso={240}>
+                <div className="mt-9 flex flex-wrap items-center gap-4">
+                  <Link href={`${RUTAS.contacto[idioma]}?interes=indice`} className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium bg-white text-ink hover:bg-indigo-soft transition-colors">{t.agendar}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
+                  <button type="button" onClick={() => window.print()} className="inline-flex items-center rounded-full px-6 py-3.5 text-[15px] font-medium border border-white/40 text-white hover:bg-white/10 transition-colors">{t.pdf}</button>
+                </div>
+              </Aparece>
+            </div>
+            <Aparece retraso={120} className="lg:justify-self-end lg:text-right">
+              <div className="text-[7rem] sm:text-[9rem] font-extralight leading-none tabular-nums tracking-tight">{result.total}</div>
+              <div className="mt-2 text-sm text-white/60">{t.de100}</div>
+            </Aparece>
+          </div>
+        </section>
+
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-28 grid lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-24">
+            <Aparece>
+              <Etiqueta>{t.porDimension}</Etiqueta>
+              <Titulo className="mt-5">{t.dimTitulo}</Titulo>
+              <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{t.referencia(tamano, bench)}. {result.total >= bench ? t.arriba(result.total - bench) : t.abajo(bench - result.total)}</p>
+            </Aparece>
+            <ol className="border-t border-slate-300">
+              {result.dims.map((d, k) => {
+                const debil = d.dim.id === result.weakest.dim.id;
+                return (
+                  <Aparece key={d.dim.id} como="li" retraso={k * 70} className="py-6 border-b border-slate-200 grid grid-cols-[3rem_1fr] gap-4">
+                    <span className="text-sm text-indigo tabular-nums pt-0.5">{String(k + 1).padStart(2, "0")}</span>
+                    <div>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3 className="text-lg font-medium">{dimTxt(d.dim.id).name}</h3>
+                        <span className={"text-2xl font-light tabular-nums " + (debil ? "text-coral" : "text-ink")}>{d.pct}</span>
+                      </div>
+                      <div className="relative mt-3 h-[3px] bg-slate-100">
+                        <div className={"absolute inset-y-0 left-0 " + (debil ? "bg-coral" : "bg-ink")} style={{ width: `${d.pct}%` }} />
+                        <span aria-hidden title={t.marca} className="absolute -top-1.5 h-[15px] w-px bg-slate-400" style={{ left: `${bench}%` }} />
+                      </div>
+                    </div>
+                  </Aparece>
+                );
+              })}
+              <li className="pt-3 text-xs text-slate-400 flex items-center gap-2"><span aria-hidden className="inline-block h-3 w-px bg-slate-400" /> {t.marca}: {bench}</li>
+            </ol>
+          </div>
+        </section>
+
+        <section className="bg-canvas border-y border-slate-200/70">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-28 grid lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-24">
+            <Aparece>
+              <Etiqueta>{t.brecha}</Etiqueta>
+              <Titulo className="mt-5">{dimTxt(result.weakest.dim.id).name} <strong className="font-semibold">· {result.weakest.pct}/100</strong></Titulo>
+              <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{dimTxt(result.weakest.dim.id).question}</p>
+            </Aparece>
+            <ol className="divide-y divide-slate-200 border-y border-slate-200">
+              {consejos.map((c, k) => (
+                <Aparece key={c} como="li" retraso={k * 90} className="py-7 grid grid-cols-[3rem_1fr] gap-4">
+                  <span className="text-sm text-indigo tabular-nums pt-1">{String(k + 1).padStart(2, "0")}</span>
+                  <p className="text-[17px] leading-relaxed text-ink">{c}</p>
+                </Aparece>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-24 grid md:grid-cols-2 gap-10">
+            <Aparece className="border-t border-slate-300 pt-6">
+              <h3 className="text-xl font-medium">{t.recomendacion}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{nivel.recommendation}</p>
+            </Aparece>
+            <Aparece retraso={90} className="border-t border-slate-300 pt-6">
+              <h3 className="text-xl font-medium">{t.siguientePaso}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{t.siguienteTexto(empresa)}</p>
+              <div className="no-print mt-6 flex flex-wrap items-center gap-6">
+                <Link href={`${RUTAS.contacto[idioma]}?interes=indice`} className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium bg-ink text-white hover:bg-indigo transition-colors">{t.agendar}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-[15px] text-ink border-b border-current pb-0.5">{CONTACT_EMAIL}</a>
+              </div>
+            </Aparece>
+          </div>
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 pb-16 text-xs text-slate-400 flex flex-col sm:flex-row gap-3 sm:justify-between">
+            <span>{t.nota}</span>
+            <span className="no-print shrink-0">{t.verDemo} <Link href="/inicio" className="text-ink underline underline-offset-4">{t.entrarDemo}</Link></span>
+          </div>
+          {mode === "local" && <p className="no-print mx-auto max-w-7xl px-6 lg:px-10 pb-10 text-xs text-slate-400">{t.demoLocal}</p>}
+        </section>
+      </main>
+      <Pie idioma={idioma} />
+    </>
   );
 }

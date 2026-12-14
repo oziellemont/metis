@@ -1,17 +1,13 @@
-import { Encabezado } from "@/components/site/sitio/Encabezado";
-import { Pie } from "@/components/site/sitio/Pie";
+import type { Metadata } from "next";
 import { IndiceWizard } from "@/components/indice/IndiceWizard";
+import { alternos } from "@/components/site/sitio/idioma";
 
-export const metadata = { title: "Índice de Alineación mêtis · gratis en 6 minutos" };
+export const metadata: Metadata = {
+  title: "Índice de Alineación mêtis · gratis en 6 minutos",
+  description: "Mide qué tan alineada está tu empresa con su estrategia: 20 preguntas, cinco dimensiones y la primera brecha que conviene cerrar.",
+  alternates: alternos("indice", "es"),
+};
 
 export default function Page() {
-  return (
-    <>
-      <Encabezado />
-      <main id="contenido" className="mx-auto max-w-4xl px-6 pt-[104px] pb-24">
-        <IndiceWizard />
-      </main>
-      <Pie />
-    </>
-  );
+  return <IndiceWizard idioma="es" />;
 }
