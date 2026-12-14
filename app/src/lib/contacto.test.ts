@@ -61,7 +61,8 @@ describe("contenido del sitio mêtis align", () => {
   });
   it("la portada no usa jerga interna ni promete clientes", () => {
     const inicio = pagina("Inicio");
-    expect(inicio).not.toMatch(/Owner|Contributor|WTW|WTM|conf[ií]an en nosotros|clientes que/i);
+    // "owner" es inglés corporativo correcto (KPI owner); lo que no debe aparecer son los roles internos de la plataforma.
+    expect(inicio).not.toMatch(/Contributor|WTW|WTM|conf[ií]an en nosotros|clientes que/i);
   });
   it("los módulos no usan jerga interna", () => {
     expect(JSON.stringify(MODULOS)).not.toMatch(/Owner|Contributor|WTW|WTM/);
@@ -104,7 +105,7 @@ describe("versión en inglés del sitio", () => {
     expect(en.enfoque.length).toBe(es.enfoque.length);
     expect(en.retos.length).toBe(es.retos.length);
     for (const n of en.nav) expect(n.href.startsWith("/en/")).toBe(true);
-    expect(JSON.stringify(en)).not.toMatch(/Owner|Contributor|WTW|WTM|Win the Week/i);
+    expect(JSON.stringify(en)).not.toMatch(/Contributor|WTW|WTM|Win the Week/i);
   });
   it("el diagnóstico está completo en inglés", () => {
     for (const q of QUESTIONS) {
@@ -127,5 +128,70 @@ describe("versión en inglés del sitio", () => {
   it("la animación de la plataforma ya no usa jerga interna", () => {
     const h = readFileSync(join(raiz, "components", "site", "HeroStory.tsx"), "utf8");
     expect(h).not.toMatch(/Contributor|Win the Week|Revisión Vertical|MEGA/);
+  });
+});
+
+/**
+ * Estándar editorial en inglés (docs/align/METIS_ALIGN_LANGUAGE_GUIDELINES.md).
+ * Revisa sólo los bloques en inglés: el bloque `en: {` de cada página y los archivos de texto en inglés.
+ */
+describe("inglés con estándar editorial", () => {
+  const raiz = join(__dirname, "..");
+  const lee = (...p: string[]) => readFileSync(join(raiz, ...p), "utf8");
+  const bloqueEn = (src: string) => {
+    const out: string[] = [];
+    let i = 0;
+    while ((i = src.indexOf("\n  en: ", i)) !== -1) {
+      const fin = src.indexOf("\n  },", i);
+      out.push(src.slice(i, fin === -1 ? undefined : fin));
+      i += 6;
+    }
+    return out.join("\n");
+  };
+  const ingles = [
+    ...["Inicio", "Soluciones", "Plataforma", "Contacto"].map((p) => bloqueEn(lee("components", "site", "sitio", "paginas", `${p}.tsx`))),
+    bloqueEn(lee("components", "site", "sitio", "Encabezado.tsx")),
+    bloqueEn(lee("components", "site", "sitio", "Pie.tsx")),
+    bloqueEn(lee("components", "site", "sitio", "FormularioContacto.tsx")),
+    bloqueEn(lee("components", "indice", "IndiceWizard.tsx")),
+    bloqueEn(lee("components", "site", "HeroStory.tsx")),
+    lee("components", "site", "RutaImplementacion.tsx").split("STEPS_EN")[1] ?? "",
+    JSON.stringify(CONTENIDO.en),
+    JSON.stringify({ QUESTIONS_EN, LEVELS_EN, DIMENSIONS_EN, GAP_ADVICE_EN }),
+  ].join("\n");
+
+  it("no usa traducciones literales del glosario de expresiones a evitar", () => {
+    const evitar = [
+      /strategic accompaniment/i, /follow-up sessions?/i, /strategy deployment/i, /monthly clos(e|ing)/i, /fulfill?ment of objectives/i,
+      /\bcollaborators?\b/i, /direct (boss|manager)/i, /responsible of/i, /areas of the company/i, /capture (the )?(information|data)/i,
+      /take decisions/i, /make a follow-up/i, /persons responsible/i, /compromise date/i, /actualization/i, /\bevidences\b/i,
+      /capacitation/i, /personalized proposal/i, /give continuity/i, /realize an assessment/i, /\bbig goal\b/i, /lines of action/i,
+      /management rhythm/i, /outstanding goals?/i, /variable pay/i, /accountable person/i, /\bMEGA\b/,
+    ];
+    for (const r of evitar) expect(ingles, String(r)).not.toMatch(r);
+  });
+  it("los encabezados prioritarios están como se aprobaron", () => {
+    const inicio = bloqueEn(lee("components", "site", "sitio", "paginas", "Inicio.tsx"));
+    expect(inicio).toContain("Turning strategy into <strong");
+    expect(inicio).toContain("We work with you to define your strategy, embed it across your organization, and establish the management cadence that turns it into measurable results.");
+    expect(inicio).toContain('mide: "Measure your alignment"');
+    const plat = bloqueEn(lee("components", "site", "sitio", "paginas", "Plataforma.tsx"));
+    expect(plat).toContain('Connect your strategy <strong className="font-semibold">to the people who make it happen.</strong>');
+    expect(plat).toContain("Connect objectives, KPIs, scorecards, and performance reviews in one platform to align your entire organization around a shared strategy.");
+    expect(plat).toContain('verPrecios: "View pricing"');
+  });
+  it("las páginas en inglés tienen metadatos propios en inglés (sin el título raíz en español)", () => {
+    for (const p of ["Inicio", "Soluciones", "Plataforma", "Contacto"]) expect(lee("components", "site", "sitio", "paginas", `${p}.tsx`), p).toMatch(/en: metaEn\(/);
+    expect(lee("app", "en", "alignment-index", "page.tsx")).toContain("metaEn(");
+  });
+  it("los nombres de los planes en inglés son los oficiales y los precios no cambian", () => {
+    const plat = lee("components", "site", "sitio", "paginas", "Plataforma.tsx");
+    expect(plat).toContain('{ arranca: "Starter", crece: "Growth", escala: "Scale", corporativo: "Enterprise" }');
+    expect(plat).toContain("PRICE_TIERS");
+    expect(plat).toContain("Mexican pesos (MXN)");
+  });
+  it("la guía editorial y el glosario existen en el repositorio", () => {
+    expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_LANGUAGE_GUIDELINES.md"))).toBe(true);
+    expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_TERMINOLOGY.md"))).toBe(true);
   });
 });

@@ -19,9 +19,9 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: strin
     columnas: [
       ["Firm", [["Home", RUTAS.inicio.en], ["Solutions", RUTAS.soluciones.en], ["Platform", RUTAS.plataforma.en], ["Contact", RUTAS.contacto.en]]],
       ["Get started", [["Alignment Index", RUTAS.indice.en], ["Request a proposal", propuestaHref("en")], ["Request a demo", demoHref("en")]]],
-      ["Clients", [["Client login", "/login"], ["I have a code", "/unirme"]]],
+      ["Clients", [["Client login", "/login"], ["I have an invite code", "/unirme"]]],
     ],
-    texto: "Strategy, Strategic Alignment & Growth consulting, with our own platform so the strategy reaches every person’s work.",
+    texto: "Strategy, strategic alignment, and growth consulting, backed by our own platform to connect your strategy to the people who make it happen.",
     ciudad: "Monterrey, N.L., Mexico",
     derechos: "© 2026 mêtis. All rights reserved.",
     lema: "Strategy · Alignment · Growth",

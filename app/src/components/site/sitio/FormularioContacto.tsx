@@ -22,12 +22,12 @@ const T = {
     errores: {} as Record<string, string>,
   },
   en: {
-    revisa: "Please check the highlighted fields.", fallo: `We couldn’t send your message. Write to us at ${CONTACT_EMAIL}.`,
-    gracias: "Thank you.", recibimos: "We received your message.", respuesta: "We’ll reply within two business days to the email you shared.",
+    revisa: "Please check the highlighted fields.", fallo: `We couldn’t send your message. Please email us at ${CONTACT_EMAIL}.`,
+    gracias: "Thank you.", recibimos: "Your message has been received.", respuesta: "We’ll respond within two business days at the email address you provided.",
     ayuda: "How can we help?", nombre: "Name", correo: "Work email", empresa: "Company", puesto: "Role", opcional: "(optional)",
-    tamano: "Number of employees", selecciona: "Select an option", reto: "Tell us about your challenge", placeholder: "Where your company is today and where you want to take it.",
-    enviando: "Sending", enviar: "Send message", privacidad: "We’ll only use your details to reply. We never share them.",
-    errores: { nombre: "Please enter your name.", correo: "Please enter a valid email.", empresa: "Please enter your company name.", mensaje: "Tell us a little more (at least 10 characters)." } as Record<string, string>,
+    tamano: "Company size", selecciona: "Select an option", reto: "Tell us about your challenge", placeholder: "Where your organization stands today and where you want to take it.",
+    enviando: "Sending", enviar: "Send message", privacidad: "We’ll use your information only to respond to you. We never share it with third parties.",
+    errores: { nombre: "Please enter your name.", correo: "Please enter a valid email.", empresa: "Please enter your company name.", mensaje: "Please tell us a bit more (at least 10 characters)." } as Record<string, string>,
   },
 };
 

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { IndiceWizard } from "@/components/indice/IndiceWizard";
-import { alternos } from "@/components/site/sitio/idioma";
+import { metaEn } from "@/components/site/sitio/idioma";
 
-export const metadata: Metadata = {
-  title: "mêtis Alignment Index · free in 6 minutes",
-  description: "Measure how aligned your company is with its strategy: 20 questions, five dimensions and the first gap worth closing.",
-  alternates: alternos("indice", "en"),
-  openGraph: { locale: "en_US" },
-};
+export const metadata: Metadata = metaEn(
+  "indice",
+  "mêtis Alignment Index · Free 6-minute assessment",
+  "How aligned is your organization with its strategy? Twenty questions across five dimensions reveal your alignment score and the first gap to close.",
+);
 
 export default function Page() {
   return <IndiceWizard idioma="en" />;

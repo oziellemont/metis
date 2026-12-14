@@ -5,7 +5,7 @@ import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
 import { Etiqueta } from "../piezas";
 import { FormularioContacto } from "../FormularioContacto";
-import { alternos, type Idioma } from "../idioma";
+import { alternos, metaEn, type Idioma } from "../idioma";
 import { interesValido } from "@/lib/contacto";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -15,12 +15,7 @@ export const META_CONTACTO: Record<Idioma, Metadata> = {
     description: "Solicita una propuesta de consultoría en estrategia, alineación y crecimiento, o una demo de la plataforma mêtis.",
     alternates: alternos("contacto", "es"),
   },
-  en: {
-    title: "Contact · Request a proposal",
-    description: "Request a strategy, alignment and growth consulting proposal, or a demo of the mêtis platform.",
-    alternates: alternos("contacto", "en"),
-    openGraph: { locale: "en_US" },
-  },
+  en: metaEn("contacto", "Contact · Request a proposal", "Request a proposal for strategy, strategic alignment, and growth consulting, or a demo of the mêtis platform."),
 };
 
 const T = {
@@ -31,9 +26,9 @@ const T = {
     correo: "Correo", oficina: "Oficina", ciudad: "Monterrey, N.L., México",
   },
   en: {
-    titulos: { propuesta: ["Request a", "proposal."], demo: ["Request a", "demo."], indice: ["Let’s talk about your", "Alignment Index."], otro: ["Let’s talk about", "your company."] },
+    titulos: { propuesta: ["Request a", "proposal."], demo: ["Request a", "demo."], indice: ["Let’s review your", "Alignment Index."], otro: ["Let’s talk about", "your business."] },
     etiqueta: "Contact", alt: "La Huasteca canyon in Monterrey",
-    texto: "Tell us where your company is today and where you want to take it. We reply within two business days.",
+    texto: "Tell us where your organization stands today and where you want to take it. We respond within two business days.",
     correo: "Email", oficina: "Office", ciudad: "Monterrey, N.L., Mexico",
   },
 } as const;
