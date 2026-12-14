@@ -13,11 +13,11 @@ const STEPS_ES: [string, string, string][] = [
   ["10–12", "Primer cierre y ritmo", "Primer cierre mensual y sesiones de seguimiento."],
 ];
 const STEPS_EN: [string, string, string][] = [
-  ["1–3", "Assessment", "Interviews, current metrics and the Alignment Index."],
-  ["3–6", "Strategy design", "Big goal, lines of action, metrics and projects."],
-  ["6–8", "Cascade and targets", "Objectives by area, accountable people and targets."],
-  ["8–10", "Setup and training", "Platform ready, initial data load and Academy."],
-  ["10–12", "First close and rhythm", "First monthly close and follow-up sessions."],
+  ["1–3", "Assessment", "Leadership interviews, current KPIs, and the Alignment Index."],
+  ["3–6", "Strategy design", "Strategic ambition, priorities, KPIs, and projects."],
+  ["6–8", "Strategy cascading and target setting", "Departmental objectives, owners, and targets."],
+  ["8–10", "Setup and training", "Platform configuration, initial data load, and mêtis Academy."],
+  ["10–12", "Initial performance review and management cadence", "First monthly performance review and recurring progress reviews."],
 ];
 const TXT = {
   es: { titulo: "Ruta de implementación", duracion: "12 semanas", semana: "Semana", pasos: STEPS_ES },

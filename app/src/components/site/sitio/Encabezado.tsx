@@ -14,7 +14,7 @@ import { RUTAS, idiomaDeRuta, propuestaHref, rutaEquivalente, type Idioma } from
 
 const T = {
   es: { inicio: "Inicio", acceso: "Acceso clientes", propuesta: "Solicita una propuesta", yaCliente: "¿Ya eres cliente? Entra a tu plataforma", abrir: "Abrir menú", cerrar: "Cerrar menú", principal: "Principal", principalMovil: "Principal móvil", logo: "mêtis · inicio" },
-  en: { inicio: "Home", acceso: "Client login", propuesta: "Request a proposal", yaCliente: "Already a client? Sign in to your platform", abrir: "Open menu", cerrar: "Close menu", principal: "Main", principalMovil: "Main mobile", logo: "mêtis · home" },
+  en: { inicio: "Home", acceso: "Client login", propuesta: "Request a proposal", yaCliente: "Already a client? Log in to the platform", abrir: "Open menu", cerrar: "Close menu", principal: "Main navigation", principalMovil: "Mobile navigation", logo: "mêtis home" },
 } as const;
 
 /** El mismo botón que Earthability: globo + «EN» / «ES», lleva a la misma página en el otro idioma. */

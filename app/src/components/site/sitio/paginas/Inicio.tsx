@@ -7,7 +7,7 @@ import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
 import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
 import { CONTENIDO } from "../contenido";
-import { RUTAS, alternos, demoHref, propuestaHref, type Idioma } from "../idioma";
+import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
 
 export const META_INICIO: Record<Idioma, Metadata> = {
   es: {
@@ -15,12 +15,7 @@ export const META_INICIO: Record<Idioma, Metadata> = {
     description: "Firma de consultoría en estrategia, alineación estratégica y crecimiento. Diseñamos la estrategia contigo, la llevamos al trabajo de cada persona y sostenemos el ritmo que la convierte en resultados.",
     alternates: alternos("inicio", "es"),
   },
-  en: {
-    title: { absolute: "mêtis · Strategy, Strategic Alignment & Growth" },
-    description: "Strategy, strategic alignment and growth consulting. We design the strategy with you, bring it into every person’s work and sustain the rhythm that turns it into results.",
-    alternates: alternos("inicio", "en"),
-    openGraph: { locale: "en_US" },
-  },
+  en: metaEn("inicio", "mêtis · Strategy, Strategic Alignment & Growth", "Strategy, strategic alignment, and growth consulting. We work with you to define your strategy, embed it across your organization, and establish the management cadence that turns it into measurable results.", true),
 };
 
 const T: Record<Idioma, Record<string, ReactNode>> = {
@@ -46,23 +41,23 @@ const T: Record<Idioma, Record<string, ReactNode>> = {
   },
   en: {
     alt: "Snow-capped mountain range at sunset",
-    titulo: <>Strategy that turns into <strong className="font-semibold">growth.</strong></>,
-    texto: "We design the strategy with you, bring it into every person’s work and sustain the rhythm that turns it into results, month after month.",
-    propuesta: "Request a proposal", mide: "Measure your Alignment Index",
-    problema: <>A company that grows without a shared strategy <strong className="font-semibold">ends up pulling in different directions.</strong></>,
-    p1: "Leadership has a clear vision, but it doesn’t reach every area with the same strength.",
-    p2: "Metrics multiply and every team measures success its own way.",
-    p3: "Meetings debate the numbers instead of the decision, and the annual plan stays in a drawer.",
-    reto: "The challenge", retoTitulo: <>The strategy exists. <strong className="font-semibold">The problem is it doesn’t cascade.</strong></>,
-    retoP1: "As a company grows, the board’s vision and what each employee does on Monday morning drift apart.",
-    retoP2: "mêtis exists to close that gap: make clear choices, translate them into concrete commitments and measure whether they are really happening.",
-    areas: "Practice areas", areasTitulo: <>Three practices, one goal: <strong className="font-semibold">a strategy that gets delivered.</strong></>, verSoluciones: "See all solutions",
+    titulo: <>Turning strategy into <strong className="font-semibold">growth.</strong></>,
+    texto: "We work with you to define your strategy, embed it across your organization, and establish the management cadence that turns it into measurable results.",
+    propuesta: "Request a proposal", mide: "Measure your alignment",
+    problema: <>When a company grows without a shared strategy, <strong className="font-semibold">its teams end up pulling in different directions.</strong></>,
+    p1: "Leadership has a clear vision, but it loses strength on its way to every department.",
+    p2: "Metrics multiply, and every team defines success on its own terms.",
+    p3: "Meetings debate the numbers instead of making decisions, and the annual plan ends up on a shelf.",
+    reto: "The challenge", retoTitulo: <>The strategy is there. <strong className="font-semibold">The challenge is execution.</strong></>,
+    retoP1: "As a company grows, the gap widens between the board’s vision and what each team member does on Monday morning.",
+    retoP2: "mêtis exists to close that gap: make clear choices, translate them into concrete commitments, and measure whether they are actually happening.",
+    areas: "Practice areas", areasTitulo: <>Three practices. <strong className="font-semibold">One goal: turning strategy into results.</strong></>, verSoluciones: "See all solutions",
     enfoque: "Our approach", enfoqueTitulo: <>From clarity to decisions. <strong className="font-semibold">From decisions to results.</strong></>,
-    formas: "Two ways to work together", formasTitulo: <>Expert judgment to decide. <strong className="font-semibold">Technology to sustain it.</strong></>,
-    consultoria: "Consulting", consultoriaTitulo: "We design and guide the strategy", consultoriaTexto: "A team that works alongside your leadership: assessment, strategic architecture, cascade to every area and a management rhythm that lasts.", conoceSoluciones: "Explore our solutions",
-    plataforma: "mêtis platform", plataformaTitulo: "Strategy, alive in the day-to-day", plataformaTexto: "Objectives, metrics, individual scorecards and follow-up sessions in one place, with one source and one person accountable for every number.", demo: "Request a demo", conocePlataforma: "Explore the platform",
-    indice: "Alignment Index", indiceTitulo: <>How aligned is your company <strong className="font-semibold">with its strategy?</strong></>, indiceTexto: "Answer in six minutes and get a PDF showing the gap between your strategy and your operations, and what to do first. It’s free.", medirMi: "Measure my alignment",
-    cierreTitulo: <>Let’s talk about where <strong className="font-semibold">you want to take your company.</strong></>, cierreTexto: "We listen, understand your context and send you a tailored proposal.", escribenos: "Write to us",
+    formas: "Two ways to work with us", formasTitulo: <>Expert guidance for better decisions. <strong className="font-semibold">Technology to sustain execution.</strong></>,
+    consultoria: "Consulting", consultoriaTitulo: "We design your strategy and guide its execution", consultoriaTexto: "A team that works alongside your leadership: assessment, strategic architecture, strategy cascading across every department, and a management cadence built to last.", conoceSoluciones: "Explore our solutions",
+    plataforma: "mêtis platform", plataformaTitulo: "Bringing strategy to life every day", plataformaTexto: "Objectives, KPIs, individual scorecards, and performance reviews in one platform, with a single source of truth and one owner for every metric.", demo: "Request a demo", conocePlataforma: "Explore the platform",
+    indice: "Alignment Index", indiceTitulo: <>How aligned is your organization <strong className="font-semibold">with its strategy?</strong></>, indiceTexto: "In six minutes, get a PDF that shows where your strategy and your operations diverge, and what to address first. It’s free.", medirMi: "Measure your alignment",
+    cierreTitulo: <>Let’s talk about where <strong className="font-semibold">you want to take your business.</strong></>, cierreTexto: "We listen, understand your context, and send you a tailored proposal.", escribenos: "Contact us",
   },
 };
 

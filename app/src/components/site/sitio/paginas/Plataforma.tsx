@@ -6,7 +6,7 @@ import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
 import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre } from "../piezas";
 import { CONTENIDO } from "../contenido";
-import { RUTAS, alternos, demoHref, propuestaHref, type Idioma } from "../idioma";
+import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
 import { HeroStory } from "@/components/site/HeroStory";
 import { PRICE_TIERS, MIN_SEATS } from "@/lib/billing";
 
@@ -16,12 +16,7 @@ export const META_PLATAFORMA: Record<Idioma, Metadata> = {
     description: "Plataforma mêtis: estrategia, indicadores, scorecards por persona, ritmo de gestión y compensación conectada, en un solo lugar. Precio por colaborador con scorecard.",
     alternates: alternos("plataforma", "es"),
   },
-  en: {
-    title: "Platform · Strategy in every person’s work",
-    description: "The mêtis platform: strategy, metrics, individual scorecards, management rhythm and connected compensation in one place. Priced per employee with a scorecard.",
-    alternates: alternos("plataforma", "en"),
-    openGraph: { locale: "en_US" },
-  },
+  en: metaEn("plataforma", "Platform · Connect your strategy to the people who make it happen", "The mêtis platform connects objectives, KPIs, individual scorecards, performance reviews, and strategy-linked compensation in one place. Priced per employee with an active scorecard."),
 };
 
 /** Nombres de los planes en inglés (los precios salen siempre de PRICE_TIERS). */
@@ -67,37 +62,37 @@ const T: Record<Idioma, Textos> = {
   },
   en: {
     alt: "Silhouette of a mountain under an indigo sky", etiqueta: "mêtis platform",
-    titulo: <>Strategy, in the work <strong className="font-semibold">of every person.</strong></>,
-    texto: "Objectives, metrics, scorecards and follow-up sessions connected in one place, so the whole company pulls in the same direction.",
-    demo: "Request a demo", verPrecios: "See pricing",
-    como: "How it works", comoTitulo: <>One thread, from strategy <strong className="font-semibold">to results.</strong></>,
-    comoTexto: "Each step feeds the next: if a priority changes, you know which objectives, metrics and people are affected.",
-    vista: "Preview", vistaTitulo: <>Everyone knows <strong className="font-semibold">what their work contributes to.</strong></>,
-    vistaTexto: "Leadership sees progress across the whole organization; every employee sees their scorecard and how it moves the company’s results.",
+    titulo: <>Connect your strategy <strong className="font-semibold">to the people who make it happen.</strong></>,
+    texto: "Connect objectives, KPIs, scorecards, and performance reviews in one platform to align your entire organization around a shared strategy.",
+    demo: "Request a demo", verPrecios: "View pricing",
+    como: "How it works", comoTitulo: <>One connected journey <strong className="font-semibold">from strategy to results.</strong></>,
+    comoTexto: "Each step feeds the next. When a priority changes, you know exactly which objectives, KPIs, and people are affected.",
+    vista: "Preview", vistaTitulo: <>Everyone understands how their work <strong className="font-semibold">contributes to the bigger picture.</strong></>,
+    vistaTexto: "Leadership sees progress across the entire organization. Every team member sees their scorecard and how it drives company results.",
     explorar: "Explore the platform in demo mode",
-    modulos: "Modules", modulosTitulo: <>Everything your strategy management needs, <strong className="font-semibold">connected.</strong></>,
-    retos: <>Want to see it with <strong className="font-semibold">your company’s challenges?</strong></>,
-    precios: "Platform pricing", preciosTitulo: <>Pricing that <strong className="font-semibold">grows with you.</strong></>,
+    modulos: "Modules", modulosTitulo: <>Everything you need to manage and execute your strategy, <strong className="font-semibold">connected.</strong></>,
+    retos: <>Want to see it applied to <strong className="font-semibold">your company’s challenges?</strong></>,
+    precios: "Platform pricing", preciosTitulo: <>Pricing that scales <strong className="font-semibold">with your business.</strong></>,
     preciosTexto: "You only pay for active employees with a scorecard, not your entire headcount. Every plan includes the full platform.",
     masElegido: "Most popular", con: "employees with a scorecard", a: "to", masDe: "More than",
-    medida: "Custom", porMes: "MXN per employee with a scorecard per month, annual plan", volumen: "Volume and scope-based pricing",
-    configuracion: "Initial setup:",
-    notaPrecios: `Prices in Mexican pesos (MXN), before VAT. Minimum ${MIN_SEATS} employees with a scorecard. Billing is based on the maximum number of active scorecards in the month. The initial setup is 100% credited if you engage our Strategic Architecture service. The first 10 Founding Clients get 20% off the platform for 24 months.`,
+    medida: "Custom", porMes: "MXN per employee with a scorecard, per month, billed annually", volumen: "Volume- and scope-based pricing",
+    configuracion: "One-time setup fee:",
+    notaPrecios: `Prices in Mexican pesos (MXN), excluding VAT. Minimum of ${MIN_SEATS} employees with a scorecard. Billing is based on the highest number of active scorecards in each month. The setup fee is fully credited when you engage our Strategic Architecture service. Our first 10 Founding Clients receive 20% off the platform for 24 months.`,
     buscas: "Looking for consulting?", propuesta: "Request a proposal",
-    cierreTitulo: <>See the platform <strong className="font-semibold">with your own challenges.</strong></>,
-    cierreTexto: "We’ll show you how your strategy would look in mêtis and which plan makes the most sense for your company.",
-    hablemos: "Let’s talk about your company",
+    cierreTitulo: <>See the platform <strong className="font-semibold">applied to your own challenges.</strong></>,
+    cierreTexto: "We’ll show you what your strategy would look like in mêtis and which plan best fits your organization.",
+    hablemos: "Talk to our team",
     hilo: [
-      ["Strategy", "The big goal and its lines of action."],
-      ["Objectives", "What each area commits to achieve."],
-      ["Metrics", "What is measured, who is accountable and how often."],
-      ["People", "A scorecard for every employee."],
-      ["Results", "Monthly close and decisions in every session."],
+      ["Strategy", "Your strategic ambition and priorities."],
+      ["Objectives", "What each department commits to achieve."],
+      ["KPIs", "What is measured, who owns it, and how often."],
+      ["People", "A scorecard for every team member."],
+      ["Results", "Monthly performance reviews and decisions at every meeting."],
     ],
     principios: [
-      ["One number, one source", "Every figure has one accountable person and a single source. It is entered once."],
-      ["Private by design", "Each company sees only its own data, and each person according to their role."],
-      ["Built in Mexico", "Designed for Mexican companies, with local support, in Spanish or English."],
+      ["One metric. One owner.", "Every figure has one owner and a single source of truth. It is entered only once."],
+      ["Privacy by design", "Each company sees only its own data, and each person sees only what their role allows."],
+      ["Built in Mexico", "Designed for companies in Mexico, with local support in Spanish and English."],
     ],
   },
 };
@@ -107,7 +102,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
   const c = CONTENIDO[idioma];
   const DEMO = demoHref(idioma);
   const fmt = (n: number) => n.toLocaleString(idioma === "en" ? "en-US" : "es-MX");
-  const setup = (s: string) => (idioma === "en" && s === "Cotización" ? "Quote" : s);
+  const setup = (s: string) => (idioma === "en" && s === "Cotización" ? "Custom quote" : s);
   return (
     <>
       <Encabezado sobreFoto />

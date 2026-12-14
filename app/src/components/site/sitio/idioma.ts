@@ -33,3 +33,16 @@ export const demoHref = (idioma: Idioma) => `${RUTAS.contacto[idioma]}?interes=d
 export function alternos(p: Pagina, idioma: Idioma) {
   return { canonical: RUTAS[p][idioma], languages: { "es-MX": RUTAS[p].es, en: RUTAS[p].en } };
 }
+
+/** Metadatos completos para la versión en inglés: evita que se cuelen el título, las palabras clave y la vista previa en español del layout raíz. */
+export function metaEn(p: Pagina, titulo: string, descripcion: string, absoluto = false) {
+  const t = absoluto ? titulo : `${titulo} · mêtis`;
+  return {
+    title: absoluto ? { absolute: titulo } : titulo,
+    description: descripcion,
+    keywords: ["strategy consulting", "strategic alignment", "strategy execution", "KPIs", "performance scorecards", "OKR", "growth", "Monterrey"],
+    alternates: alternos(p, "en"),
+    openGraph: { type: "website" as const, locale: "en_US", siteName: "mêtis", title: t, description: descripcion, url: RUTAS[p].en },
+    twitter: { card: "summary_large_image" as const, title: t, description: descripcion },
+  };
+}

@@ -6,7 +6,7 @@ import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
 import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
 import { CONTENIDO } from "../contenido";
-import { RUTAS, alternos, propuestaHref, type Idioma } from "../idioma";
+import { RUTAS, alternos, metaEn, propuestaHref, type Idioma } from "../idioma";
 import { RutaImplementacion } from "@/components/site/RutaImplementacion";
 
 export const META_SOLUCIONES: Record<Idioma, Metadata> = {
@@ -15,12 +15,7 @@ export const META_SOLUCIONES: Record<Idioma, Metadata> = {
     description: "Consultoría en estrategia, alineación estratégica y crecimiento: diagnóstico, arquitectura estratégica, despliegue a cada persona, scorecards, compensación variable y ritmo de gestión.",
     alternates: alternos("soluciones", "es"),
   },
-  en: {
-    title: "Solutions · Strategy, Strategic Alignment & Growth",
-    description: "Strategy, strategic alignment and growth consulting: assessment, strategic architecture, cascade to every person, scorecards, variable pay and management rhythm.",
-    alternates: alternos("soluciones", "en"),
-    openGraph: { locale: "en_US" },
-  },
+  en: metaEn("soluciones", "Solutions · Strategy, Strategic Alignment & Growth", "Strategy, strategic alignment, and growth consulting: assessment, strategic architecture, strategy cascading, performance scorecards, incentive compensation, and management cadence."),
 };
 
 const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> = {
@@ -55,30 +50,30 @@ const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> =
   },
   en: {
     alt: "Snow-capped range under a pink dawn sky", etiqueta: "Solutions",
-    titulo: <>Strategy that turns into <strong className="font-semibold">decisions and results.</strong></>,
-    texto: "We work with you from the first assessment to sustained growth: defining the strategy, bringing it to every person and keeping the rhythm that delivers it.",
+    titulo: <>Strategy that drives decisions <strong className="font-semibold">and delivers results.</strong></>,
+    texto: "We partner with you from the initial assessment to sustained growth: defining the strategy, embedding it across your organization, and maintaining the cadence that delivers it.",
     propuesta: "Request a proposal",
     areas: "Practice areas", areasTitulo: <>Three practices that <strong className="font-semibold">reinforce each other.</strong></>,
-    areasTexto: "Each service can be engaged on its own or as part of an ongoing partnership. The mêtis platform connects them in one place.",
-    enfoque: "Our approach", enfoqueTitulo: <>A proven method, <strong className="font-semibold">adapted to your company.</strong></>,
-    impl: "Implementation", implTitulo: <>From strategy to the first monthly close <strong className="font-semibold">in twelve weeks.</strong></>,
-    implP1: "A typical alignment project: we understand where you are, design the strategy with you, cascade it to every area and support your team through the first monthly close.",
+    areasTexto: "Each service is available on its own or as part of an ongoing engagement. The mêtis platform brings them together in one place.",
+    enfoque: "Our approach", enfoqueTitulo: <>A proven methodology, <strong className="font-semibold">tailored to your organization.</strong></>,
+    impl: "Implementation", implTitulo: <>From strategy to your first monthly performance review <strong className="font-semibold">in twelve weeks.</strong></>,
+    implP1: "A typical alignment engagement: we assess where you stand, design the strategy with you, cascade it across every department, and support your team through its first monthly performance review.",
     implP2: "The final timeline depends on the size of your organization and your starting point.",
-    continuo: "Ongoing partnership",
-    gpTexto: "For companies that want a permanent strategic ally: strategy, alignment and growth in a single engagement.",
-    gpNota: "Scope, session frequency and investment are defined in a tailored proposal.",
+    continuo: "Ongoing strategic advisory",
+    gpTexto: "For organizations that want a long-term strategic partner: strategy, alignment, and growth in a single engagement.",
+    gpNota: "Scope, review frequency, and investment are defined in a tailored proposal.",
     gpAlt: "Snow-capped peak under a purple sky",
-    herramienta: "The tool", herramientaTitulo: <>What we design together <strong className="font-semibold">lives on the mêtis platform.</strong></>,
-    herramientaTexto: "Objectives, metrics, scorecards and follow-up sessions in one place, so the work doesn’t stay in a slide deck.",
+    herramienta: "The platform", herramientaTitulo: <>What we design together <strong className="font-semibold">lives on the mêtis platform.</strong></>,
+    herramientaTexto: "Objectives, KPIs, scorecards, and performance reviews in one platform, so the strategy doesn’t stay trapped in a slide deck.",
     conocePlataforma: "Explore the platform",
     cierreTitulo: <>Where should <strong className="font-semibold">we start?</strong></>,
-    cierreTexto: "Tell us about your challenge and we will prepare a proposal tailored to your company.",
-    mide: "Measure your Alignment Index",
+    cierreTexto: "Tell us about your challenge, and we’ll prepare a proposal tailored to your organization.",
+    mide: "Measure your alignment",
     partnership: [
-      "Regular strategy sessions with leadership",
-      "Monthly review of metrics and commitments",
-      "Quarterly review of the strategy and its priorities",
-      "Support for area leaders during the cascade",
+      "Regular strategy sessions with your leadership team",
+      "Monthly review of KPIs and action items",
+      "Quarterly strategy and priority reviews",
+      "Support for department heads throughout the cascade",
       "Monthly and quarterly progress reports",
     ],
   },
