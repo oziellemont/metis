@@ -128,17 +128,17 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
               </Aparece>
               <Aparece retraso={100}><EnlaceFlecha href={RUTAS.soluciones[idioma]}>{t.verSoluciones}</EnlaceFlecha></Aparece>
             </div>
-            <div className="mt-16 grid md:grid-cols-3 border-t border-slate-300">
+            <div className="mt-16 lg:mt-20 grid md:grid-cols-3 border-t border-slate-300">
               {c.areas.map((a, i) => (
                 <Aparece key={a.id} retraso={i * 100} className="md:border-l first:md:border-l-0 border-slate-200">
-                  <Link href={`${RUTAS.soluciones[idioma]}#${a.id}`} className="group block h-full pt-8 pb-10 md:px-8 first:md:pl-0 border-b md:border-b-0 border-slate-200">
+                  <Link href={`${RUTAS.soluciones[idioma]}#${a.id}`} className={"group block h-full pt-10 pb-12 md:pt-12 md:pb-14 border-b md:border-b-0 border-slate-200 " + (i === 0 ? "md:pr-8 lg:pr-12" : i === c.areas.length - 1 ? "md:pl-8 lg:pl-12" : "md:px-8 lg:px-12")}>
                     <div className="flex items-start justify-between gap-4">
                       <h3 className="text-2xl font-medium tracking-tight">{a.nombre}</h3>
                       <ArrowUpRight size={20} className="text-slate-400 transition-all group-hover:text-indigo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </div>
-                    <p className="mt-4 text-[15px] leading-relaxed text-slate-600">{a.resumen}</p>
-                    <ul className="mt-6 space-y-2 text-sm text-slate-500">
-                      {a.servicios.slice(0, 3).map((s) => <li key={s} className="flex gap-3"><span aria-hidden className="mt-2 h-px w-3 bg-slate-400 shrink-0" />{s}</li>)}
+                    <p className="mt-5 text-[15px] leading-[1.75] text-slate-600">{a.resumen}</p>
+                    <ul className="mt-9 space-y-3.5 text-sm leading-relaxed text-slate-500">
+                      {a.servicios.slice(0, 3).map((s) => <li key={s} className="flex gap-3"><span aria-hidden className="mt-[0.7rem] h-px w-3 bg-slate-400 shrink-0" />{s}</li>)}
                     </ul>
                   </Link>
                 </Aparece>
