@@ -193,5 +193,6 @@ describe("inglés con estándar editorial", () => {
   it("la guía editorial y el glosario existen en el repositorio", () => {
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_LANGUAGE_GUIDELINES.md"))).toBe(true);
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_TERMINOLOGY.md"))).toBe(true);
+    expect(existsSync(join(raiz, "..", "..", "docs", "align", "AUDITORIA_INGLES_2026-12.md"))).toBe(true);
   });
 });
