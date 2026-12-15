@@ -253,7 +253,9 @@ function SessionRow({ x, hint, showSummary }: { x: Session; hint?: string; showS
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-medium">{sessionTitle(x)}</span>
-            <span className={clsx("chip shrink-0", SESSION_STATUS_UI[x.status].tone)}>{SESSION_STATUS_UI[x.status].label}</span>
+            {x.status === "scheduled" && new Date(x.scheduledAt).getTime() < new Date().setHours(0, 0, 0, 0)
+              ? <span className="chip shrink-0 bg-coral-soft text-coral">Vencida</span>
+              : <span className={clsx("chip shrink-0", SESSION_STATUS_UI[x.status].tone)}>{SESSION_STATUS_UI[x.status].label}</span>}
           </div>
           <div className="truncate text-xs text-slate-400">{hint ?? (showSummary && x.summary ? x.summary : `${sessionDateLabel(x.scheduledAt)}${x.location ? ` · ${x.location}` : ""}`)}</div>
         </div>

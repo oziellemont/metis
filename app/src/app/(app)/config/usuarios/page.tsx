@@ -77,7 +77,7 @@ export default function Usuarios() {
       </div>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[800px]">
+        <table className="tabla-fija w-full min-w-[800px]">
           <thead className="border-b border-slate-100"><tr><th className="th">Usuario</th><th className="th">Área</th><th className="th">Reporta a</th><th className="th">Rol</th><th className="th">Academy</th><th className="th text-right">Reportes directos</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {s.users.map((u) => {

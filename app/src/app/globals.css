@@ -139,3 +139,7 @@ body { font-feature-settings: "tnum" 1; }
 @keyframes mapa-paso { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .mapa-paso { animation: mapa-paso .45s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .mapa-trazo { animation: none; stroke-dashoffset: 0; } .mapa-flujo, .mapa-panel, .mapa-paso { animation: none; } }
+
+/* Tablas anchas: la primera columna se queda fija al desplazar en horizontal. */
+.tabla-fija th:first-child, .tabla-fija td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #f1f5f9; }
+.tabla-fija tr:hover td:first-child { background: #f8fafc; }

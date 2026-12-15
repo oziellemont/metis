@@ -6,23 +6,31 @@ import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, TrafficChip, Sparkline, RespChip } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, RESP, TYPE } from "@/lib/labels";
 import { traffic } from "@/lib/domain/scoring";
+import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, periodOfEs, plural } from "@/lib/domain/dataState";
 
 export default function Carga() {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
   const owned = useMemo(() => s.elementScopes.filter((es) => es.ownerUserId === me.id), [s.elementScopes, me.id]);
   const [selected, setSelected] = useState<string | null>(null);
-  const active = owned.find((es) => es.id === selected) ?? owned.find((es) => !s.results.some((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year && r.value !== null)) ?? owned[0];
-
-  const daysToClose = 3; // demo
-  const done = owned.filter((es) => s.results.some((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year && r.value !== null)).length;
+  const stateOf = (id: string) => dataState(s.results, id, s.year, s.month, periodOfEs(s.scorecardItems, id));
+  const due = owned.filter((es) => { const st = stateOf(es.id); return st === "pending" || st === "stale"; });
+  const active = owned.find((es) => es.id === selected) ?? due[0] ?? owned[0];
+  const done = owned.filter((es) => stateOf(es.id) === "loaded").length;
+  const na = owned.filter((es) => stateOf(es.id) === "na").length;
+  const deadline = loadDeadline(s.tenant.reminders, s.year, s.month);
+  const daysToClose = daysUntil(deadline, new Date());
+  const deadlineLabel = deadline.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+  const subtitle = owned.length === 0 ? "No tienes datos asignados para cargar."
+    : `Eres ${RESP.owner.code} de ${plural(owned.length, "elemento")} · ${plural(done, "cargado")}${due.length ? ` · ${plural(due.length, "pendiente")}` : ""}${na ? ` · ${na} no ${na === 1 ? "aplica" : "aplican"} este mes` : ""}`;
 
   return (
     <>
       <PageHeader
         title={`Carga de ${MONTHS[s.month - 1]}`}
-        subtitle={`Eres ${RESP.owner.code} de ${owned.length} elementos · ${done} cargados`}
-        actions={<span className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> Vence en {daysToClose} días</span>}
+        subtitle={subtitle}
+        actions={due.length === 0 ? (owned.length > 0 ? <span className="chip bg-mint-soft text-sob"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
+          : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
       {owned.length === 0 ? (
         <div className="card p-8 text-center text-slate-500">No eres {RESP.owner.name} de ningún elemento. Los {RESP.contributor.plural} no capturan: su scorecard se actualiza solo.</div>
@@ -35,13 +43,13 @@ export default function Carga() {
               const r = s.results.find((x) => x.elementScopeId === es.id && x.month === s.month && x.year === s.year);
               const ownerItem = s.scorecardItems.find((i) => i.elementScopeId === es.id && i.responsibility === "owner");
               const t = ownerItem ? traffic(r?.value ?? null, ownerItem.targets, el.direction) : "pending";
-              const loaded = r?.value !== null && r?.value !== undefined;
+              const st = stateOf(es.id);
               return (
                 <button key={es.id} onClick={() => setSelected(es.id)} className={clsx("card w-full text-left p-4 transition-colors", active?.id === es.id ? "ring-2 ring-indigo/40" : "hover:bg-slate-50")}>
                   <div className="flex items-center gap-2">
                     <span className={clsx("chip", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
                     <span className="text-xs text-slate-400">{sc.name}</span>
-                    <span className="ml-auto">{loaded ? <CheckCircle2 size={16} className="text-sob" /> : <span className="chip bg-coral-soft text-coral">Pendiente</span>}</span>
+                    <span className="ml-auto">{st === "loaded" ? <CheckCircle2 size={16} className="text-sob" /> : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</span>
                   </div>
                   <div className="mt-1 font-medium text-sm">{el.name}</div>
                   <div className="mt-1 flex items-center justify-between"><span className="text-sm tabular-nums">{s.fmt(r?.value, el)}</span><TrafficChip t={t} /></div>
@@ -134,7 +142,7 @@ function LoadPanel({ esId }: { esId: string }) {
       {saved !== null && (
         <div className="mt-3 rounded-xl bg-mint-soft text-sob text-sm px-3 py-2 flex items-center gap-2"><CheckCircle2 size={16} /> Dato guardado. Se actualizó en {saved} scorecard{saved === 1 ? "" : "s"} ({RESP.owner.code} + {RESP.contributor.code}).</div>
       )}
-      {existing?.loadedAt && <div className="mt-2 text-[11px] text-slate-400">Última carga: {new Date(existing.loadedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</div>}
+      {existing?.loadedAt && <div className="mt-2 text-[11px] text-slate-400">Última carga: {new Date(existing.loadedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}{existing.loadedBy && s.userOf(existing.loadedBy).id ? ` · por ${s.userOf(existing.loadedBy).name}` : ""}</div>}
 
       <div className="mt-6">
         <div className="text-xs font-medium text-slate-500 mb-2">Historial {s.year}</div>

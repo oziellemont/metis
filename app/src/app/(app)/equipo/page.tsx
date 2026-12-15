@@ -1,4 +1,5 @@
 "use client";
+import { toLoad } from "@/lib/domain/dataState";
 import Link from "next/link";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, StatusChip } from "@/components/ui/primitives";
@@ -13,14 +14,14 @@ export default function Equipo() {
       <PageHeader title="Mi equipo" subtitle={`Reportes directos de ${me.name} · ${MONTHS[s.month - 1]} ${s.year}`} />
       {team.length === 0 ? <div className="card p-8 text-center text-slate-500">No tienes reportes directos.</div> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[720px]">
+          <table className="tabla-fija w-full min-w-[720px]">
             <thead className="border-b border-slate-100"><tr><th className="th">Colaborador</th><th className="th">Scorecard</th><th className="th text-right">Elementos</th><th className="th text-right">Cumplimiento ponderado</th><th className="th text-right">Cargas pendientes</th><th className="th" /></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {team.map((u) => {
                 const sc = s.scorecards.find((x) => x.userId === u.id && x.year === s.year);
                 const items = sc ? s.scorecardItems.filter((i) => i.scorecardId === sc.id) : [];
                 const a = sc ? s.scorecardAttainment(sc.id) : null;
-                const pend = s.elementScopes.filter((es) => es.ownerUserId === u.id && !s.results.some((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year && r.value !== null)).length;
+                const pend = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === u.id).map((es) => es.id), s.year, s.month).length;
                 return (
                   <tr key={u.id} className="hover:bg-slate-50/60">
                     <td className="td"><div className="flex items-center gap-3"><Avatar initials={u.initials} /><div><div className="font-medium">{u.name}</div><div className="text-xs text-slate-400">{u.title}</div></div></div></td>

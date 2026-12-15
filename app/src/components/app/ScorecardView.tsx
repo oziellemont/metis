@@ -6,6 +6,7 @@ import { useMetis, newId } from "@/lib/store";
 import { Avatar, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
+import { DATA_STATE_UI, dataState } from "@/lib/domain/dataState";
 import type { Period, Responsibility, ScorecardItem } from "@/lib/domain/types";
 
 export function ScorecardView({ userId, asManager = false }: { userId: string; asManager?: boolean }) {
@@ -99,11 +100,11 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
       {showWeights && <MonthlyWeights items={items} editable={editable} onClose={() => setShowWeights(false)} />}
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[980px]">
+        <table className="tabla-fija w-full min-w-[820px]">
           <thead className="border-b border-slate-100">
             <tr>
-              <th className="th">Tipo</th><th className="th">Elemento</th><th className="th">Dirección</th><th className="th">Alcance</th>
-              <th className="th text-right">Pond.</th><th className="th">Resp.</th><th className="th">Mín · Sat · Sob</th><th className="th">Periodo</th>
+              <th className="th">Elemento</th><th className="th">Alcance</th>
+              <th className="th text-right">Pond.</th><th className="th">Resp.</th><th className="th">Mín · Sat · Sob</th>
               <th className="th">Real {MONTHS_SHORT[s.month - 1]}</th><th className="th">Tendencia</th><th className="th">Vínculo</th>{editable && <th className="th" />}
             </tr>
           </thead>
@@ -116,22 +117,25 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
               const owner = s.userOf(es.ownerUserId);
               const ev = s.evaluate(it);
               const series = Array.from({ length: 12 }, (_, m) => s.results.find((r) => r.elementScopeId === es.id && r.month === m + 1 && r.year === s.year)?.value ?? null);
+              const st = dataState(s.results, es.id, s.year, s.month, it.period);
               return (
                 <tr key={it.id} className="hover:bg-slate-50/60">
-                  <td className="td"><span className={clsx("chip", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span></td>
                   <td className="td">
-                    <div className="font-medium">{el.name}</div>
-                    <div className="text-xs text-slate-400 flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: lae.color }} />LAE · {lae.name}</div>
+                    <div className="flex items-center gap-2">
+                      <span className={clsx("chip shrink-0 !px-1.5 !text-[10px]", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
+                      <span className="font-medium">{el.name}</span>
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-400 flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: lae.color }} />{lae.name} · <span title={DIR[el.direction].long}>{DIR[el.direction].arrow} {DIR[el.direction].short}</span> · {PERIOD[it.period]}</div>
                   </td>
-                  <td className="td whitespace-nowrap text-slate-600" title={DIR[el.direction].long}>{DIR[el.direction].arrow} {DIR[el.direction].short}</td>
                   <td className="td text-slate-600">{scope.name}</td>
                   <td className="td text-right font-medium tabular-nums">{weightFor(it, s.month)}%</td>
                   <td className="td"><RespChip r={it.responsibility} /></td>
                   <td className="td whitespace-nowrap tabular-nums text-slate-600">
                     <span className="text-min">{s.fmt(it.targets.min, el)}</span> · <span className="text-sat">{s.fmt(it.targets.sat, el)}</span> · <span className="text-sob">{s.fmt(it.targets.out, el)}</span>
                   </td>
-                  <td className="td text-slate-600">{PERIOD[it.period]}</td>
-                  <td className="td whitespace-nowrap"><div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact /></div></td>
+                  <td className="td whitespace-nowrap">{st === "loaded"
+                    ? <div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact /></div>
+                    : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</td>
                   <td className="td"><Sparkline values={series} targets={it.targets} dir={el.direction} /></td>
                   <td className="td">
                     {it.responsibility === "owner" ? <span className="text-xs text-slate-500">Tú capturas</span> : (
@@ -142,7 +146,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                 </tr>
               );
             })}
-            {items.length === 0 && <tr><td colSpan={12} className="td text-center text-slate-400 py-10">Sin elementos. Agrega tu primer KPI o proyecto desde el catálogo.</td></tr>}
+            {items.length === 0 && <tr><td colSpan={9} className="td text-center text-slate-400 py-10">Sin elementos. Agrega tu primer KPI o proyecto desde el catálogo.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -179,7 +183,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                 <li key={i} className="flex gap-3 text-sm">
                   <span className="text-xs text-slate-400 w-36 shrink-0">{new Date(h.at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
                   <StatusChip s={h.action} />
-                  <span className="text-slate-600">{by?.name}{h.note ? ` · “${h.note}”` : ""}</span>
+                  <span className="text-slate-600">{by?.name ?? "Usuario que ya no está en la empresa"}{h.note ? ` · “${h.note}”` : ""}</span>
                 </li>
               );
             })}

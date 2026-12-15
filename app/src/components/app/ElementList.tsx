@@ -21,7 +21,7 @@ export function ElementList({ type }: { type: ElementType }) {
     <>
       <PageHeader title={type === "kpi" ? "Indicadores" : "Proyectos"} subtitle={`Todos los ${type === "kpi" ? "KPIs" : "proyectos"} de ${s.tenant.name} por alcance · ${MONTHS[s.month - 1]} ${s.year}`} />
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[860px]">
+        <table className="tabla-fija w-full min-w-[860px]">
           <thead className="border-b border-slate-100"><tr><th className="th">Elemento</th><th className="th">Alcance</th><th className="th">LAE</th><th className="th">{RESP.owner.code}</th><th className="th text-right">{RESP.contributor.code}</th><th className="th">Real</th><th className="th">Estado</th><th className="th">Tendencia</th>{isAdmin && <th className="th" />}</tr></thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map(({ es, el }) => {
