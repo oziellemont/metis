@@ -86,7 +86,7 @@ Cada pregunta se responde con una de cinco opciones. El texto de cada opción es
 2. Gráfica de radar con las 5 dimensiones.
 3. La dimensión más baja como "primera brecha a cerrar" con dos recomendaciones concretas.
 4. Comparación contra el promedio de empresas de su tamaño (cuando haya muestra; mientras, benchmark de referencia).
-5. Llamado a la acción: agendar Diagnóstico de Alineación (45 min sin costo para revisar resultados).
+5. Llamado a la acción: agendar Diagnóstico de Alineación (30 min sin costo para revisar resultados).
 6. Descarga en PDF.
 
 ## Datos que se capturan
