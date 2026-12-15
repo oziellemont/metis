@@ -176,8 +176,8 @@ describe("inglés con estándar editorial", () => {
     expect(inicio).toContain("We work with you to define your strategy, embed it across your organization, and establish the management cadence that turns it into measurable results.");
     expect(inicio).toContain('mide: "Measure your alignment"');
     const plat = bloqueEn(lee("components", "site", "sitio", "paginas", "Plataforma.tsx"));
-    expect(plat).toContain('Connect your strategy <strong className="font-semibold">to the people who make it happen.</strong>');
-    expect(plat).toContain("Connect objectives, KPIs, scorecards, and performance reviews in one platform to align your entire organization around a shared strategy.");
+    expect(plat).toContain('The operating system for strategy, <strong className="font-semibold">people, and growth.</strong>');
+    expect(plat).toContain("We combine strategic advisory, organizational alignment, and technology to turn strategic intent into measurable, sustainable business results.");
     expect(plat).toContain('verPrecios: "View pricing"');
   });
   it("las páginas en inglés tienen metadatos propios en inglés (sin el título raíz en español)", () => {

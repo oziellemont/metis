@@ -14,6 +14,8 @@ interface Contenido {
   areas: Area[];
   enfoque: [string, string][];
   retos: [string, string][];
+  /** Las seis capacidades de Growth (nombre oficial en inglés, descripción en el idioma). */
+  crecimiento: [string, string][];
   modulos: Modulo[];
   intereses: { id: InteresId; label: string }[];
 }
@@ -79,6 +81,14 @@ const ES: Contenido = {
     ["Metas desconectadas", "Cada área define sus objetivos por su lado y nadie puede explicar cómo su trabajo mueve el resultado de la compañía."],
     ["Un dato, cinco versiones", "El mismo indicador se reporta distinto en cada región o unidad de negocio, y no hay un dueño claro del dato."],
     ["Desempeño por percepción", "Cierres tardíos, archivos por correo y bonos que se deciden sin conexión con la estrategia."],
+  ],
+  crecimiento: [
+    ["Market Opportunities", "Identificar mercados, segmentos y necesidades donde la empresa puede ganar."],
+    ["Customer Growth", "Atraer, retener y ampliar la relación con los clientes que más valor generan."],
+    ["Revenue Optimization", "Mejorar precio, mezcla y canales para que cada venta aporte más."],
+    ["Business Innovation", "Diseñar nuevas ofertas y modelos de negocio conectados a la estrategia."],
+    ["Profitable Growth", "Crecer cuidando el margen y el flujo, no sólo el volumen."],
+    ["Growth Experiments", "Probar ideas en ciclos cortos, medir y escalar sólo lo que funciona."],
   ],
   modulos: [
     { id: "estrategia", nombre: "Estrategia y despliegue", texto: "La gran meta, sus líneas de acción, objetivos, indicadores y proyectos, conectados en un mapa vivo.", puntos: ["Mapa de la estrategia de punta a punta", "Indicadores y proyectos por área", "Sabes qué se afecta si algo cambia"] },
@@ -151,6 +161,14 @@ const EN: Contenido = {
     ["Misaligned objectives", "Each department sets its own goals, and no one can explain how their work drives company results."],
     ["One metric, five versions of the truth", "The same KPI is reported differently across regions and business units, and no one clearly owns the data."],
     ["Performance assessed by perception rather than data", "Late reporting, spreadsheets passed around by email, and bonuses decided without any link to the strategy."],
+  ],
+  crecimiento: [
+    ["Market Opportunities", "Identify the markets, segments, and needs where your company can win."],
+    ["Customer Growth", "Acquire, retain, and expand relationships with your most valuable customers."],
+    ["Revenue Optimization", "Improve pricing, mix, and channels so every sale contributes more."],
+    ["Business Innovation", "Design new offerings and business models connected to your strategy."],
+    ["Profitable Growth", "Grow while protecting margin and cash flow, not just volume."],
+    ["Growth Experiments", "Test ideas in short cycles, measure, and scale only what works."],
   ],
   modulos: [
     { id: "estrategia", nombre: "Strategy and execution", texto: "Your strategic ambition, priorities, objectives, KPIs, and projects, connected in a living strategy map.", puntos: ["End-to-end strategy map", "KPIs and projects by department", "See the impact of every change"] },
