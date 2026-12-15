@@ -205,6 +205,22 @@ describe("inglés con estándar editorial", () => {
     expect(pie).not.toContain("t.texto");
     expect(pie).not.toContain("Strategy · Alignment · Growth");
   });
+  it("la plataforma usa el lenguaje visual del sitio y tiene menú en celular", () => {
+    const comp = (...r: string[]) => readFileSync(join(__dirname, "..", ...r), "utf8");
+    const shell = comp("components", "app", "Shell.tsx");
+    expect(shell).toContain('className="plataforma min-h-screen flex"');
+    expect(shell).toContain("/sitio/cumbre-noche.webp");
+    expect(shell).toContain('aria-label="Abrir menú"');
+    expect(shell).toContain("setMenu(false); }, [path]");
+    const css = comp("app", "globals.css");
+    expect(css).toContain(".plataforma .btn-primary { @apply bg-ink text-white hover:bg-indigo; }");
+    expect(css).toContain(".plataforma main .grid > * { min-width: 0; }");
+    const ui = comp("components", "ui", "primitives.tsx");
+    expect(ui).toContain("font-light tracking-tight text-ink [&_strong]:font-semibold");
+    const inicio = comp("app", "(app)", "inicio", "page.tsx");
+    expect(inicio).toContain("/sitio/cordillera-alba.webp");
+    expect(inicio).not.toContain("🎉");
+  });
   it("las pantallas de acceso usan el mismo lenguaje visual del sitio", () => {
     for (const r of ["login", "unirme"]) {
       const f = readFileSync(join(__dirname, "..", "app", r, "page.tsx"), "utf8");

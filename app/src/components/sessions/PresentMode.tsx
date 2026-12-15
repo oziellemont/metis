@@ -168,7 +168,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
           <>
             <SlideTitle kicker={`Cierre de ${MONTHS[deck.month - 1]}`} title="Debajo de la meta: ¿causa y plan?" />
             {deck.pending > 0 && <div className="mb-3 rounded-2xl bg-amber/15 px-4 py-2.5 text-sm text-amber ring-1 ring-amber/30">{deck.pending} de {deck.kpiTotal} indicadores aún no tienen resultado de {MONTHS[deck.month - 1].toLowerCase()}. Pide que se carguen para cerrar el mes completo.</div>}
-            {deck.reds.length === 0 ? <Empty>{deck.pending === deck.kpiTotal && deck.kpiTotal > 0 ? "Todavía no hay resultados cargados de este mes." : "Ningún indicador debajo de la meta. 🎉"}</Empty> : (
+            {deck.reds.length === 0 ? <Empty>{deck.pending === deck.kpiTotal && deck.kpiTotal > 0 ? "Todavía no hay resultados cargados de este mes." : "Ningún indicador debajo de la meta."}</Empty> : (
               <ul className="grid gap-2 lg:grid-cols-2">
                 {deck.reds.map((k) => (
                   <li key={k.id + k.user.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10">

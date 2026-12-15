@@ -114,3 +114,16 @@ body { font-feature-settings: "tnum" 1; }
 @keyframes sitio-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
 .sitio-zoom { animation: sitio-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .sitio-oculto { opacity: 1; } .sitio-in, .sitio-zoom { animation: none; } }
+
+/* Plataforma mêtis align (todo lo que vive dentro de <Shell>): mismo lenguaje del sitio público.
+   Botones redondos tinta → índigo, tarjetas con línea fina en lugar de sombra, etiquetas espaciadas.
+   Va acotado a .plataforma para no tocar mêtis CEO, que comparte estas clases. */
+.plataforma { background: #F7F7FB; }
+.plataforma .card { @apply rounded-2xl border-slate-200/70 shadow-none; }
+.plataforma .btn { @apply rounded-full px-4 py-2; }
+.plataforma .btn-primary { @apply bg-ink text-white hover:bg-indigo; }
+.plataforma .btn-ghost { @apply bg-white border-slate-300 text-ink hover:bg-white hover:border-ink; }
+.plataforma .input { @apply border-slate-200 focus:ring-indigo/20; }
+.plataforma .th { @apply font-medium tracking-[0.14em] text-slate-400; }
+/* En celular las columnas de las rejillas no deben empujar la página a lo ancho. */
+.plataforma main .grid > * { min-width: 0; }

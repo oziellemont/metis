@@ -47,7 +47,7 @@ export default function Usuarios() {
             <div className="font-mono text-2xl font-semibold tracking-widest">{code}</div>
             <p className="text-xs text-slate-500 mt-1">Compártelo con tu equipo: inician sesión con su correo en <span className="font-medium text-ink">{joinUrl}</span>, capturan el código y quedan dentro del espacio de {s.tenant.name}. Si lo regeneras, el anterior deja de servir (los que ya entraron no se afectan).</p>
           </div>
-          <div className="flex sm:flex-col gap-2 shrink-0">
+          <div className="flex flex-wrap sm:flex-col gap-2 shrink-0">
             <button className="btn-ghost !py-1.5" onClick={() => copy("code")}>{copied === "code" ? <Check size={14} /> : <Copy size={14} />} Copiar código</button>
             <button className="btn-ghost !py-1.5" onClick={() => copy("link")}>{copied === "link" ? <Check size={14} /> : <Link2 size={14} />} Copiar enlace</button>
             <button className="btn-ghost !py-1.5 text-slate-500" onClick={() => { if (confirm("¿Regenerar el código? El actual dejará de funcionar.")) s.regenerateJoinCode(); }}><RefreshCw size={14} /> Regenerar</button>

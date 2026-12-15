@@ -41,22 +41,32 @@ export function RespChip({ r }: { r: Responsibility }) {
 
 export function Stat({ label, value, sub, tone }: { label: string; value: React.ReactNode; sub?: string; tone?: string }) {
   return (
-    <div className="card p-5">
-      <div className="text-xs font-medium text-slate-500">{label}</div>
-      <div className={clsx("mt-1 text-2xl font-semibold", tone)}>{value}</div>
-      {sub && <div className="mt-1 text-xs text-slate-400">{sub}</div>}
+    <div className="card p-4 sm:p-5">
+      <div className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.12em] leading-snug text-slate-400">{label}</div>
+      <div className={clsx("mt-3 text-[1.7rem] sm:text-[2rem] leading-none font-light tracking-tight tabular-nums", tone)}>{value}</div>
+      {sub && <div className="mt-2 text-xs text-slate-500">{sub}</div>}
     </div>
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+/** Etiqueta en versalitas espaciadas, como las del sitio público. */
+export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={clsx("text-[11px] font-medium uppercase tracking-[0.22em] text-indigo", className)}>{children}</div>;
+}
+
+/**
+ * Encabezado de cada pantalla, con el lenguaje del sitio: etiqueta espaciada, título ligero y,
+ * si se quiere, la parte clave en negritas (title acepta texto o JSX con <strong>).
+ */
+export function PageHeader({ title, subtitle, actions, eyebrow }: { title: React.ReactNode; subtitle?: string; actions?: React.ReactNode; eyebrow?: string }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div className="min-w-0">
+        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+        <h1 className="text-[1.9rem] sm:text-[2.2rem] leading-[1.15] font-light tracking-tight text-ink [&_strong]:font-semibold">{title}</h1>
+        {subtitle && <p className="text-[15px] text-slate-500 mt-2 max-w-3xl leading-relaxed">{subtitle}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

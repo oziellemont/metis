@@ -62,21 +62,21 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
 
       <div className="grid gap-4 lg:grid-cols-3 mb-4">
         <div className="card p-5 lg:col-span-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
             <div className="text-xs font-medium text-slate-500">Estado del scorecard</div>
             <div className="text-xs text-slate-500">{sc.status === "approved" && manager ? `Aprobado por ${manager.name}` : manager ? `Aprueba: ${manager.name}` : ""}</div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {steps.map((st, i) => (
-              <div key={st.key} className="flex items-center gap-2 flex-1">
+              <div key={st.key} className="flex items-center gap-2 sm:flex-1">
                 <div className={clsx("flex items-center gap-1.5 text-sm", st.done ? "text-sob font-medium" : "text-slate-400")}>
                   <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-mint text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
                   {st.label}
                 </div>
-                {i < steps.length - 1 && <div className={clsx("h-px flex-1", st.done && steps[i + 1].done ? "bg-mint" : "bg-slate-200")} />}
+                {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-mint" : "bg-slate-200")} />}
               </div>
             ))}
-            <StatusChip s={sc.status} />
+            <span className="hidden sm:inline-flex"><StatusChip s={sc.status} /></span>
           </div>
           {sc.status === "changes_requested" && (
             <div className="mt-3 rounded-xl bg-amber-soft text-amber text-sm px-3 py-2 flex gap-2"><AlertTriangle size={16} className="shrink-0 mt-0.5" /><span>{sc.history.filter((h) => h.action === "changes_requested").at(-1)?.note ?? "Tu jefe solicitó ajustes."}</span></div>
