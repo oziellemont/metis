@@ -6,7 +6,7 @@ import Image from "next/image";
 import clsx from "clsx";
 import {
   Home, ClipboardList, Upload, CalendarClock, CheckSquare, GitBranch, Gauge, FolderKanban, Users, BarChart3,
-  BookOpen, MapPin, Ruler, UserCog, Bell, RotateCcw, Target, Building2, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight,
+  BookOpen, MapPin, Ruler, UserCog, Bell, RotateCcw, Target, Building2, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight, Gavel, Settings, ChevronDown,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
@@ -17,26 +17,37 @@ import { useAcademy } from "@/components/academy/AcademyProvider";
 import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
 
-const MI_ESPACIO = [
-  { href: "/inicio", label: "Inicio", icon: Home },
-  { href: "/scorecard", label: "Mi Scorecard", icon: ClipboardList },
-  { href: "/carga", label: "Carga mensual", icon: Upload, badge: true },
-  { href: "/sesiones", label: "Sesiones", icon: CalendarClock, sesBadge: true },
-  { href: "/compromisos", label: "Compromisos", icon: CheckSquare, comBadge: true },
+type NavItem = { href: string; label: string; icon: React.ElementType; badge?: boolean; sesBadge?: boolean; comBadge?: boolean; soon?: boolean };
+
+/** Menú en seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy). Las rutas y permisos no cambian. */
+const INICIO: NavItem = { href: "/inicio", label: "Inicio", icon: Home };
+const ESTRATEGIA: NavItem[] = [
+  { href: "/config/estrategia", label: "MEGA y LAE", icon: Target },
   { href: "/mapa", label: "Mapa de alineación", icon: GitBranch },
   { href: "/indicadores", label: "Indicadores", icon: Gauge },
-  { href: "/proyectos", label: "Proyectos", icon: FolderKanban },
-  { href: "/equipo", label: "Mi equipo", icon: Users },
+];
+const DESEMPENO: NavItem[] = [
+  { href: "/scorecard", label: "Mi Scorecard", icon: ClipboardList },
+  { href: "/carga", label: "Carga mensual", icon: Upload, badge: true },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
 ];
-const CONFIG = [
-  { href: "/config/estrategia", label: "Estrategia (MEGA y LAE)", icon: Target },
+const EJECUCION: NavItem[] = [
+  { href: "/sesiones", label: "Sesiones", icon: CalendarClock, sesBadge: true },
+  { href: "/compromisos", label: "Compromisos", icon: CheckSquare, comBadge: true },
+  { href: "/proyectos", label: "Proyectos", icon: FolderKanban },
+];
+const DECISIONES: NavItem = { href: "/sesiones#decisiones", label: "Decisiones", icon: Gavel };
+const EQUIPO: NavItem = { href: "/equipo", label: "Mi equipo", icon: Users };
+/** Para el buscador: todas las páginas de trabajo, sin importar la sección. */
+const MI_ESPACIO: NavItem[] = [INICIO, ...ESTRATEGIA, ...DESEMPENO, ...EJECUCION, EQUIPO];
+const CONFIG: NavItem[] = [
   { href: "/config/catalogo", label: "Catálogo de elementos", icon: BookOpen },
   { href: "/config/alcances", label: "Alcances", icon: MapPin },
   { href: "/config/unidades", label: "Unidades de medida", icon: Ruler },
   { href: "/config/usuarios", label: "Usuarios y roles", icon: UserCog },
   { href: "/config/notificaciones", label: "Notificaciones", icon: Bell },
 ];
+
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -50,6 +61,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const onAcademy = path === "/academy" || path.startsWith("/academy/");
   useEffect(() => { if (locked && !onAcademy) router.replace("/academy"); }, [locked, onAcademy, router]);
   const canConfig = me.role === "admin" || me.role === "manager";
+  const hasTeam = s.users.some((u) => u.managerId === me.id);
+  const onConfig = path.startsWith("/config/") && path !== "/config/estrategia";
   const searchPages = [
     { href: "/academy", label: "mêtis Academy" },
     ...(locked ? [] : MI_ESPACIO),
@@ -66,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && (x.status === "review" || x.status === "live" || (x.status === "scheduled" && x.scheduledAt < startTodayIso))).length;
 
   const Item = ({ href, label, icon: Icon, badge, soon, sesBadge, comBadge }: { href: string; label: string; icon: React.ElementType; badge?: boolean; soon?: boolean; sesBadge?: boolean; comBadge?: boolean }) => {
-    const active = path === href || path.startsWith(href + "/");
+    const active = !href.includes("#") && (path === href || path.startsWith(href + "/"));
     if (locked && href !== "/academy") {
       return (
         <span title="Se desbloquea al completar mêtis Academy" className="flex items-center gap-3 rounded-full px-3.5 py-2 text-[14px] text-white/25 cursor-not-allowed select-none">
@@ -98,13 +111,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <>
       <TenantBadge />
       <AcademyNav />
-      <div className="px-3.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 mb-2">Mi espacio</div>
-      <nav className="space-y-0.5">{MI_ESPACIO.map((i) => <Item key={i.href} {...i} />)}</nav>
+      <nav className="space-y-0.5"><Item {...INICIO} /></nav>
+      <Group title="Estrategia">{ESTRATEGIA.map((i) => <Item key={i.href} {...i} />)}</Group>
+      <Group title="Desempeño">{DESEMPENO.map((i) => <Item key={i.href} {...i} />)}</Group>
+      <Group title="Ejecución">
+        {EJECUCION.map((i) => <Item key={i.href} {...i} />)}
+        {s.tenant.features?.cadence && <Item {...DECISIONES} />}
+      </Group>
+      {(hasTeam || canConfig) && <Group title="Mi equipo"><Item {...EQUIPO} /></Group>}
       {canConfig ? (
-        <>
-          <div className="px-3.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 mt-7 mb-2">Configuración</div>
-          <nav className="space-y-0.5">{CONFIG.map((i) => <Item key={i.href} {...i} />)}</nav>
-        </>
+        <details className="group/cfg mt-7" open={onConfig || undefined}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full px-3.5 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 hover:text-white/70 [&::-webkit-details-marker]:hidden">
+            <Settings size={13} className="shrink-0" /> Configuración
+            <ChevronDown size={13} className="ml-auto transition-transform group-open/cfg:rotate-180" />
+          </summary>
+          <nav className="mt-1 space-y-0.5">{CONFIG.map((i) => <Item key={i.href} {...i} />)}</nav>
+        </details>
       ) : null}
       {s.isPlatformAdmin && (
         <>
@@ -221,6 +243,16 @@ function TenantBadge() {
         <div className="text-[11px] text-white/45">{s.mode === "supabase" ? "Portal de la empresa" : "Demo"}</div>
       </div>
     </div>
+  );
+}
+
+/** Sección del menú: etiqueta espaciada y sus opciones. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <>
+      <div className="px-3.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 mt-6 mb-2">{title}</div>
+      <nav className="space-y-0.5">{children}</nav>
+    </>
   );
 }
 

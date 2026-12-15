@@ -163,7 +163,7 @@ export default function SesionesPage() {
             </div>
 
             {cadenceOn && (
-              <div className="card p-5">
+              <div id="decisiones" className="card p-5 scroll-mt-24">
                 <div className="mb-1 flex items-center gap-2"><Gavel size={16} className="text-indigo" /><h2 className="font-semibold">Decisiones</h2></div>
                 <p className="mb-3 text-xs text-slate-400">Lo que se decidió en cada sesión, con su porqué y responsable. Es la memoria de la dirección.</p>
                 {decisions.length === 0 ? <p className="text-sm text-slate-400">Aún no hay decisiones registradas. Se capturan al revisar una WTM, Strategic Review o Strategy Review.</p> : (
