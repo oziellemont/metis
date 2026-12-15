@@ -27,7 +27,7 @@ const initial = (): Persisted => ({
   users: demoData.users, objectives: demoData.objectives, laes: demoData.laes,
   sessions: demoData.sessions, commitments: demoData.commitments,
 });
-const PERSIST_VERSION = 7;
+const PERSIST_VERSION = 8;
 export function makeJoinCode(prefix: string) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];

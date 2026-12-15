@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_REMINDERS } from "./domain/reminders";
 import { DEFAULT_RV } from "./sessions/rv";
 import { sanitizeLinks } from "./strategy/causal";
+import { sanitizeDecisions } from "./sessions/cadence";
 import type {
   Commitment, Session, Element, ElementScope, Invitation, LAE, Period, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
@@ -79,6 +80,9 @@ export const toDb = {
     closed_at: x.closedAt ?? null, created_by: x.createdBy ?? null,
     // solo las RV mandan estas columnas (así WTW/WTM siguen funcionando aunque falte la migración 0011)
     ...(x.kind === "rv" ? { participant_id: x.participantId ?? null, auto: !!x.auto } : {}),
+    // decisiones y trimestre solo existen con la migración 0025 (sin ella, se omiten y todo sigue igual)
+    ...(x.decisions !== undefined ? { decisions: x.decisions } : {}),
+    ...(x.periodQuarter !== undefined ? { period_quarter: x.periodQuarter } : {}),
   }),
   commitment: (T: string, c: Commitment) => ({
     id: c.id, tenant_id: T, kind: c.kind, session_id: c.sessionId ?? null, owner_id: c.ownerId || null, requested_by: c.requestedBy ?? null,
@@ -122,6 +126,9 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     ? await db.from("profiles").select("id, full_name, email").in("id", memberIds)
     : { data: [] as Row[], error: null };
 
+  // ¿Ya corrió la migración 0025 (Strategic Review, Strategy Review y registro de decisiones)?
+  const cadR = await db.from("sessions").select("decisions, period_quarter").limit(1);
+
   const t = tenantR.data as Row;
   const settings = (t.settings ?? {}) as Record<string, unknown>;
   const tenant: Tenant = {
@@ -130,6 +137,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
+    features: { cadence: !cadR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -185,7 +193,8 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     })),
     // Si aún no corre la migración 0008, las tablas existen pero vacías: no se rompe nada.
     sessions: (sesR.error ? [] : sesR.data ?? []).map((x: Row): Session => ({
-      id: x.id, kind: x.kind === "wtm" ? "wtm" : x.kind === "rv" ? "rv" : "wtw", participantId: x.participant_id ?? null, auto: !!x.auto, leaderId: x.leader_id ?? x.created_by ?? "", scheduledAt: x.scheduled_at,
+      id: x.id, kind: (["wtm", "rv", "qsr", "asp"].includes(x.kind) ? x.kind : "wtw") as Session["kind"],
+      decisions: x.decisions === undefined ? undefined : sanitizeDecisions(x.decisions), periodQuarter: x.period_quarter ?? undefined, participantId: x.participant_id ?? null, auto: !!x.auto, leaderId: x.leader_id ?? x.created_by ?? "", scheduledAt: x.scheduled_at,
       status: (["scheduled", "live", "review", "closed"].includes(x.status) ? x.status : "scheduled") as Session["status"],
       location: x.location ?? undefined, notes: x.notes ?? undefined, summary: x.summary ?? undefined,
       focus: Array.isArray(x.focus) ? x.focus.map(String) : [], periodYear: x.period_year ?? undefined, periodMonth: x.period_month ?? undefined,

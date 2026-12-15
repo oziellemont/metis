@@ -17,6 +17,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
+  features: { cadence: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */

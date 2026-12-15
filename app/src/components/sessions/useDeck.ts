@@ -51,6 +51,13 @@ export function useDeck(session: Session | undefined) {
     if (session.kind === "wtm") {
       const y = session.periodYear ?? wtmPeriod(session.scheduledAt).year;
       comp = compliance(s.commitments, { from: new Date(y, month - 1, 1), to: new Date(y, month, 0), today, ownerIds: [...ids] });
+    } else if (session.kind === "qsr") {
+      const y = session.periodYear ?? new Date(session.scheduledAt).getFullYear();
+      const q = session.periodQuarter ?? Math.floor(new Date(session.scheduledAt).getMonth() / 3) + 1;
+      comp = compliance(s.commitments, { from: new Date(y, (q - 1) * 3, 1), to: new Date(y, q * 3, 0), today, ownerIds: [...ids] });
+    } else if (session.kind === "asp") {
+      const y = new Date(session.scheduledAt).getFullYear();
+      comp = compliance(s.commitments, { from: new Date(y, 0, 1), to: today, today, ownerIds: [...ids] });
     } else if (isRv) {
       comp = compliance(s.commitments, { from: new Date(today.getTime() - 56 * 86_400_000), to: today, today, ownerIds: team.map((u) => u.id) });
     } else {

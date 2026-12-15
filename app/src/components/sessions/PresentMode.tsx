@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, CheckCircle2, Flag, HandHelping, ListChecks, Mic, Target, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Flag, Gavel, HandHelping, ListChecks, Mic, Target, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
 import { MONTHS } from "@/lib/labels";
@@ -15,12 +15,17 @@ import { sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
 import { CommitmentRow, QuickCapture } from "./parts";
 import { Scoreboard } from "./Scoreboard";
 import { useDeck } from "./useDeck";
+import { useBrief } from "./useBrief";
+import { BriefView } from "./Brief";
+import { DecisionList } from "./Decisions";
+import { cadenceOf, isStrategic } from "@/lib/sessions/cadence";
 
 type Slide = { key: string; label: string; render: () => React.ReactNode };
 
 export function PresentMode({ session, onExit }: { session: Session; onExit: (finished: boolean) => void }) {
   const s = useMetis();
   const deck = useDeck(session);
+  const brief = useBrief(session);
   const [i, setI] = useState(0);
   const [notes, setNotes] = useState(session.notes ?? "");
   const [focus, setFocus] = useState<string[]>(() => [...(session.focus ?? []), "", "", ""].slice(0, 3));
@@ -40,11 +45,15 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
   const slides = useMemo<Slide[]>(() => {
     if (!deck) return [];
     const isWtm = session.kind === "wtm";
+    const strategic = isStrategic(session.kind);
+    const cad = cadenceOf(session.kind);
+    const decisionsOn = !!s.tenant.features?.cadence && session.kind !== "wtw";
+    const live = s.sessions.find((x) => x.id === session.id) ?? session;
     const list: Slide[] = [];
     list.push({
       key: "cover", label: "Portada", render: () => (
         <div className="flex h-full flex-col justify-center">
-          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{isWtm ? "Cierre de mes" : "Touchpoint semanal"}</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{strategic ? `${cad.name} · ${cad.frequency}` : isWtm ? "Cierre de mes" : "Touchpoint semanal"}</div>
           <h1 className="mt-3 text-5xl font-semibold leading-tight">{sessionTitle(session, s.userOf(session.participantId).name)}</h1>
           <div className="mt-3 text-lg text-white/60">{deck.leader.teamName ?? deck.leader.title} · {sessionDateLabel(session.scheduledAt)}</div>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -53,7 +62,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
             ))}
           </div>
           <div className="mt-12 grid max-w-3xl gap-3 sm:grid-cols-4">
-            {(isWtm ? ["Marcador del mes", "Compromisos", "Debajo de la meta", "Focos del mes"] : ["Marcador", "¿Se cumplió?", "Esta semana", "Apoyos"]).map((t, k) => (
+            {(strategic ? cad.agenda.slice(0, 4) : isWtm ? ["Marcador del mes", "Compromisos", "Debajo de la meta", "Focos del mes"] : ["Marcador", "¿Se cumplió?", "Esta semana", "Apoyos"]).map((t, k) => (
               <div key={t} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10"><div className="text-xs text-white/40">0{k + 1}</div><div className="mt-1 text-sm font-medium">{t}</div></div>
             ))}
           </div>
@@ -61,10 +70,20 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
         </div>
       ),
     });
+    if (strategic && brief) {
+      list.push({
+        key: "brief", label: "Panorama", render: () => (
+          <>
+            <SlideTitle kicker={session.kind === "qsr" ? "Panorama del trimestre" : "Resultados del año"} title="¿Qué nos dice la estrategia?" />
+            <BriefView brief={brief} dark title="Preparado por mêtis" />
+          </>
+        ),
+      });
+    }
     list.push({
       key: "score", label: "Marcador", render: () => (
         <>
-          <SlideTitle kicker={isWtm ? `Cierre de ${MONTHS[deck.month - 1]}` : `Marcador · ${MONTHS[deck.month - 1]}`} title={isWtm ? "¿Cómo cerramos el mes?" : "¿Dónde vamos ganando y dónde perdiendo?"} />
+          <SlideTitle kicker={isWtm ? `Cierre de ${MONTHS[deck.month - 1]}` : strategic ? "Equipo directivo" : `Marcador · ${MONTHS[deck.month - 1]}`} title={isWtm ? "¿Cómo cerramos el mes?" : strategic ? "Cumplimiento de cada responsable" : "¿Dónde vamos ganando y dónde perdiendo?"} />
           <Scoreboard slides={deck.slides} dark detailed={isWtm} />
         </>
       ),
@@ -162,6 +181,44 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
         );
       },
     });
+    if (decisionsOn) {
+      list.push({
+        key: "decisions", label: "Decisiones", render: () => (
+          <>
+            <SlideTitle kicker={strategic ? "Decidir" : "Acciones correctivas"} title={session.kind === "asp" ? "¿Qué decisiones estratégicas tomamos?" : session.kind === "qsr" ? "¿Qué aceleramos, pausamos o detenemos?" : "¿Qué decidimos para corregir el rumbo?"}
+              right={<BigStat value={String(live.decisions?.length ?? 0)} label={(live.decisions?.length ?? 0) === 1 ? "decisión" : "decisiones"} />} />
+            <div className="grid gap-6 lg:grid-cols-5 [&>*]:min-w-0">
+              <div className="lg:col-span-3"><DecisionList session={live} people={deck.people} canEdit dark /></div>
+              <div className="lg:col-span-2">
+                <Section icon={Gavel} title="Para conversar" />
+                <ul className="space-y-2 text-sm text-white/70">{cad.questions.map((q) => <li key={q} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-mint-light" />{q}</li>)}</ul>
+                <p className="mt-5 text-xs text-white/40">Una decisión es una elección explícita. Lo que alguien tiene que hacer después, captúralo como compromiso con responsable y fecha.</p>
+              </div>
+            </div>
+          </>
+        ),
+      });
+    }
+    if (strategic) {
+      list.push({
+        key: "focus", label: "Prioridades", render: () => (
+          <>
+            <SlideTitle kicker={session.kind === "qsr" ? "Siguiente trimestre" : "Siguiente año"} title={session.kind === "qsr" ? "¿Cuáles son las 2 o 3 prioridades del trimestre?" : "¿Cuáles son las apuestas del próximo año?"} />
+            <div className="max-w-3xl space-y-3">
+              {focus.map((f, k) => (
+                <div key={k} className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mint text-lg font-semibold text-white">{k + 1}</span>
+                  <input value={f} onChange={(e) => setFocus((arr) => arr.map((x, j) => (j === k ? e.target.value : x)))} onBlur={saveDraft}
+                    placeholder={k === 2 ? "(opcional)" : "Ej. Liberar el WMS en Monterrey"}
+                    className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-lg text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-mint/40" />
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-white/50">Pocas prioridades, claras y ligadas a la estrategia. Cada una debería tener un indicador o proyecto en el mapa.</p>
+          </>
+        ),
+      });
+    }
     if (isWtm) {
       list.push({
         key: "reds", label: "Debajo de la meta", render: () => (
@@ -232,7 +289,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
     });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deck, session, focus, notes]);
+  }, [deck, brief, session, focus, notes, s.sessions]);
 
   const finish = () => {
     const cur = s.sessions.find((x) => x.id === session.id) ?? session;

@@ -12,6 +12,10 @@ import { Scoreboard } from "@/components/sessions/Scoreboard";
 import { PresentMode } from "@/components/sessions/PresentMode";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
 import { useDeck } from "@/components/sessions/useDeck";
+import { useBrief } from "@/components/sessions/useBrief";
+import { BriefView } from "@/components/sessions/Brief";
+import { DecisionList } from "@/components/sessions/Decisions";
+import { cadenceOf, isStrategic } from "@/lib/sessions/cadence";
 import { RvView } from "@/components/sessions/RvView";
 import { MONTHS } from "@/lib/labels";
 import { sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
@@ -35,6 +39,7 @@ function SessionView() {
   const s = useMetis();
   const session = s.sessions.find((x) => x.id === id);
   const deck = useDeck(session);
+  const brief = useBrief(session);
   const me = s.userOf(s.currentUserId);
   const isLeader = !!session && (session.leaderId === me.id || me.role === "admin");
   const [presenting, setPresenting] = useState(false);
@@ -58,6 +63,9 @@ function SessionView() {
   }
 
   const isWtm = session.kind === "wtm";
+  const strategic = isStrategic(session.kind);
+  const cad = cadenceOf(session.kind);
+  const decisionsOn = !!s.tenant.features?.cadence;
   const drafts = deck.fresh.filter((c) => !c.approved);
   const st = SESSION_STATUS_UI[session.status];
 
@@ -69,6 +77,7 @@ function SessionView() {
       `${sessionTitle(session, s.userOf(session.participantId).name)} · ${sessionDateLabel(session.scheduledAt)}`,
       summary ? `\nResumen: ${summary}` : "",
       session.focus?.length ? `\nFocos del mes:\n${session.focus.map((f, k) => `${k + 1}. ${f}`).join("\n")}` : "",
+      session.decisions?.length ? `\nDecisiones:\n${session.decisions.map((d, k) => `${k + 1}. ${d.text}${d.why ? ` (por qué: ${d.why})` : ""}`).join("\n")}` : "",
       `\nCompromisos:`,
       ...deck.fresh.map((c) => `• ${c.kind === "support" ? "[Apoyo] " : ""}${c.title} — ${s.userOf(c.ownerId).name}${c.dueDate ? ` (para ${c.dueDate})` : ""}`),
       session.notes ? `\nNotas: ${session.notes}` : "",
@@ -81,7 +90,7 @@ function SessionView() {
       <Link href="/sesiones" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo"><ArrowLeft size={14} /> Sesiones</Link>
       <PageHeader
         title={sessionTitle(session, s.userOf(session.participantId).name)}
-        subtitle={`${deck.leader.name} con su equipo natural · ${deck.people.length} personas`}
+        subtitle={`${cad.purpose} ${deck.leader.name} con ${strategic ? "su equipo directivo" : "su equipo natural"} · ${deck.people.length} personas · ${cad.duration}`}
         actions={isLeader ? (
           <>
             {session.status !== "closed" && <button className="btn-ghost" onClick={() => setEditing(true)} aria-label="Editar fecha o lugar"><Pencil size={15} /></button>}
@@ -110,13 +119,19 @@ function SessionView() {
                 <div className="divide-y divide-slate-100">{drafts.map((c) => <CommitmentRow key={c.id} c={c} onDelete={() => s.removeCommitment(c.id)} />)}</div>
               )}
               <div className="mt-3"><QuickCapture people={deck.people} sessionId={session.id} approved={false} /></div>
+              {decisionsOn && (
+                <div className="mt-5">
+                  <div className="mb-2 text-sm font-semibold">Decisiones ({session.decisions?.length ?? 0})</div>
+                  <DecisionList session={session} people={deck.people} canEdit />
+                </div>
+              )}
             </div>
             <div>
               <label className="label" htmlFor="ses-sum">Resumen de la sesión (lo verá tu equipo)</label>
               <textarea id="ses-sum" className="input" rows={5} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="En 2–3 líneas: cómo cerramos, qué decidimos, qué sigue." />
               {session.notes && <div className="mt-3 rounded-xl bg-canvas p-3 text-xs text-slate-500"><div className="mb-1 font-semibold text-slate-600">Notas de la sesión</div>{session.notes}</div>}
-              {isWtm && (session.focus?.length ?? 0) > 0 && (
-                <div className="mt-3 rounded-xl bg-canvas p-3 text-xs text-slate-600"><div className="mb-1 font-semibold">Focos del mes</div><ol className="list-decimal pl-4">{session.focus!.map((f) => <li key={f}>{f}</li>)}</ol></div>
+              {(isWtm || strategic) && (session.focus?.length ?? 0) > 0 && (
+                <div className="mt-3 rounded-xl bg-canvas p-3 text-xs text-slate-600"><div className="mb-1 font-semibold">{strategic ? "Prioridades" : "Focos del mes"}</div><ol className="list-decimal pl-4">{session.focus!.map((f) => <li key={f}>{f}</li>)}</ol></div>
               )}
               <button className="btn-primary mt-4 w-full justify-center" onClick={approve}><Send size={16} /> Aprobar y enviar tareas</button>
               <div className="mt-3 flex items-start gap-2 rounded-xl bg-indigo-soft/50 p-3 text-xs text-slate-600">
@@ -139,19 +154,47 @@ function SessionView() {
             <button className="btn-ghost !py-1.5 text-xs" onClick={copyMinutes}><Copy size={13} /> {copied ? "¡Copiada!" : "Copiar para correo o chat"}</button>
           </div>
           {session.summary ? <p className="text-sm text-slate-600">{session.summary}</p> : <p className="text-sm text-slate-400">Sin resumen.</p>}
-          {isWtm && (session.focus?.length ?? 0) > 0 && (
+          {(isWtm || strategic) && (session.focus?.length ?? 0) > 0 && (
             <div className="mt-4">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Focos de {MONTHS[deck.month % 12].toLowerCase()}</div>
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{strategic ? "Prioridades acordadas" : `Focos de ${MONTHS[deck.month % 12].toLowerCase()}`}</div>
               <ol className="grid gap-2 sm:grid-cols-3">{session.focus!.map((f, k) => <li key={f} className="flex gap-2 rounded-xl bg-mint-soft/60 p-3 text-sm"><span className="font-semibold text-sob">{k + 1}</span>{f}</li>)}</ol>
             </div>
           )}
           {session.notes && <div className="mt-4 rounded-xl bg-canvas p-3 text-xs text-slate-500"><span className="font-semibold text-slate-600">Notas: </span>{session.notes}</div>}
+          {decisionsOn && (
+            <div className="mt-5">
+              <div className="mb-2 text-sm font-semibold">Decisiones</div>
+              <DecisionList session={session} people={deck.people} canEdit={false} />
+            </div>
+          )}
           <div className="mt-5">
             <div className="mb-1 flex items-center justify-between text-sm font-semibold">
               <span>Compromisos de esta sesión</span>
               <span className="text-xs font-normal text-slate-400">{deck.fresh.filter((c) => c.status === "done").length} de {deck.fresh.length} cumplidos</span>
             </div>
             {deck.fresh.length === 0 ? <p className="text-sm text-slate-400">No se registraron compromisos.</p> : <div className="divide-y divide-slate-100">{deck.fresh.map((c) => <CommitmentRow key={c.id} c={c} />)}</div>}
+          </div>
+        </div>
+      )}
+
+      {/* Reporte preparado por mêtis */}
+      {brief && (strategic || isWtm) && (
+        <div className="card mb-5 p-5">
+          <BriefView brief={brief} title={session.status === "closed" ? "Reporte de la sesión" : "Preparado por mêtis"} />
+        </div>
+      )}
+
+      {/* Agenda y preguntas */}
+      {session.status !== "closed" && (strategic || isWtm) && (
+        <div className="mb-5 grid gap-5 lg:grid-cols-2">
+          <div className="card p-5">
+            <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo">Agenda · {cad.duration}</div>
+            <ol className="space-y-2">{cad.agenda.map((a, k) => <li key={a} className="flex gap-3 text-sm"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-soft text-[11px] font-semibold text-indigo">{k + 1}</span>{a}</li>)}</ol>
+          </div>
+          <div className="card p-5">
+            <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo">Para conversar</div>
+            <ul className="space-y-2 text-sm text-slate-600">{cad.questions.map((q) => <li key={q} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-indigo" />{q}</li>)}</ul>
+            <div className="mt-4 rounded-xl bg-canvas px-3 py-2 text-xs text-slate-500"><span className="font-semibold text-slate-600">Debe salir de aquí: </span>{cad.expected}</div>
           </div>
         </div>
       )}

@@ -62,6 +62,9 @@ export function sessionsOf(sessions: Session[], leaderId: string): Session[] {
 export function sameTrack(a: Pick<Session, "kind" | "leaderId" | "participantId">, b: Pick<Session, "kind" | "leaderId" | "participantId">): boolean {
   if (a.leaderId !== b.leaderId) return false;
   if (a.kind === "rv" || b.kind === "rv") return a.kind === b.kind && a.participantId === b.participantId;
+  // Strategic Review y Strategy Review llevan su propia línea (cada una revisa lo que dejó la anterior de su tipo)
+  const strategic = (k: Session["kind"]) => k === "qsr" || k === "asp";
+  if (strategic(a.kind) || strategic(b.kind)) return a.kind === b.kind;
   return true;
 }
 const earlierInTrack = (sessions: Session[], session: Session) =>
@@ -182,8 +185,17 @@ export function dueLabel(due: string | null | undefined, today: Date): string {
 const DOW = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MON = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-export function sessionTitle(s: Pick<Session, "kind" | "scheduledAt" | "periodMonth">, participantName?: string): string {
+export function sessionTitle(s: Pick<Session, "kind" | "scheduledAt" | "periodMonth"> & Partial<Pick<Session, "periodQuarter" | "periodYear">>, participantName?: string): string {
   const d = new Date(s.scheduledAt);
+  if (s.kind === "qsr") {
+    const q = s.periodQuarter ?? Math.floor(d.getMonth() / 3) + 1;
+    const y = s.periodYear ?? d.getFullYear();
+    return `Strategic Review · T${q} ${y}`;
+  }
+  if (s.kind === "asp") {
+    const y = s.periodYear ?? (d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear());
+    return `Strategy Review · ${y}`;
+  }
   if (s.kind === "rv") return participantName ? `Revisión Vertical · ${participantName.split(" ")[0]}` : "Revisión Vertical 1 a 1";
   if (s.kind === "wtm") {
     const m = s.periodMonth ?? wtmPeriod(s.scheduledAt).month;
