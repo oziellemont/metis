@@ -169,7 +169,7 @@ El glosario de `METIS_ALIGN_TERMINOLOGY.md` ya sirve como base para ese proyecto
 
 La frase sigue la estructura de las tres áreas de práctica (Strategy, Strategic Alignment, Growth) y funciona como firma de marca. Opciones de uso propuestas:
 
-1. Debajo de la descripción del pie de página en inglés, como firma discreta.
+1. En el pie de página, como firma de marca. Implementado: aparece en inglés tanto en la versión en inglés como en la versión en español (decisión de Oziel), y el pie ya no lleva la descripción de la firma.
 2. En el cierre de la página de Soluciones, antes del botón de propuesta.
 3. En presentaciones, propuestas y firmas de correo, fuera del sitio.
 
