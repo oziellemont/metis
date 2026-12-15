@@ -3,17 +3,16 @@ import { Logo } from "@/components/ui/Logo";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { RUTAS, propuestaHref, demoHref, type Idioma } from "./idioma";
 
-const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: string; ciudad: string; derechos: string; lema: string; firma?: string }> = {
+const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: string; derechos: string; firma: string }> = {
   es: {
     columnas: [
       ["Firma", [["Inicio", RUTAS.inicio.es], ["Soluciones", RUTAS.soluciones.es], ["Plataforma", RUTAS.plataforma.es], ["Contacto", RUTAS.contacto.es]]],
       ["Empieza", [["Índice de Alineación", RUTAS.indice.es], ["Solicita una propuesta", propuestaHref("es")], ["Solicita una demo", demoHref("es")]]],
       ["Clientes", [["Acceso clientes", "/login"], ["Tengo un código", "/unirme"]]],
     ],
-    texto: "Consultoría en Strategy, Strategic Alignment & Growth, con una plataforma propia para que la estrategia llegue al trabajo de cada persona.",
     ciudad: "Monterrey, N.L., México",
     derechos: "© 2026 mêtis. Todos los derechos reservados.",
-    lema: "Estrategia · Alineación · Crecimiento",
+    firma: "Estrategia con diseño. Alineación con personas. Crecimiento con ejecución.",
   },
   en: {
     columnas: [
@@ -21,10 +20,8 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; texto: strin
       ["Get started", [["Alignment Index", RUTAS.indice.en], ["Request a proposal", propuestaHref("en")], ["Request a demo", demoHref("en")]]],
       ["Clients", [["Client login", "/login"], ["I have an invite code", "/unirme"]]],
     ],
-    texto: "Strategy, strategic alignment, and growth consulting, backed by our own platform to connect your strategy to the people who make it happen.",
     ciudad: "Monterrey, N.L., Mexico",
     derechos: "© 2026 mêtis. All rights reserved.",
-    lema: "Strategy · Alignment · Growth",
     firma: "Strategy by design. Alignment by people. Growth by execution.",
   },
 };
@@ -37,9 +34,8 @@ export function Pie({ idioma = "es" }: { idioma?: Idioma }) {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div className="max-w-sm">
             <Logo variant="mono" height={28} />
-            <p className="mt-5 text-sm leading-relaxed">{t.texto}</p>
-            {t.firma && <p className="mt-4 text-sm font-medium leading-relaxed text-white">{t.firma.split(". ").map((f, i, a) => <span key={f} className="block">{i < a.length - 1 ? `${f}.` : f}</span>)}</p>}
-            <p className="mt-5 text-sm"><a href={`mailto:${CONTACT_EMAIL}`} className="text-white hover:underline underline-offset-4">{CONTACT_EMAIL}</a><br />{t.ciudad}</p>
+            <p className="mt-6 text-[15px] font-medium leading-relaxed text-white">{t.firma.split(". ").map((f, i, a) => <span key={f} className="block">{i < a.length - 1 ? `${f}.` : f}</span>)}</p>
+            <p className="mt-6 text-sm"><a href={`mailto:${CONTACT_EMAIL}`} className="text-white hover:underline underline-offset-4">{CONTACT_EMAIL}</a><br />{t.ciudad}</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
             {t.columnas.map(([c, ls]) => (
@@ -52,10 +48,7 @@ export function Pie({ idioma = "es" }: { idioma?: Idioma }) {
             ))}
           </div>
         </div>
-        <div className="mt-14 pt-6 border-t border-white/10 text-xs text-white/40 flex flex-col sm:flex-row gap-2 sm:justify-between">
-          <span>{t.derechos}</span>
-          <span>{t.lema}</span>
-        </div>
+        <div className="mt-14 pt-6 border-t border-white/10 text-xs text-white/40">{t.derechos}</div>
       </div>
     </footer>
   );
