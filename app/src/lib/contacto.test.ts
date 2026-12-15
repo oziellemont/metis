@@ -228,4 +228,17 @@ describe("inglés con estándar editorial", () => {
       expect(f).not.toContain('className="card');
     }
   });
+  it("el acceso muestra sólo el símbolo y un carrusel de tres pantallas con las bondades de mêtis", () => {
+    const marco = readFileSync(join(__dirname, "..", "components", "acceso", "MarcoAcceso.tsx"), "utf8");
+    expect(marco).toContain('<Logo variant="icon" height={44}');
+    expect(marco).toContain('<Logo variant="icon" height={40}');
+    expect(marco).not.toContain('variant="light"');
+    expect(marco).toContain("<CarruselAcceso />");
+    expect(marco).not.toContain("Plataforma mêtis");
+    expect(marco).not.toContain("Sin contraseñas");
+    const car = readFileSync(join(__dirname, "..", "components", "acceso", "CarruselAcceso.tsx"), "utf8");
+    expect((car.match(/titulo: </g) ?? []).length).toBe(3);
+    expect(car).toContain('aria-roledescription="carrusel"');
+    expect(car).toContain("prefers-reduced-motion");
+  });
 });
