@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Upload, ClipboardList, GitBranch, CalendarClock, CheckSquare } from "lucide-react";
 import { useMetis } from "@/lib/store";
-import { PageHeader, Stat, TrafficChip, StatusChip, Avatar } from "@/components/ui/primitives";
+import { Stat, TrafficChip, StatusChip, Avatar } from "@/components/ui/primitives";
 import { MONTHS, TRAFFIC } from "@/lib/labels";
 import type { Traffic } from "@/lib/domain/types";
 import { CommitmentRow } from "@/components/sessions/parts";
@@ -38,9 +39,23 @@ export default function Inicio() {
 
   return (
     <>
-      <PageHeader title={`Hola, ${me.name.split(" ")[0]}`} subtitle={`${me.title} · ${MONTHS[s.month - 1]} ${s.year}`} />
+      <section className="relative isolate overflow-hidden rounded-3xl bg-[#0E1030] text-white px-6 py-9 sm:px-10 sm:py-12 mb-6">
+        <Image src="/sitio/cordillera-alba.webp" alt="" fill priority sizes="(min-width: 768px) 75vw, 100vw" className="-z-20 object-cover sitio-zoom" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0E1030]/90 via-[#0E1030]/60 to-[#0E1030]/20" />
+        <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/65">{MONTHS[s.month - 1]} {s.year}</div>
+        <h1 className="mt-3 text-[2.2rem] sm:text-[2.8rem] leading-[1.1] font-light tracking-tight">Hola, <strong className="font-semibold">{me.name.split(" ")[0]}.</strong></h1>
+        <p className="mt-2 text-[15px] text-white/75">{me.title}</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          {pending.length > 0 ? (
+            <Link href="/carga" className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-[15px] font-medium hover:bg-indigo-soft transition-colors">Cargar mis datos del mes <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
+          ) : (
+            <Link href="/scorecard" className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-[15px] font-medium hover:bg-indigo-soft transition-colors">Ver mi scorecard <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
+          )}
+          {nextSession && <Link href={`/sesiones/${nextSession.id}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-[15px] font-medium text-white hover:bg-white/10 transition-colors"><CalendarClock size={16} /> Próxima sesión · {sessionDateLabel(nextSession.scheduledAt)}</Link>}
+        </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <Stat label="Mi cumplimiento ponderado" value={att.value === null ? "—" : `${att.value}%`} sub={`${att.loaded} de ${att.total} elementos con dato`} tone={att.value !== null && att.value >= 100 ? "text-sob" : att.value !== null && att.value < 90 ? "text-coral" : ""} />
         <Stat label="Cargas pendientes este mes" value={pending.length} sub={pending.length ? "Eres Owner de estos elementos" : "Todo cargado"} tone={pending.length ? "text-coral" : "text-sob"} />
         <Stat label="Scorecards por aprobar" value={toApprove.length} sub={team.length ? `${team.length} personas en tu equipo` : "Sin reportes directos"} />
@@ -50,8 +65,8 @@ export default function Inicio() {
       <div className="grid gap-4 lg:grid-cols-3 mt-6">
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Mi scorecard · {MONTHS[s.month - 1]}</h2>
-            <div className="flex items-center gap-2">{sc && <StatusChip s={sc.status} />}<Link href="/scorecard" className="text-sm text-indigo inline-flex items-center gap-1">Ver todo <ArrowRight size={14} /></Link></div>
+            <h2 className="text-[17px] font-medium">Mi scorecard · {MONTHS[s.month - 1]}</h2>
+            <div className="flex items-center gap-2">{sc && <span className="hidden sm:inline-flex"><StatusChip s={sc.status} /></span>}<Link href="/scorecard" className="text-sm text-indigo inline-flex items-center gap-1">Ver todo <ArrowRight size={14} /></Link></div>
           </div>
           {evals.length === 0 ? <p className="text-sm text-slate-500">Aún no tienes scorecard. <Link className="text-indigo" href="/scorecard">Crea el tuyo</Link>.</p> : (
             <ul className="divide-y divide-slate-100">
@@ -66,7 +81,8 @@ export default function Inicio() {
                       <div className="text-xs text-slate-400">{sc_.name} · {e.weight}%</div>
                     </div>
                     <div className="text-sm font-medium tabular-nums">{s.fmt(e.value, el)}</div>
-                    <TrafficChip t={e.traffic} />
+                    <span className="hidden sm:inline-flex"><TrafficChip t={e.traffic} /></span>
+                    <span className="sm:hidden"><TrafficChip t={e.traffic} compact /></span>
                   </li>
                 );
               })}
@@ -76,7 +92,7 @@ export default function Inicio() {
 
         <div className="space-y-4">
           <div className="card p-5">
-            <h2 className="font-semibold mb-3">Pendientes</h2>
+            <h2 className="text-[17px] font-medium mb-3">Pendientes</h2>
             <ul className="space-y-2 text-sm">
               {pending.map((es) => {
                 const el = s.elementOf(es.elementId);
@@ -103,13 +119,13 @@ export default function Inicio() {
                   </Link>
                 </li>
               ))}
-              {pending.length === 0 && toApprove.length === 0 && toReview.length === 0 && <li className="text-slate-400">Nada pendiente. 🎉</li>}
+              {pending.length === 0 && toApprove.length === 0 && toReview.length === 0 && <li className="text-slate-400">Nada pendiente. Estás al día.</li>}
             </ul>
           </div>
 
           <div className="card p-5">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="font-semibold">Mis compromisos</h2>
+              <h2 className="text-[17px] font-medium">Mis compromisos</h2>
               <Link href="/compromisos" className="text-sm text-indigo inline-flex items-center gap-1"><CheckSquare size={14} /> {myCommitments.length} abiertos</Link>
             </div>
             {urgent.length === 0 ? <p className="text-sm text-slate-400">{myCommitments.length ? "Nada vence esta semana." : "Sin compromisos abiertos."}</p> : (
@@ -126,7 +142,7 @@ export default function Inicio() {
 
           <div className="card p-5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold">Cierre de {MONTHS[s.month - 1]}</h2>
+              <h2 className="text-[17px] font-medium">Cierre de {MONTHS[s.month - 1]}</h2>
               <Link href="/mapa" className="text-sm text-indigo inline-flex items-center gap-1"><GitBranch size={14} /> Mapa</Link>
             </div>
             <div className="text-xs text-slate-500 mb-2">Elementos de scorecard por nivel de cumplimiento</div>
@@ -135,9 +151,9 @@ export default function Inicio() {
                 <div key={t} className={TRAFFIC[t].dot} style={{ width: `${s.scorecardItems.length ? (counts[t] / s.scorecardItems.length) * 100 : 0}%` }} />
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-5 gap-1 text-center">
+            <div className="mt-3 grid grid-cols-4 gap-1 text-center">
               {(["outstanding", "satisfactory", "minimum", "pending"] as Traffic[]).map((t) => (
-                <div key={t}><div className={`text-lg font-semibold ${TRAFFIC[t].text}`}>{counts[t]}</div><div className="text-[10px] text-slate-400 leading-tight">{TRAFFIC[t].label}</div></div>
+                <div key={t}><div className={`text-xl font-light tabular-nums ${TRAFFIC[t].text}`}>{counts[t]}</div><div className="text-[10px] text-slate-400 leading-tight">{TRAFFIC[t].label}</div></div>
               ))}
             </div>
           </div>
@@ -146,7 +162,7 @@ export default function Inicio() {
 
       {team.length > 0 && (
         <div className="card p-5 mt-6">
-          <h2 className="font-semibold mb-3">Mi equipo</h2>
+          <h2 className="text-[17px] font-medium mb-3">Mi equipo</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {teamScorecards.map(({ u, sc }) => {
               const a = sc ? s.scorecardAttainment(sc.id) : null;

@@ -83,7 +83,7 @@ export default function Notificaciones() {
           <div className="card p-5">
             <h3 className="font-semibold flex items-center gap-2"><Eye size={16} className="text-indigo" /> Vista previa · corrida del 3 de {MONTHS_ES[s.month % 12]} {s.month === 12 ? s.year + 1 : s.year}</h3>
             <p className="text-xs text-slate-500 mt-0.5 mb-3">Con los datos actuales del demo, esto es exactamente lo que saldría. Da clic en un correo para leerlo.</p>
-            {msgs.length === 0 ? <div className="rounded-xl bg-mint-soft text-sob text-sm px-4 py-3">Nadie tiene pendientes: no se enviaría ningún correo. 🎉</div> : (
+            {msgs.length === 0 ? <div className="rounded-xl bg-mint-soft text-sob text-sm px-4 py-3">Nadie tiene pendientes: no se enviaría ningún correo.</div> : (
               <ul className="divide-y divide-slate-100">
                 {msgs.map((m, i) => {
                   const u = s.users.find((x) => x.id === m.to.userId);
