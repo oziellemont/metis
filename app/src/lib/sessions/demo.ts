@@ -4,6 +4,7 @@
  */
 import type { Commitment, Session } from "../domain/types";
 import { isoDate, mondayOf, suggestDate } from "./logic";
+import { qsrPeriod, suggestCadenceDate } from "./cadence";
 
 const DAY = 86_400_000;
 const at = (base: Date, days: number, hour = 9) => { const d = new Date(base.getTime() + days * DAY); d.setHours(hour, 0, 0, 0); return d; };
@@ -27,7 +28,10 @@ export function demoSessions(now: Date = new Date()): Session[] {
     { id: "ses-mt-wtm", kind: "wtm", leaderId: "u-mt", scheduledAt: wtm.toISOString(), status: "closed", location: "Sala de Dirección Norte", createdBy: "u-mt", closedAt: new Date(wtm.getTime() + 2 * 3600_000).toISOString(),
       periodYear: closedMonth.getFullYear(), periodMonth: closedMonth.getMonth() + 1,
       summary: "Cerramos el mes con OTIF en verde y rotación a la baja. El WMS sigue en rojo por la integración con el ERP.",
-      focus: ["Recuperar OTIF de Saltillo arriba de 95%", "Liberar la interfaz WMS–ERP antes del día 10", "Mantener la rotación por debajo de 3%"] },
+      focus: ["Recuperar OTIF de Saltillo arriba de 95%", "Liberar la interfaz WMS–ERP antes del día 10", "Mantener la rotación por debajo de 3%"],
+      decisions: [
+        { id: "dec-wtm-1", text: "Rentar unidades de respaldo cuando haya más de una en taller en Saltillo.", why: "OTIF de Saltillo cae cuando falta flota; el costo de la renta es menor que la penalización del cliente.", ownerId: "u-dp", elementScopeId: "es-otif-sal", createdAt: new Date(wtm.getTime() + 3600_000).toISOString(), createdBy: "u-mt" },
+      ] },
     { id: "ses-mt-3", kind: "wtw", leaderId: "u-mt", scheduledAt: at(M, 0).toISOString(), status: "closed", location: "Sala Saltillo + Teams", createdBy: "u-mt", closedAt: at(M, 0, 10).toISOString(),
       summary: "Diego trae 2 unidades en taller; se acordó renta temporal. Karla presenta el bono de permanencia a Dirección. Mariana escala con TI la interfaz del WMS." },
     { id: "ses-mt-4", kind: "wtw", leaderId: "u-mt", scheduledAt: suggestDate("wtw", now).toISOString(), status: "scheduled", location: "Sala Saltillo + Teams", createdBy: "u-mt" },
@@ -35,6 +39,25 @@ export function demoSessions(now: Date = new Date()): Session[] {
     { id: "ses-js-1", kind: "wtw", leaderId: "u-js", scheduledAt: at(M, 0, 11).toISOString(), status: "closed", location: "Google Meet", createdBy: "u-js", closedAt: at(M, 0, 12).toISOString(),
       summary: "Operaciones: OTIF nacional en verde. Riesgo en costo logístico por tarifa de flete." },
     { id: "ses-js-2", kind: "wtw", leaderId: "u-js", scheduledAt: suggestDate("wtw", now, 11).toISOString(), status: "scheduled", location: "Google Meet", createdBy: "u-js" },
+    // Strategic Review del trimestre anterior (Jorge con su equipo directivo) y las próximas sesiones estratégicas
+    (() => {
+      const nq = suggestCadenceDate("qsr", now, 9);
+      const prev = new Date(nq.getFullYear(), nq.getMonth() - 3, 1, 9);
+      while (prev.getDay() === 0 || prev.getDay() === 6) prev.setDate(prev.getDate() + 1);
+      const p = qsrPeriod(prev.toISOString());
+      return { id: "ses-js-qsr-1", kind: "qsr" as const, leaderId: "u-js", scheduledAt: prev.toISOString(), status: "closed" as const, location: "Sala de Consejo", createdBy: "u-js",
+        closedAt: new Date(prev.getTime() + 3 * 3600_000).toISOString(), periodYear: p.year, periodQuarter: p.quarter,
+        summary: "El trimestre confirmó que OTIF mueve el NPS, pero el WMS se retrasó y presiona el costo logístico.",
+        focus: ["Liberar el WMS en Monterrey", "OTIF ≥ 95% en las tres regiones", "Bajar el costo logístico a 5.5% de la venta"],
+        decisions: [
+          { id: "dec-1", text: "Pausar el piloto de última milla en Bajío y mover a 2 personas al proyecto WMS.", why: "El WMS impacta OTIF y costo logístico al mismo tiempo; el piloto puede esperar un trimestre.", ownerId: "u-rv", elementScopeId: "es-wms-mty", createdAt: new Date(prev.getTime() + 2 * 3600_000).toISOString(), createdBy: "u-js" },
+          { id: "dec-2", text: "Renegociar la tarifa de flete con un segundo transportista antes de fin de trimestre.", why: "El costo logístico va en mínimo por la tarifa, no por eficiencia interna.", ownerId: "u-lr", elementScopeId: "es-costlog-con", createdAt: new Date(prev.getTime() + 2.5 * 3600_000).toISOString(), createdBy: "u-js" },
+        ] };
+    })(),
+    { id: "ses-js-qsr-2", kind: "qsr", leaderId: "u-js", scheduledAt: suggestCadenceDate("qsr", now, 9).toISOString(), status: "scheduled", location: "Sala de Consejo", createdBy: "u-js",
+      ...(() => { const p = qsrPeriod(suggestCadenceDate("qsr", now, 9).toISOString()); return { periodYear: p.year, periodQuarter: p.quarter }; })() },
+    { id: "ses-js-asp-1", kind: "asp", leaderId: "u-js", scheduledAt: suggestCadenceDate("asp", now, 9).toISOString(), status: "scheduled", location: "Fuera de oficina · Monterrey", createdBy: "u-js",
+      periodYear: suggestCadenceDate("asp", now, 9).getMonth() >= 6 ? suggestCadenceDate("asp", now, 9).getFullYear() + 1 : suggestCadenceDate("asp", now, 9).getFullYear() },
     // Revisiones Verticales (1 a 1) · las agenda mêtis cada 6 semanas
     { id: "rv-mt-dp-1", kind: "rv", leaderId: "u-mt", participantId: "u-dp", auto: true, scheduledAt: at(M, -41, 10).toISOString(), status: "closed", createdBy: "u-mt", closedAt: at(M, -41, 11).toISOString(),
       summary: "Diego quiere crecer en planeación de transporte. Acordamos que lleve el plan de ruteo zona sur con acompañamiento de Luis." },
@@ -69,6 +92,9 @@ export function demoCommitments(now: Date = new Date()): Commitment[] {
     // 1 a 1 de Mariana con Diego (hace 6 semanas)
     { ...base, id: "cm-rv-1", sessionId: "rv-mt-dp-1", ownerId: "u-dp", title: "Tomar el curso de planeación de rutas (TMS)", dueDate: d(-20), status: "done", doneAt: t(-21), createdBy: "u-mt", createdAt: t(-41, 11) },
     { ...base, id: "cm-rv-2", sessionId: "rv-mt-dp-1", ownerId: "u-dp", title: "Proponer un indicador de causa para OTIF Saltillo", dueDate: d(-6), status: "open", elementScopeId: "es-otif-sal", createdBy: "u-mt", createdAt: t(-41, 11) },
+    // Strategic Review del trimestre anterior
+    { ...base, id: "cm-q-1", sessionId: "ses-js-qsr-1", ownerId: "u-rv", title: "Plan de liberación del WMS con fechas por fase", dueDate: d(-30), status: "done", doneAt: t(-32), elementScopeId: "es-wms-mty", createdBy: "u-js", createdAt: t(-60, 12) },
+    { ...base, id: "cm-q-2", sessionId: "ses-js-qsr-1", ownerId: "u-lr", title: "Cerrar contrato con un segundo transportista", dueDate: d(-5), status: "open", elementScopeId: "es-costlog-con", createdBy: "u-js", createdAt: t(-60, 12) },
     { ...base, id: "cm-13", sessionId: "ses-js-1", ownerId: "u-lr", title: "Cotizar 2 transportistas alternos", dueDate: d(4), status: "open", elementScopeId: "es-costlog-con", createdBy: "u-js", createdAt: t(0, 12) },
   ];
 }

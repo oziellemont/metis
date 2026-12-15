@@ -5,8 +5,16 @@ import clsx from "clsx";
 import { newId, useMetis } from "@/lib/store";
 import type { Session, SessionKind } from "@/lib/domain/types";
 import { isoDate, suggestDate, wtmPeriod } from "@/lib/sessions/logic";
+import { periodFields, suggestCadenceDate } from "@/lib/sessions/cadence";
 
 const toLocalInput = (d: Date) => `${isoDate(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+const KINDS: [SessionKind, string, string][] = [
+  ["wtw", "WTW · semanal", "Avances, obstáculos y compromisos inmediatos"],
+  ["wtm", "WTM · mensual", "Indicadores, desviaciones y acciones correctivas"],
+  ["qsr", "Strategic Review · trimestral", "Prioridades, iniciativas y recursos"],
+  ["asp", "Strategy Review · anual", "Decisiones estratégicas, metas y presupuesto"],
+];
 
 export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }: {
   open: boolean; onClose: () => void; onCreated?: (s: Session) => void; leaderId: string; editing?: Session;
@@ -29,21 +37,22 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
 
   const changeKind = (k: SessionKind) => {
     setKind(k);
-    if (!editing) setWhen(toLocalInput(suggestDate(k, new Date(), k === "wtm" ? 11 : 9)));
+    if (!editing) setWhen(toLocalInput(k === "qsr" || k === "asp" ? suggestCadenceDate(k, new Date(), 9) : suggestDate(k, new Date(), k === "wtm" ? 11 : 9)));
   };
 
   if (!open) return null;
   const save = () => {
     if (!when) return;
     const first = new Date(when);
-    const count = editing || kind === "wtm" ? 1 : repeat;
+    const count = editing || kind !== "wtw" ? 1 : repeat;
     let created: Session | undefined;
     for (let i = 0; i < count; i++) {
       const at = new Date(first.getTime() + i * 7 * 86_400_000);
       const p = kind === "wtm" ? wtmPeriod(at.toISOString()) : null;
+      const period = p ? { periodYear: p.year, periodMonth: p.month } : periodFields(kind, at.toISOString());
       const x: Session = editing
-        ? { ...editing, kind, scheduledAt: at.toISOString(), location: location.trim() || undefined, ...(p ? { periodYear: p.year, periodMonth: p.month } : {}) }
-        : { id: newId(), kind, leaderId, scheduledAt: at.toISOString(), status: "scheduled", location: location.trim() || undefined, createdBy: s.currentUserId, focus: [], ...(p ? { periodYear: p.year, periodMonth: p.month } : {}) };
+        ? { ...editing, kind, scheduledAt: at.toISOString(), location: location.trim() || undefined, ...period }
+        : { id: newId(), kind, leaderId, scheduledAt: at.toISOString(), status: "scheduled", location: location.trim() || undefined, createdBy: s.currentUserId, focus: [], ...period };
       s.upsertSession(x);
       if (i === 0) created = x;
     }
@@ -59,7 +68,7 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><X size={18} /></button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {([["wtw", "WTW · semanal", "Cómo cerró la semana y qué sigue"], ["wtm", "WTM · mensual", "Cierre de mes y enfoque del siguiente"]] as const).map(([k, t, d]) => (
+          {KINDS.filter(([k]) => s.tenant.features?.cadence || k === "wtw" || k === "wtm").map(([k, t, d]) => (
             <button key={k} type="button" onClick={() => changeKind(k)}
               className={clsx("rounded-xl border p-3 text-left transition", kind === k ? "border-indigo bg-indigo-soft/60 ring-2 ring-indigo/20" : "border-slate-200 hover:bg-slate-50")}>
               <div className="text-sm font-semibold">{t}</div>
@@ -89,7 +98,9 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
           )}
         </div>
         <p className="mt-4 rounded-xl bg-canvas px-3 py-2 text-xs text-slate-500">
-          Participa tu equipo natural: las personas que te reportan directo. mêtis arma la presentación con sus indicadores y los compromisos pendientes.
+          {kind === "qsr" || kind === "asp"
+            ? "Participa tu equipo directivo: las personas que te reportan directo. mêtis prepara el reporte de toda la estrategia: líneas de acción, desviaciones, proyectos en riesgo y compromisos pendientes."
+            : "Participa tu equipo natural: las personas que te reportan directo. mêtis arma la presentación con sus indicadores y los compromisos pendientes."}
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button className="btn-ghost" onClick={onClose}>Cancelar</button>

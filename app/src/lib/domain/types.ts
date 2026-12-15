@@ -142,6 +142,8 @@ export interface Tenant {
   rv?: RvSettings;
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
+  /** Funciones que dependen de migraciones (se detectan al cargar). */
+  features?: { cadence?: boolean };
 }
 
 export interface RvSettings {
@@ -193,7 +195,19 @@ export interface Invitation {
 /* ------------------------------------------------------------------ Sesiones y compromisos */
 /** WTW = semanal con el equipo natural · WTM = cierre de mes y enfoque del siguiente. */
 /** wtw = semanal de equipo · wtm = cierre de mes · rv = revisión vertical 1 a 1 (jefe con un reporte directo). */
-export type SessionKind = "wtw" | "wtm" | "rv";
+/** qsr = Strategic Review trimestral · asp = Strategy & Planning anual (requieren la migración 0025). */
+export type SessionKind = "wtw" | "wtm" | "rv" | "qsr" | "asp";
+
+/** Decisión registrada en una sesión: qué se decidió, por qué y quién la lleva. */
+export interface Decision {
+  id: string;
+  text: string;
+  why?: string;
+  ownerId?: string | null;
+  elementScopeId?: string | null;
+  createdAt: string;
+  createdBy?: string;
+}
 /** scheduled = agendada · live = en curso · review = terminada, esperando aprobación del líder · closed = aprobada */
 export type SessionStatus = "scheduled" | "live" | "review" | "closed";
 
@@ -222,6 +236,10 @@ export interface Session {
   participantId?: string | null;
   /** RV: la agendó mêtis automáticamente. */
   auto?: boolean;
+  /** Strategic Review: trimestre que revisa (1-4). */
+  periodQuarter?: number;
+  /** Decisiones tomadas en la sesión. */
+  decisions?: Decision[];
 }
 
 export type CommitmentKind = "commitment" | "support";
