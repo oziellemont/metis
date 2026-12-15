@@ -12,7 +12,7 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: stri
     ],
     ciudad: "Monterrey, N.L., México",
     derechos: "© 2026 mêtis. Todos los derechos reservados.",
-    firma: "Estrategia con diseño. Alineación con personas. Crecimiento con ejecución.",
+    firma: "Strategy by design. Alignment by people. Growth by execution.",
   },
   en: {
     columnas: [

@@ -195,13 +195,13 @@ describe("inglés con estándar editorial", () => {
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "METIS_ALIGN_TERMINOLOGY.md"))).toBe(true);
     expect(existsSync(join(raiz, "..", "..", "docs", "align", "AUDITORIA_INGLES_2026-12.md"))).toBe(true);
   });
-  it("el pie de página muestra el lema en cada idioma, sin la descripción ni la línea repetida", () => {
+  it("el pie de página muestra el lema en inglés en ambos idiomas, sin la descripción ni la línea repetida", () => {
     const pie = readFileSync(join(__dirname, "..", "components", "site", "sitio", "Pie.tsx"), "utf8");
     const en = pie.slice(pie.indexOf("  en: {"));
     const es = pie.slice(pie.indexOf("  es: {"), pie.indexOf("  en: {"));
     expect(en).toContain("Strategy by design. Alignment by people. Growth by execution.");
-    expect(es).toContain("Estrategia con diseño. Alineación con personas. Crecimiento con ejecución.");
-    expect(es).not.toContain("Strategy by design");
+    expect(es).toContain("Strategy by design. Alignment by people. Growth by execution.");
+    expect(pie).not.toContain("Crecimiento con ejecución");
     expect(pie).not.toContain("t.texto");
     expect(pie).not.toContain("Strategy · Alignment · Growth");
   });

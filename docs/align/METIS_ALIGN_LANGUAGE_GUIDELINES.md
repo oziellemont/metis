@@ -86,4 +86,4 @@ The English version is part of the definition of done. It is not a follow-up tas
 
 ## 8. Brand line (approved)
 
-"Strategy by design. Alignment by people. Growth by execution." is the approved English positioning line. On the site it appears only in the English footer, below the firm description. Do not use it in heroes, where it would compete with the approved headlines, and do not translate it word for word into Spanish. It may also be used in proposals, presentations, and email signatures in English.
+"Strategy by design. Alignment by people. Growth by execution." is the approved English positioning line. On the site it appears in the footer of both the English and the Spanish versions, always in English, as the brand signature (the footer no longer carries a firm description). Do not use it in heroes, where it would compete with the approved headlines, and do not translate it into Spanish. It may also be used in proposals, presentations, and email signatures in English.
