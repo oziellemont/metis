@@ -348,6 +348,12 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     run("No se guardó la configuración de Revisiones Verticales", () => db.from("tenants").update({ settings }).eq("id", T));
   }, [db, T, run]);
 
+  const updateCausal: MetisStore["updateCausal"] = useCallback((links) => {
+    const settings = { ...(dataRef.current.tenant.settings ?? {}), causal: links };
+    setData((d) => ({ ...d, tenant: { ...d.tenant, causal: links, settings } }));
+    run("No se guardaron las relaciones del mapa", () => db.from("tenants").update({ settings }).eq("id", T));
+  }, [db, T, run]);
+
   const upsertSession: MetisStore["upsertSession"] = useCallback((x) => {
     setData((d) => ({ ...d, sessions: d.sessions.some((s) => s.id === x.id) ? d.sessions.map((s) => (s.id === x.id ? x : s)) : [...d.sessions, x] }));
     run("No se guardó la sesión", async () => {
@@ -399,11 +405,11 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     mode: "supabase", tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, saving: pending > 0,
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
     saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession,
   }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
-    invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, reset,
+    invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession]);
 
   if (status === "no-tenant") {

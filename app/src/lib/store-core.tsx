@@ -14,6 +14,7 @@ import type {
 } from "./domain/types";
 import { attainment, findResult, traffic, weightFor, weightedAttainment, type ItemEvaluation } from "./domain/scoring";
 import { fmtWithUnit } from "./labels";
+import type { CausalLink } from "./strategy/causal";
 import type { DeletionTarget } from "./domain/deletion";
 
 export type StoreData = DemoData;
@@ -86,6 +87,8 @@ export interface MetisStore extends StoreData {
   updateReminders: (r: ReminderSettings) => void;
   /** Revisiones Verticales automáticas (1 a 1). */
   updateRv: (r: RvSettings) => void;
+  /** Relaciones causa-efecto del mapa de alineación (sólo admin). */
+  updateCausal: (links: CausalLink[]) => void;
   /** Sesiones WTW/WTM: crear o actualizar (agenda, estado, notas, resumen, focos). */
   upsertSession: (s: Session) => void;
   removeSession: (sessionId: string) => void;
