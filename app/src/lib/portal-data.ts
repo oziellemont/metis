@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_REMINDERS } from "./domain/reminders";
 import { DEFAULT_RV } from "./sessions/rv";
+import { sanitizeLinks } from "./strategy/causal";
 import type {
   Commitment, Session, Element, ElementScope, Invitation, LAE, Period, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
@@ -128,6 +129,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     joinCode: t.join_code ?? undefined, settings, fiscalYear: t.fiscal_year ?? undefined,
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
+    causal: sanitizeLinks(settings.causal),
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));

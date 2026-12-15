@@ -6,6 +6,7 @@ import type {
   Commitment, Session, Element, ElementScope, Invitation, LAE, Result, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
 } from "../domain/types";
 import { demoCommitments, demoSessions } from "../sessions/demo";
+import { DEMO_LINKS } from "../strategy/causal";
 
 export const YEAR = 2026;
 export const CURRENT_MONTH = 9; // septiembre
@@ -15,6 +16,7 @@ export const tenant: Tenant = {
   joinCode: "ANDES-2026",
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
+  causal: DEMO_LINKS,
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */

@@ -27,7 +27,7 @@ const initial = (): Persisted => ({
   users: demoData.users, objectives: demoData.objectives, laes: demoData.laes,
   sessions: demoData.sessions, commitments: demoData.commitments,
 });
-const PERSIST_VERSION = 6;
+const PERSIST_VERSION = 7;
 export function makeJoinCode(prefix: string) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];
@@ -213,6 +213,9 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
   const updateRv: MetisStore["updateRv"] = useCallback((r) => {
     setData((d) => ({ ...d, tenant: { ...d.tenant, rv: r } }));
   }, []);
+  const updateCausal: MetisStore["updateCausal"] = useCallback((links) => {
+    setData((d) => ({ ...d, tenant: { ...d.tenant, causal: links } }));
+  }, []);
   const upsertSession: MetisStore["upsertSession"] = useCallback((x) => {
     setData((d) => ({ ...d, sessions: d.sessions.some((s) => s.id === x.id) ? d.sessions.map((s) => (s.id === x.id ? x : s)) : [...d.sessions, x] }));
   }, []);
@@ -244,10 +247,10 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
     syncError: null, clearSyncError: () => {}, saving: false,
     year: YEAR, month, currentUserId, setMonth, setCurrentUser,
     saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession,
   }), [data, month, currentUserId, saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession]);
 
   return <MetisCtx.Provider value={value}>{children}</MetisCtx.Provider>;

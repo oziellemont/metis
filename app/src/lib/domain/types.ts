@@ -4,6 +4,8 @@
  * las etiquetas visibles al usuario viven en `lib/labels.ts`.
  */
 
+import type { CausalLink } from "../strategy/causal";
+
 export type ElementType = "kpi" | "project";
 export type Direction = "up" | "down"; // up = incremental (↑ más es mejor), down = decremental (↓ menos es mejor)
 export type Period = "monthly" | "bimonthly" | "quarterly" | "annual";
@@ -138,6 +140,8 @@ export interface Tenant {
   reminders?: ReminderSettings;
   /** Revisiones verticales automáticas (1 a 1). */
   rv?: RvSettings;
+  /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
+  causal?: CausalLink[];
 }
 
 export interface RvSettings {
