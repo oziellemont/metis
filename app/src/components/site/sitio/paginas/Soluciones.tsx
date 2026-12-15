@@ -26,6 +26,8 @@ const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> =
     propuesta: "Solicita una propuesta",
     areas: "Áreas de práctica", areasTitulo: <>Tres prácticas que se refuerzan <strong className="font-semibold">entre sí.</strong></>,
     areasTexto: "Cada servicio puede contratarse por separado o como parte de un acompañamiento continuo. La plataforma mêtis las conecta en un solo lugar.",
+    growth: "Growth", growthTitulo: <>Seis capacidades para <strong className="font-semibold">crecer con rentabilidad.</strong></>,
+    growthTexto: "Dentro de la práctica de Growth trabajamos seis capacidades. Cada una se conecta con la estrategia, se mide en el scorecard y se revisa en el ritmo de gestión.",
     enfoque: "Nuestro enfoque", enfoqueTitulo: <>Un método probado, <strong className="font-semibold">adaptado a tu empresa.</strong></>,
     impl: "Implementación", implTitulo: <>De la estrategia al primer cierre <strong className="font-semibold">en doce semanas.</strong></>,
     implP1: "Un proyecto típico de alineación: entendemos dónde estás, diseñamos la estrategia contigo, la desplegamos a cada área y acompañamos el primer cierre mensual con tu equipo.",
@@ -55,6 +57,8 @@ const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> =
     propuesta: "Request a proposal",
     areas: "Practice areas", areasTitulo: <>Three practices that <strong className="font-semibold">reinforce each other.</strong></>,
     areasTexto: "Each service is available on its own or as part of an ongoing engagement. The mêtis platform brings them together in one place.",
+    growth: "Growth", growthTitulo: <>Six capabilities for <strong className="font-semibold">profitable growth.</strong></>,
+    growthTexto: "Our Growth practice works across six capabilities. Each one connects to your strategy, is measured in the scorecard, and is reviewed in your management cadence.",
     enfoque: "Our approach", enfoqueTitulo: <>A proven methodology, <strong className="font-semibold">tailored to your organization.</strong></>,
     impl: "Implementation", implTitulo: <>From strategy to your first monthly performance review <strong className="font-semibold">in twelve weeks.</strong></>,
     implP1: "A typical alignment engagement: we assess where you stand, design the strategy with you, cascade it across every department, and support your team through its first monthly performance review.",
@@ -121,6 +125,25 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
                     </ul>
                   </Aparece>
                 </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-canvas border-b border-slate-200/70" id="capacidades-growth">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <Aparece className="max-w-3xl">
+              <Etiqueta>{t.growth}</Etiqueta>
+              <Titulo className="mt-5">{t.growthTitulo}</Titulo>
+              <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.growthTexto}</p>
+            </Aparece>
+            <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200 border border-slate-200">
+              {c.crecimiento.map(([n, d], i) => (
+                <Aparece key={n} retraso={i * 60} className="bg-white p-7 h-full">
+                  <div className="text-sm text-indigo tabular-nums">{String(i + 1).padStart(2, "0")}</div>
+                  <h3 className="mt-3 text-xl font-medium tracking-tight">{n}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{d}</p>
+                </Aparece>
               ))}
             </div>
           </div>

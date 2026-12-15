@@ -12,11 +12,11 @@ import { PRICE_TIERS, MIN_SEATS } from "@/lib/billing";
 
 export const META_PLATAFORMA: Record<Idioma, Metadata> = {
   es: {
-    title: "Plataforma · La estrategia en el trabajo de cada persona",
+    title: "Plataforma · El sistema de gestión que conecta la estrategia, las personas y el crecimiento",
     description: "Plataforma mêtis: estrategia, indicadores, scorecards por persona, ritmo de gestión y compensación conectada, en un solo lugar. Precio por colaborador con scorecard.",
     alternates: alternos("plataforma", "es"),
   },
-  en: metaEn("plataforma", "Platform · Connect your strategy to the people who make it happen", "The mêtis platform connects objectives, KPIs, individual scorecards, performance reviews, and strategy-linked compensation in one place. Priced per employee with an active scorecard."),
+  en: metaEn("plataforma", "Platform · The operating system for strategy, people, and growth", "The mêtis platform connects objectives, KPIs, individual scorecards, performance reviews, and strategy-linked compensation in one place. Priced per employee with an active scorecard."),
 };
 
 /** Nombres de los planes en inglés (los precios salen siempre de PRICE_TIERS). */
@@ -27,8 +27,8 @@ type Textos = Record<string, ReactNode> & { hilo: [string, string][]; principios
 const T: Record<Idioma, Textos> = {
   es: {
     alt: "Silueta de una montaña bajo un cielo índigo", etiqueta: "Plataforma mêtis",
-    titulo: <>La estrategia, en el trabajo <strong className="font-semibold">de cada persona.</strong></>,
-    texto: "Objetivos, indicadores, scorecards y sesiones de seguimiento conectados en un solo lugar, para que toda la empresa empuje hacia el mismo lado.",
+    titulo: <>El sistema de gestión que conecta la estrategia, <strong className="font-semibold">las personas y el crecimiento.</strong></>,
+    texto: "Combinamos consultoría estratégica, alineación organizacional y tecnología para convertir la estrategia en resultados empresariales medibles y sostenibles.",
     demo: "Solicita una demo", verPrecios: "Ver precios",
     como: "Cómo funciona", comoTitulo: <>Un solo hilo, de la estrategia <strong className="font-semibold">al resultado.</strong></>,
     comoTexto: "Cada paso alimenta al siguiente: si cambia una prioridad, sabes qué objetivos, indicadores y personas se ven afectados.",
@@ -62,8 +62,8 @@ const T: Record<Idioma, Textos> = {
   },
   en: {
     alt: "Silhouette of a mountain under an indigo sky", etiqueta: "mêtis platform",
-    titulo: <>Connect your strategy <strong className="font-semibold">to the people who make it happen.</strong></>,
-    texto: "Connect objectives, KPIs, scorecards, and performance reviews in one platform to align your entire organization around a shared strategy.",
+    titulo: <>The operating system for strategy, <strong className="font-semibold">people, and growth.</strong></>,
+    texto: "We combine strategic advisory, organizational alignment, and technology to turn strategic intent into measurable, sustainable business results.",
     demo: "Request a demo", verPrecios: "View pricing",
     como: "How it works", comoTitulo: <>One connected journey <strong className="font-semibold">from strategy to results.</strong></>,
     comoTexto: "Each step feeds the next. When a priority changes, you know exactly which objectives, KPIs, and people are affected.",
