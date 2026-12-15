@@ -8,6 +8,7 @@ import { MONTHS, TRAFFIC } from "@/lib/labels";
 import type { Traffic } from "@/lib/domain/types";
 import { CommitmentRow } from "@/components/sessions/parts";
 import { bucketOf, involves, sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
+import { plural, toLoad } from "@/lib/domain/dataState";
 
 export default function Inicio() {
   const s = useMetis();
@@ -18,7 +19,8 @@ export default function Inicio() {
   const att = sc ? s.scorecardAttainment(sc.id) : { value: null, loaded: 0, total: 0 };
 
   const myOwned = s.elementScopes.filter((es) => es.ownerUserId === me.id);
-  const pending = myOwned.filter((es) => !s.results.some((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year && r.value !== null));
+  const toLoadIds = new Set(toLoad(s.results, s.scorecardItems, myOwned.map((es) => es.id), s.year, s.month));
+  const pending = myOwned.filter((es) => toLoadIds.has(es.id));
 
   const team = s.users.filter((u) => u.managerId === me.id);
   const teamScorecards = team.map((u) => ({ u, sc: s.scorecards.find((x) => x.userId === u.id && x.year === s.year) }));
@@ -35,6 +37,7 @@ export default function Inicio() {
   const nextSession = s.sessions.filter((x) => involves(x, me) && x.status === "scheduled" && x.scheduledAt >= startToday)
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0];
   const toReview = s.sessions.filter((x) => x.leaderId === me.id && x.status === "review");
+  const overdueSessions = s.sessions.filter((x) => x.leaderId === me.id && ((x.status === "scheduled" && x.scheduledAt < startToday) || x.status === "live"));
   const approvedPct = s.scorecards.length ? Math.round((s.scorecards.filter((x) => x.status === "approved").length / s.scorecards.length) * 100) : null;
 
   return (
@@ -57,9 +60,11 @@ export default function Inicio() {
 
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <Stat label="Mi cumplimiento ponderado" value={att.value === null ? "—" : `${att.value}%`} sub={`${att.loaded} de ${att.total} elementos con dato`} tone={att.value !== null && att.value >= 100 ? "text-sob" : att.value !== null && att.value < 90 ? "text-coral" : ""} />
-        <Stat label="Cargas pendientes este mes" value={pending.length} sub={pending.length ? "Eres Owner de estos elementos" : "Todo cargado"} tone={pending.length ? "text-coral" : "text-sob"} />
-        <Stat label="Scorecards por aprobar" value={toApprove.length} sub={team.length ? `${team.length} personas en tu equipo` : "Sin reportes directos"} />
-        <Stat label="Alineación de la organización" value={approvedPct === null ? "—" : `${approvedPct}%`} sub={`${s.scorecards.filter((x) => x.status === "approved").length} de ${s.scorecards.length} scorecards aprobados`} />
+        <Stat label="Cargas pendientes este mes" value={myOwned.length === 0 ? "—" : pending.length}
+          sub={myOwned.length === 0 ? "No tienes datos asignados para cargar" : pending.length ? `Eres Owner de ${plural(pending.length, "elemento")} sin dato` : `Todo cargado (${plural(myOwned.length, "elemento")})`}
+          tone={myOwned.length === 0 ? "text-slate-300" : pending.length ? "text-coral" : "text-sob"} />
+        <Stat label="Scorecards por aprobar" value={team.length === 0 ? "—" : toApprove.length} sub={team.length ? `${plural(team.length, "persona")} en tu equipo` : "Sin reportes directos"} tone={team.length === 0 ? "text-slate-300" : ""} />
+        <Stat label="Avance de aprobación de scorecards" value={approvedPct === null ? "—" : `${approvedPct}%`} sub={s.scorecards.length ? `${s.scorecards.filter((x) => x.status === "approved").length} de ${plural(s.scorecards.length, "scorecard")} aprobados en la empresa` : "Aún no hay scorecards"} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3 mt-6">
@@ -119,14 +124,21 @@ export default function Inicio() {
                   </Link>
                 </li>
               ))}
-              {pending.length === 0 && toApprove.length === 0 && toReview.length === 0 && <li className="text-slate-400">Nada pendiente. Estás al día.</li>}
+              {overdueSessions.map((x) => (
+                <li key={x.id}>
+                  <Link href={`/sesiones/${x.id}`} className="flex items-center gap-2 rounded-xl bg-coral-soft/60 px-3 py-2 hover:bg-coral-soft">
+                    <CalendarClock size={14} className="text-coral" /><span className="flex-1 truncate">{x.status === "live" ? "Terminar" : "Sesión vencida:"} {sessionTitle(x, s.userOf(x.participantId).name)}</span>
+                  </Link>
+                </li>
+              ))}
+              {pending.length === 0 && toApprove.length === 0 && toReview.length === 0 && overdueSessions.length === 0 && <li className="text-slate-400">{myOwned.length === 0 && team.length === 0 ? "No tienes pendientes asignados por ahora." : "Nada pendiente. Estás al día."}</li>}
             </ul>
           </div>
 
           <div className="card p-5">
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-[17px] font-medium">Mis compromisos</h2>
-              <Link href="/compromisos" className="text-sm text-indigo inline-flex items-center gap-1"><CheckSquare size={14} /> {myCommitments.length} abiertos</Link>
+              <Link href="/compromisos" className="text-sm text-indigo inline-flex items-center gap-1"><CheckSquare size={14} /> {plural(myCommitments.length, "abierto")}</Link>
             </div>
             {urgent.length === 0 ? <p className="text-sm text-slate-400">{myCommitments.length ? "Nada vence esta semana." : "Sin compromisos abiertos."}</p> : (
               <div className="divide-y divide-slate-100">{urgent.slice(0, 4).map((c) => <CommitmentRow key={c.id} c={c} showOwner={false} compact />)}</div>

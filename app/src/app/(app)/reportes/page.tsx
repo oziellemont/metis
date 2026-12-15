@@ -24,7 +24,7 @@ export default function Reportes() {
       <PageHeader title="Reportes" subtitle="Cumplimiento ponderado por colaborador y mes. Base objetiva para evaluación del desempeño y compensación variable."
         actions={<><button className="btn-ghost no-print" onClick={() => window.print()}><Printer size={14} /> PDF</button><button className="btn-primary no-print" onClick={csv}><Download size={14} /> Exportar CSV</button></>} />
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[1000px]">
+        <table className="tabla-fija w-full min-w-[1000px]">
           <thead className="border-b border-slate-100"><tr><th className="th">Colaborador</th><th className="th">Scorecard</th>{MONTHS_SHORT.map((m) => <th key={m} className="th text-right">{m}</th>)}<th className="th text-right">YTD</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map(({ u, sc, months, ytd }) => (

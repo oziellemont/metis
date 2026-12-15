@@ -39,7 +39,7 @@ export default function Catalogo() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 card overflow-x-auto">
           <div className="p-3 border-b border-slate-100"><input className="input" placeholder="Buscar en el catálogo…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <table className="w-full min-w-[760px]">
+          <table className="tabla-fija w-full min-w-[760px]">
             <thead className="border-b border-slate-100"><tr><th className="th">Tipo</th><th className="th">Elemento y fórmula</th><th className="th">Unidad</th><th className="th">Dir.</th><th className="th">LAE</th><th className="th">Alcances permitidos</th><th className="th text-right">En uso</th><th className="th" /></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {list.map((e) => {

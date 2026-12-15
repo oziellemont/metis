@@ -15,6 +15,7 @@ import { MONTHS } from "@/lib/labels";
 import { GlobalSearch, useFocusFromHash } from "@/components/app/GlobalSearch";
 import { useAcademy } from "@/components/academy/AcademyProvider";
 import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
+import { toLoad } from "@/lib/domain/dataState";
 
 const MI_ESPACIO = [
   { href: "/inicio", label: "Inicio", icon: Home },
@@ -55,13 +56,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ...(locked ? [] : canConfig ? CONFIG : []),
     ...(s.isPlatformAdmin ? [{ href: "/consola", label: "Consola de clientes" }] : []),
   ];
-  const pendingLoads = s.elementScopes.filter((es) => es.ownerUserId === me.id)
-    .filter((es) => !s.results.some((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year && r.value !== null)).length;
+  const pendingLoads = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === me.id).map((es) => es.id), s.year, s.month).length;
 
   // compromisos abiertos que vencen hoy o antes · sesiones esperando aprobación del líder
   const todayIso = new Date().toISOString().slice(0, 10);
   const dueCommitments = s.commitments.filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && c.dueDate && c.dueDate <= todayIso).length;
-  const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && (x.status === "review" || x.status === "live")).length;
+  const startTodayIso = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
+  // por aprobar, abiertas o vencidas (la fecha pasó y no se presentó)
+  const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && (x.status === "review" || x.status === "live" || (x.status === "scheduled" && x.scheduledAt < startTodayIso))).length;
 
   const Item = ({ href, label, icon: Icon, badge, soon, sesBadge, comBadge }: { href: string; label: string; icon: React.ElementType; badge?: boolean; soon?: boolean; sesBadge?: boolean; comBadge?: boolean }) => {
     const active = path === href || path.startsWith(href + "/");
@@ -83,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <span className="truncate">{label}</span>
         {badge && pendingLoads > 0 && <span className="ml-auto chip bg-coral text-white text-[10px] px-1.5">{pendingLoads}</span>}
         {soon && <span className="ml-auto text-[10px] text-white/40">v1</span>}
-        {sesBadge && sessionsToApprove > 0 && <span className="ml-auto chip bg-amber text-white text-[10px] px-1.5" title="Sesiones por aprobar">{sessionsToApprove}</span>}
+        {sesBadge && sessionsToApprove > 0 && <span className="ml-auto chip bg-amber text-white text-[10px] px-1.5" title="Sesiones por aprobar, abiertas o vencidas">{sessionsToApprove}</span>}
         {comBadge && dueCommitments > 0 && <span className="ml-auto chip bg-coral text-white text-[10px] px-1.5" title="Compromisos que vencen hoy o vencidos">{dueCommitments}</span>}
       </Link>
     );
