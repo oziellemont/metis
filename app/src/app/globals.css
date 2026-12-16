@@ -65,7 +65,10 @@ body { font-feature-settings: "tnum" 1; }
 .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s cubic-bezier(.2,.8,.2,1); }
 .fold[data-open="0"] { grid-template-rows: 0fr; }
 .fold > div { overflow: hidden; min-height: 0; }
-@media (prefers-reduced-motion: reduce) { .card-glide, .fold { transition: none; } .side-in, .side-veil { animation: none; } }
+/* abierto: al terminar de desplegarse deja salir los menús emergentes */
+@keyframes fold-show { to { overflow: visible; } }
+.fold[data-open="1"] > div { animation: fold-show 0s .34s forwards; }
+@media (prefers-reduced-motion: reduce) { .card-glide, .fold { transition: none; } .fold[data-open="1"] > div { animation: none; overflow: visible; } .side-in, .side-veil { animation: none; } }
 .search-expand { transition: width .38s cubic-bezier(.22,1,.36,1), background-color .2s, box-shadow .2s; }
 .nav-rail { transition: width .32s cubic-bezier(.22,1,.36,1); }
 .nav-fade { transition: opacity .18s ease; }
