@@ -164,11 +164,11 @@ export default function SesionesPage() {
 
             {cadenceOn && (
               <div id="decisiones" className="card p-5 scroll-mt-24">
-                <div className="mb-1 flex items-center gap-2"><Gavel size={16} className="text-indigo" /><h2 className="font-semibold">Decisiones</h2></div>
+                <div className="mb-1 flex items-center gap-2"><Gavel size={16} className="text-indigo" /><h2 className="font-semibold">Decisiones recientes</h2><Link href="/decisiones" className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-indigo hover:underline">Ver bitácora <ArrowRight size={12} /></Link></div>
                 <p className="mb-3 text-xs text-slate-400">Lo que se decidió en cada sesión, con su porqué y responsable. Es la memoria de la dirección.</p>
                 {decisions.length === 0 ? <p className="text-sm text-slate-400">Aún no hay decisiones registradas. Se capturan al revisar una WTM, Strategic Review o Strategy Review.</p> : (
                   <ul className="divide-y divide-slate-100">
-                    {decisions.slice(0, 12).map(({ decision: d, session: x }) => {
+                    {decisions.slice(0, 5).map(({ decision: d, session: x }) => {
                       const owner = d.ownerId ? s.userOf(d.ownerId) : null;
                       return (
                         <li key={`${x.id}-${d.id}`} className="py-3">

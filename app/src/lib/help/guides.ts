@@ -71,6 +71,19 @@ export const GUIDES: Record<string, Guide> = {
       { q: "¿Cómo navego la presentación?", a: "Con las flechas ← → del teclado o los botones de abajo. Esc para salir; lo capturado se guarda." },
     ],
   },
+  "/decisiones": {
+    title: "Bitácora de decisiones",
+    purpose: "Todas las decisiones tomadas en las WTM, Strategic Review y Strategy Review, en un solo lugar y con su sesión de origen.",
+    steps: [
+      "Filtra por tipo de sesión con las pestañas de arriba o busca por palabra.",
+      "Abre la sesión de origen para ver el contexto y los compromisos que salieron de ella.",
+      "Las decisiones se capturan al revisar la sesión; el líder las aprueba junto con el resto del borrador.",
+    ],
+    faqs: [
+      { q: "¿Quién ve la bitácora?", a: "El administrador ve todas. Cada líder ve las de sus sesiones y las de la sesión de su jefe directo." },
+      { q: "¿Por qué no aparecen las decisiones de una RV?", a: "Las revisiones 1:1 (RV) son privadas entre líder y colaborador; sus acuerdos no se publican en la bitácora." },
+    ],
+  },
   "/compromisos": {
     title: "Compromisos",
     purpose: "Tus tareas de seguimiento: lo que te comprometiste a hacer en las sesiones y los apoyos que te pidieron.",

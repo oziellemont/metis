@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import {
-  Home, ClipboardList, Upload, CalendarClock, CheckSquare, GitBranch, Gauge, FolderKanban, Users, BarChart3,
-  BookOpen, MapPin, Ruler, UserCog, Bell, RotateCcw, Target, Building2, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight, Gavel, Settings, ChevronDown,
+  Home, CalendarClock, Gauge, Users, RotateCcw, Target, Building2, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight,
+  Settings, ChevronRight, LifeBuoy, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
@@ -16,38 +16,15 @@ import { GlobalSearch, useFocusFromHash } from "@/components/app/GlobalSearch";
 import { useAcademy } from "@/components/academy/AcademyProvider";
 import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
+import { activeTab, visibleSections, type NavSection, type NavTab, type SectionKey } from "@/lib/nav/sections";
+import { SectionTabs } from "@/components/app/SectionTabs";
 
-type NavItem = { href: string; label: string; icon: React.ElementType; badge?: boolean; sesBadge?: boolean; comBadge?: boolean; soon?: boolean };
+/** Ícono de cada sección del menú lateral. */
+const ICON: Record<SectionKey, React.ElementType> = {
+  inicio: Home, estrategia: Target, desempeno: Gauge, ejecucion: CalendarClock, equipo: Users, config: Settings,
+};
 
-/** Menú en seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy). Las rutas y permisos no cambian. */
-const INICIO: NavItem = { href: "/inicio", label: "Inicio", icon: Home };
-const ESTRATEGIA: NavItem[] = [
-  { href: "/config/estrategia", label: "MEGA y LAE", icon: Target },
-  { href: "/mapa", label: "Mapa de alineación", icon: GitBranch },
-  { href: "/indicadores", label: "Indicadores", icon: Gauge },
-];
-const DESEMPENO: NavItem[] = [
-  { href: "/scorecard", label: "Mi Scorecard", icon: ClipboardList },
-  { href: "/carga", label: "Carga mensual", icon: Upload, badge: true },
-  { href: "/reportes", label: "Reportes", icon: BarChart3 },
-];
-const EJECUCION: NavItem[] = [
-  { href: "/sesiones", label: "Sesiones", icon: CalendarClock, sesBadge: true },
-  { href: "/compromisos", label: "Compromisos", icon: CheckSquare, comBadge: true },
-  { href: "/proyectos", label: "Proyectos", icon: FolderKanban },
-];
-const DECISIONES: NavItem = { href: "/sesiones#decisiones", label: "Decisiones", icon: Gavel };
-const EQUIPO: NavItem = { href: "/equipo", label: "Mi equipo", icon: Users };
-/** Para el buscador: todas las páginas de trabajo, sin importar la sección. */
-const MI_ESPACIO: NavItem[] = [INICIO, ...ESTRATEGIA, ...DESEMPENO, ...EJECUCION, EQUIPO];
-const CONFIG: NavItem[] = [
-  { href: "/config/catalogo", label: "Catálogo de elementos", icon: BookOpen },
-  { href: "/config/alcances", label: "Alcances", icon: MapPin },
-  { href: "/config/unidades", label: "Unidades de medida", icon: Ruler },
-  { href: "/config/usuarios", label: "Usuarios y roles", icon: UserCog },
-  { href: "/config/notificaciones", label: "Notificaciones", icon: Bell },
-];
-
+const COMPACT_KEY = "metis-nav-compact";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -62,15 +39,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (locked && !onAcademy) router.replace("/academy"); }, [locked, onAcademy, router]);
   const canConfig = me.role === "admin" || me.role === "manager";
   const hasTeam = s.users.some((u) => u.managerId === me.id);
-  const onConfig = path.startsWith("/config/") && path !== "/config/estrategia";
+
+  const sections = visibleSections({ canConfig, hasTeam, cadence: !!s.tenant.features?.cadence });
+  const current = activeTab(path, sections);
+  const main = sections.filter((x) => x.key !== "config");
+  const config = sections.find((x) => x.key === "config");
+
   const searchPages = [
     { href: "/academy", label: "mêtis Academy" },
-    ...(locked ? [] : MI_ESPACIO),
-    ...(locked ? [] : canConfig ? CONFIG : []),
+    ...(locked ? [] : sections.flatMap((sec) => sec.tabs.map((t) => ({
+      href: t.href,
+      label: t.href === "/config/estrategia" ? "MEGA y LAE (Estrategia)" : t.label,
+    })))),
     ...(s.isPlatformAdmin ? [{ href: "/consola", label: "Consola de clientes" }] : []),
   ];
-  const pendingLoads = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === me.id).map((es) => es.id), s.year, s.month).length;
 
+  const pendingLoads = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === me.id).map((es) => es.id), s.year, s.month).length;
   // compromisos abiertos que vencen hoy o antes · sesiones esperando aprobación del líder
   const todayIso = new Date().toISOString().slice(0, 10);
   const dueCommitments = s.commitments.filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && c.dueDate && c.dueDate <= todayIso).length;
@@ -78,83 +62,105 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // por aprobar, abiertas o vencidas (la fecha pasó y no se presentó)
   const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && (x.status === "review" || x.status === "live" || (x.status === "scheduled" && x.scheduledAt < startTodayIso))).length;
 
-  const Item = ({ href, label, icon: Icon, badge, soon, sesBadge, comBadge }: { href: string; label: string; icon: React.ElementType; badge?: boolean; soon?: boolean; sesBadge?: boolean; comBadge?: boolean }) => {
-    const active = !href.includes("#") && (path === href || path.startsWith(href + "/"));
-    if (locked && href !== "/academy") {
-      return (
-        <span title="Se desbloquea al completar mêtis Academy" className="flex items-center gap-3 rounded-full px-3.5 py-2 text-[14px] text-white/25 cursor-not-allowed select-none">
-          <Icon size={16} className="shrink-0" /><span className="truncate">{label}</span><Lock size={12} className="ml-auto" />
-        </span>
-      );
-    }
-    return (
-      <Link
-        href={href}
-        aria-current={active ? "page" : undefined}
-        className={clsx("flex items-center gap-3 rounded-full px-3.5 py-2 text-[14px] transition-colors",
-          active ? "bg-white/[0.12] text-white font-medium" : "text-white/60 hover:bg-white/[0.06] hover:text-white")}
-      >
-        <Icon size={16} strokeWidth={active ? 2 : 1.6} className={clsx("shrink-0", active ? "text-mint" : "")} />
-        <span className="truncate">{label}</span>
-        {badge && pendingLoads > 0 && <span className="ml-auto chip bg-coral text-white text-[10px] px-1.5">{pendingLoads}</span>}
-        {soon && <span className="ml-auto text-[10px] text-white/40">v1</span>}
-        {sesBadge && sessionsToApprove > 0 && <span className="ml-auto chip bg-amber text-white text-[10px] px-1.5" title="Sesiones por aprobar, abiertas o vencidas">{sessionsToApprove}</span>}
-        {comBadge && dueCommitments > 0 && <span className="ml-auto chip bg-coral text-white text-[10px] px-1.5" title="Compromisos que vencen hoy o vencidos">{dueCommitments}</span>}
-      </Link>
-    );
-  };
+  const badgeOf = (t: NavTab) => (t.badge === "carga" ? pendingLoads : t.badge === "sesiones" ? sessionsToApprove : t.badge === "compromisos" ? dueCommitments : 0);
+  const sectionBadge = (sec: NavSection) => sec.tabs.reduce((n, t) => n + badgeOf(t), 0);
+
+  // menú compacto (sólo íconos): se recuerda en este navegador; Ctrl/⌘ + B lo alterna
+  const [compact, setCompact] = useState(false);
+  useEffect(() => { try { setCompact(localStorage.getItem(COMPACT_KEY) === "1"); } catch { /* sin almacenamiento */ } }, []);
+  const toggleCompact = () => setCompact((c) => {
+    try { localStorage.setItem(COMPACT_KEY, c ? "0" : "1"); } catch { /* sin almacenamiento */ }
+    return !c;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "b" || e.key === "B") && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) { e.preventDefault(); toggleCompact(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
 
-  const nav = (
+  /** Botón de una sección (o enlace suelto) del menú lateral. */
+  const Btn = ({ href, label, icon: Icon, active, badge = 0, badgeTone = "bg-coral", rail }: {
+    href: string; label: string; icon: React.ElementType; active: boolean; badge?: number; badgeTone?: string; rail: boolean;
+  }) => {
+    const base = clsx("relative flex items-center rounded-full text-[14px] transition-colors", rail ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3.5 py-2.5");
+    if (locked) {
+      return (
+        <span data-tip={rail ? `${label} · se desbloquea al completar mêtis Academy` : undefined} title={rail ? undefined : "Se desbloquea al completar mêtis Academy"}
+          className={clsx(base, "text-white/25 cursor-not-allowed select-none")}>
+          <Icon size={17} className="shrink-0" />
+          {!rail && <><span className="truncate">{label}</span><Lock size={12} className="ml-auto" /></>}
+        </span>
+      );
+    }
+    return (
+      <Link href={href} aria-current={active ? "page" : undefined} aria-label={rail ? label : undefined} data-tip={rail ? label : undefined}
+        className={clsx(base, active ? "bg-white/[0.12] text-white font-medium" : "text-white/60 hover:bg-white/[0.06] hover:text-white")}>
+        {active && !rail && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-mint" />}
+        <Icon size={17} strokeWidth={active ? 2 : 1.6} className={clsx("shrink-0", active && "text-mint")} />
+        {!rail && <span className="truncate">{label}</span>}
+        {badge > 0 && (rail
+          ? <span aria-hidden className={clsx("absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-[#0E1030]", badgeTone)} />
+          : <span className={clsx("ml-auto chip text-white text-[10px] px-1.5", badgeTone)}>{badge}</span>)}
+      </Link>
+    );
+  };
+
+  const nav = (rail: boolean) => (
     <>
-      <TenantBadge />
-      <AcademyNav />
-      <nav className="space-y-0.5"><Item {...INICIO} /></nav>
-      <Group title="Estrategia">{ESTRATEGIA.map((i) => <Item key={i.href} {...i} />)}</Group>
-      <Group title="Desempeño">{DESEMPENO.map((i) => <Item key={i.href} {...i} />)}</Group>
-      <Group title="Ejecución">
-        {EJECUCION.map((i) => <Item key={i.href} {...i} />)}
-        {s.tenant.features?.cadence && <Item {...DECISIONES} />}
-      </Group>
-      {(hasTeam || canConfig) && <Group title="Mi equipo"><Item {...EQUIPO} /></Group>}
-      {canConfig ? (
-        <details className="group/cfg mt-7" open={onConfig || undefined}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full px-3.5 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 hover:text-white/70 [&::-webkit-details-marker]:hidden">
-            <Settings size={13} className="shrink-0" /> Configuración
-            <ChevronDown size={13} className="ml-auto transition-transform group-open/cfg:rotate-180" />
-          </summary>
-          <nav className="mt-1 space-y-0.5">{CONFIG.map((i) => <Item key={i.href} {...i} />)}</nav>
-        </details>
-      ) : null}
-      {s.isPlatformAdmin && (
+      <TenantBadge rail={rail} />
+      <AcademyNav rail={rail} />
+      <nav className="space-y-1" aria-label="Secciones">
+        {main.map((sec) => (
+          <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
+            active={current?.section.key === sec.key} badge={sectionBadge(sec)}
+            badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
+        ))}
+      </nav>
+      {(config || s.isPlatformAdmin) && (
         <>
-          <div className="px-3.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 mt-7 mb-2">mêtis</div>
-          <nav className="space-y-0.5"><Item href="/consola" label="Consola de clientes" icon={Shield} /></nav>
+          <div className={clsx("my-5 border-t border-white/10", rail ? "mx-2" : "mx-3.5")} />
+          <nav className="space-y-1" aria-label="Administración">
+            {config && <Btn rail={rail} href={config.tabs[0].href} label={config.label} icon={Settings} active={current?.section.key === "config"} />}
+            {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={path === "/consola" || path.startsWith("/consola/")} />}
+          </nav>
         </>
       )}
       <div className="mt-auto pt-8">
-        <button onClick={openHelp} className="group w-full text-left border-t border-white/15 pt-5 px-1">
-          <div className="text-[14px] font-medium text-white">¿Dudas con tu KPI?</div>
-          <div className="text-[12px] leading-relaxed text-white/55 mt-1">Abre la guía de esta página o agenda 15 minutos con tu consultor mêtis.</div>
-          <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-white"><span className="border-b border-white/40 pb-0.5 group-hover:border-white">Abrir guía</span><ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" /></div>
-        </button>
+        {rail ? (
+          <button onClick={openHelp} data-tip="Abrir guía de esta página" aria-label="Abrir guía"
+            className="mx-auto grid h-10 w-10 place-items-center rounded-full text-white/60 hover:bg-white/[0.06] hover:text-white">
+            <LifeBuoy size={17} />
+          </button>
+        ) : (
+          <button onClick={openHelp} className="group w-full text-left border-t border-white/15 pt-5 px-1">
+            <div className="text-[14px] font-medium text-white">¿Dudas con tu KPI?</div>
+            <div className="text-[12px] leading-relaxed text-white/55 mt-1">Abre la guía de esta página o agenda 15 minutos con tu consultor mêtis.</div>
+            <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-white"><span className="border-b border-white/40 pb-0.5 group-hover:border-white">Abrir guía</span><ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" /></div>
+          </button>
+        )}
       </div>
     </>
   );
 
+  const showTabs = !locked && !!current && current.section.tabs.length > 1;
+
   return (
     <div className="plataforma min-h-screen flex">
-      <aside className="no-print hidden md:block w-[17rem] shrink-0">
-        <div className="sticky top-0 h-screen"><SideNav>{nav}</SideNav></div>
+      <aside className={clsx("nav-rail no-print hidden md:block shrink-0", compact ? "w-[4.75rem]" : "w-[17rem]")}>
+        <div className="sticky top-0 h-screen"><SideNav rail={compact} onToggle={toggleCompact}>{nav(compact)}</SideNav></div>
       </aside>
+      <RailTooltip />
 
       {menu && (
         <div className="no-print md:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menú">
           <button className="detail-fade absolute inset-0 bg-[#0E1030]/50 backdrop-blur-[2px]" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
           <div className="help-in absolute inset-y-0 left-0 w-[min(19rem,86vw)] shadow-2xl">
-            <SideNav onClose={() => setMenu(false)}>{nav}</SideNav>
+            <SideNav rail={false} onClose={() => setMenu(false)}>{nav(false)}</SideNav>
           </div>
         </div>
       )}
@@ -163,8 +169,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200/70 bg-[#F7F7FB]/85 backdrop-blur px-4 md:px-8 py-3">
           <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-200/60" aria-label="Abrir menú" aria-expanded={menu}><Menu size={20} /></button>
           <Link href="/inicio" className="md:hidden flex items-center" aria-label="Ir a inicio"><Logo variant="icon" height={26} /></Link>
-          <GlobalSearch pages={searchPages} />
+          {current && !locked && (
+            <div className="hidden md:flex min-w-0 items-center gap-1.5 text-sm">
+              <span className={clsx("truncate", current.section.tabs.length > 1 ? "text-slate-400" : "font-semibold text-ink")}>{current.section.label}</span>
+              {current.section.tabs.length > 1 && (
+                <>
+                  <ChevronRight size={14} className="shrink-0 text-slate-300" />
+                  <span className="truncate font-semibold text-ink">{current.tab.label}</span>
+                </>
+              )}
+            </div>
+          )}
           <div className="ml-auto flex items-center gap-2">
+            <GlobalSearch pages={searchPages} />
             <select className="input !w-auto !py-1.5 !rounded-full !pl-4 bg-white" value={s.month} onChange={(e) => s.setMonth(Number(e.target.value))} aria-label="Mes">
               {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m} {s.year}</option>)}
             </select>
@@ -174,7 +191,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 {s.tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             ) : (
-              <span className="hidden lg:inline text-sm font-medium px-2">{s.tenant.name}</span>
+              <span className="hidden xl:inline text-sm font-medium px-2">{s.tenant.name}</span>
             )}
             {!real && (
               <select className="input !w-auto !py-1.5 !rounded-full !pl-4 hidden sm:block bg-white" value={s.currentUserId} onChange={(e) => s.setCurrentUser(e.target.value)} aria-label="Ver como" title="Modo demo · ver como">
@@ -199,21 +216,69 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button onClick={s.clearSyncError} className="ml-auto p-0.5 hover:opacity-70" aria-label="Cerrar"><X size={14} /></button>
           </div>
         )}
-        <main className="flex-1 px-4 sm:px-6 md:px-10 pt-8 md:pt-10 pb-24 max-w-[1400px] w-full mx-auto">{locked && !onAcademy ? null : children}</main>
+        <main className="flex-1 px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-24 max-w-[1400px] w-full mx-auto">
+          {locked && !onAcademy ? null : (
+            <>
+              {showTabs && current && (
+                <div className="no-print mb-6 -mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+                  <SectionTabs section={current.section} active={current.tab.href} badgeOf={badgeOf} />
+                </div>
+              )}
+              <div key={current?.tab.href ?? path} className="page-in">{children}</div>
+            </>
+          )}
+        </main>
       </div>
       <HelpGuide />
     </div>
   );
 }
 
+/** Etiqueta flotante para los íconos del menú compacto (cualquier elemento con data-tip). */
+function RailTooltip() {
+  const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
+  useEffect(() => {
+    const over = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.("[data-tip]") as HTMLElement | null;
+      if (!el) { setTip(null); return; }
+      const r = el.getBoundingClientRect();
+      setTip({ text: el.dataset.tip || "", x: r.right + 10, y: r.top + r.height / 2 });
+    };
+    const hide = () => setTip(null);
+    document.addEventListener("mouseover", over);
+    window.addEventListener("scroll", hide, true);
+    return () => { document.removeEventListener("mouseover", over); window.removeEventListener("scroll", hide, true); };
+  }, []);
+  if (!tip) return null;
+  return (
+    <div role="tooltip" className="detail-fade pointer-events-none fixed z-[70] -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
+      style={{ left: tip.x, top: tip.y }}>
+      {tip.text}
+    </div>
+  );
+}
+
 /** Acceso a mêtis Academy, siempre arriba del menú, con el avance del usuario. */
-function AcademyNav() {
+function AcademyNav({ rail }: { rail: boolean }) {
   const path = usePathname();
   const a = useAcademy();
   const active = path === "/academy" || path.startsWith("/academy/");
   const pct = Math.round((a.done / a.total) * 100);
+  if (rail) {
+    const C = 2 * Math.PI * 17;
+    return (
+      <Link href="/academy" aria-label="mêtis Academy" data-tip={`mêtis Academy · ${a.finished ? "Listo" : `${a.done}/${a.total}`}`}
+        className={clsx("relative mx-auto mb-6 grid h-11 w-11 place-items-center rounded-full transition-colors", active ? "bg-white/[0.12]" : "hover:bg-white/[0.06]")}>
+        <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+          <circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2.5" />
+          <circle cx="20" cy="20" r="17" fill="none" stroke="#2EE6A8" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - (a.finished ? 1 : pct / 100))} />
+        </svg>
+        <GraduationCap size={16} className="text-mint" />
+      </Link>
+    );
+  }
   return (
-    <Link href="/academy" aria-current={active ? "page" : undefined} className={clsx("mb-7 block rounded-2xl border px-3.5 py-3 transition-colors",
+    <Link href="/academy" aria-current={active ? "page" : undefined} className={clsx("mb-6 block rounded-2xl border px-3.5 py-3 transition-colors",
       active ? "border-white/25 bg-white/[0.12]" : "border-white/10 hover:border-white/25 hover:bg-white/[0.05]")}>
       <div className="flex items-center gap-2.5 text-[14px] font-medium text-white">
         <GraduationCap size={16} className="text-mint shrink-0" /> mêtis Academy
@@ -227,17 +292,19 @@ function AcademyNav() {
 }
 
 /** Identidad del portal: nombre (y logo/color si los tiene) de la empresa activa. */
-function TenantBadge() {
+function TenantBadge({ rail }: { rail: boolean }) {
   const s = useMetis();
   const color = s.tenant.brandColor || "#4F3FE0";
+  const mark = s.tenant.logoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={s.tenant.logoUrl} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
+  ) : (
+    <span className="h-8 w-8 rounded-lg grid place-items-center text-white" style={{ background: color }}><Building2 size={14} /></span>
+  );
+  if (rail) return <div className="mb-4 flex justify-center border-t border-white/10 pt-5" data-tip={s.tenant.name}>{mark}</div>;
   return (
     <div className="mb-4 flex items-center gap-3 border-t border-white/10 pt-5 px-1">
-      {s.tenant.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.tenant.logoUrl} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
-      ) : (
-        <span className="h-8 w-8 rounded-lg grid place-items-center text-white" style={{ background: color }}><Building2 size={14} /></span>
-      )}
+      {mark}
       <div className="min-w-0">
         <div className="text-[14px] font-medium text-white truncate">{s.tenant.name}</div>
         <div className="text-[11px] text-white/45">{s.mode === "supabase" ? "Portal de la empresa" : "Demo"}</div>
@@ -246,31 +313,29 @@ function TenantBadge() {
   );
 }
 
-/** Sección del menú: etiqueta espaciada y sus opciones. */
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <>
-      <div className="px-3.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 mt-6 mb-2">{title}</div>
-      <nav className="space-y-0.5">{children}</nav>
-    </>
-  );
-}
-
 /**
- * Menú lateral con el lenguaje del sitio: noche índigo con la cumbre al fondo, logo claro,
- * etiquetas espaciadas y la sección activa resaltada en blanco. Se usa fijo en escritorio
- * y como panel deslizable en celular.
+ * Menú lateral con el lenguaje del sitio: noche índigo con la cumbre al fondo, logo claro y la
+ * sección activa resaltada. En escritorio puede contraerse a sólo íconos; en celular es un panel.
  */
-function SideNav({ children, onClose }: { children: React.ReactNode; onClose?: () => void }) {
+function SideNav({ children, onClose, rail, onToggle }: { children: React.ReactNode; onClose?: () => void; rail: boolean; onToggle?: () => void }) {
   return (
     <div className="relative isolate flex h-full flex-col overflow-hidden bg-[#0E1030] text-white">
       <Image src="/sitio/cumbre-noche.webp" alt="" fill sizes="300px" className="-z-20 object-cover object-bottom opacity-60" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0E1030] via-[#0E1030]/95 to-[#0E1030]/70" />
-      <div className="flex items-center justify-between px-6 pt-6 pb-5">
-        <Link href="/inicio" className="flex items-center" aria-label="Ir a inicio"><Logo variant="light" height={28} priority /></Link>
+      <div className={clsx("flex items-center pt-6 pb-5", rail ? "flex-col gap-3 px-2" : "justify-between px-6")}>
+        <Link href="/inicio" className="flex items-center" aria-label="Ir a inicio">
+          {rail ? <Logo variant="icon" height={28} priority /> : <Logo variant="light" height={28} priority />}
+        </Link>
+        {onToggle && (
+          <button onClick={onToggle} data-tip={rail ? "Expandir menú (Ctrl B)" : undefined} title={rail ? undefined : "Contraer menú (Ctrl B)"}
+            aria-label={rail ? "Expandir menú" : "Contraer menú"}
+            className="grid h-8 w-8 place-items-center rounded-full text-white/55 hover:bg-white/10 hover:text-white">
+            {rail ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+        )}
         {onClose && <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label="Cerrar menú"><X size={18} /></button>}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,.15)_transparent]">{children}</div>
+      <div className={clsx("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-6 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,.15)_transparent]", rail ? "px-2" : "px-4")}>{children}</div>
     </div>
   );
 }
