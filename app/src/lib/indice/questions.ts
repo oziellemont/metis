@@ -36,12 +36,16 @@ export const QUESTIONS: Question[] = [
 
 export type Answers = Record<number, number>; // questionId → 0..4
 
-export interface Level { min: number; name: string; reading: string; recommendation: string; color: string }
+export interface Level {
+  min: number; name: string; reading: string; recommendation: string; color: string;
+  /** Fase del método por la que conviene entrar (Discover, Design, Align, Execute, Evolve). */
+  phase: string;
+}
 export const LEVELS: Level[] = [
-  { min: 75, name: "Alineada y en ritmo", reading: "Tienes un sistema vivo. La oportunidad está en automatizar y escalar sin perder el ritmo.", recommendation: "Plataforma mêtis para quitar el trabajo manual; Estratega Fraccional si estás creciendo muy rápido.", color: "#0FA36F" },
-  { min: 55, name: "Alineada con esfuerzo", reading: "Se mide, pero con mucho trabajo manual y sin consecuencias claras. La estrategia depende de personas, no de un sistema.", recommendation: "Plataforma mêtis + Growth Sprints de 90 días para instalar el ritmo de gestión.", color: "#14C98E" },
-  { min: 30, name: "En construcción", reading: "Hay objetivos y algunos KPIs, pero sin cascada, dueños del dato ni ritmo. Cada área mide por su lado.", recommendation: "Diagnóstico de Alineación + Arquitectura Estratégica para diseñar la cascada completa.", color: "#F5A524" },
-  { min: 0, name: "Desconectada", reading: "La estrategia vive en la cabeza de la dirección. La operación corre sola y el desempeño se evalúa por percepción.", recommendation: "Diagnóstico de Alineación + Arquitectura Estratégica (paquete Despegue o Aceleración).", color: "#F2545B" },
+  { min: 75, name: "Alineada y en ritmo", reading: "Tienes un sistema vivo. La oportunidad está en automatizar y escalar sin perder el ritmo.", recommendation: "Plataforma mêtis para quitar el trabajo manual; Estratega Fraccional si estás creciendo muy rápido.", color: "#0FA36F", phase: "Evolve" },
+  { min: 55, name: "Alineada con esfuerzo", reading: "Se mide, pero con mucho trabajo manual y sin consecuencias claras. La estrategia depende de personas, no de un sistema.", recommendation: "Plataforma mêtis + Growth Sprints de 90 días para instalar el ritmo de gestión.", color: "#14C98E", phase: "Align + Execute" },
+  { min: 30, name: "En construcción", reading: "Hay objetivos y algunos KPIs, pero sin cascada, dueños del dato ni ritmo. Cada área mide por su lado.", recommendation: "Diagnóstico de Alineación + Arquitectura Estratégica para diseñar la cascada completa.", color: "#F5A524", phase: "Discover + Design" },
+  { min: 0, name: "Desconectada", reading: "La estrategia vive en la cabeza de la dirección. La operación corre sola y el desempeño se evalúa por percepción.", recommendation: "Diagnóstico de Alineación + Arquitectura Estratégica (paquete Despegue o Aceleración).", color: "#F2545B", phase: "Discover + Design" },
 ];
 
 export const GAP_ADVICE: Record<number, [string, string]> = {

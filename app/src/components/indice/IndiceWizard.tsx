@@ -48,7 +48,7 @@ const T = {
     porDimension: "Por dimensión", dimTitulo: <>Dónde estás fuerte <strong className="font-semibold">y dónde se abre la brecha.</strong></>,
     referencia: (s: string, b: number) => `Referencia para empresas de ${s} colaboradores: ${b}`,
     arriba: (n: number) => `Tu índice está ${n} puntos arriba de la referencia.`, abajo: (n: number) => `Tu índice está ${n} puntos abajo de la referencia.`,
-    marca: "Referencia", brecha: "Primera brecha a cerrar", recomendacion: "Recomendación mêtis", siguientePaso: "Siguiente paso",
+    marca: "Referencia", brecha: "Primera brecha a cerrar", recomendacion: "Recomendación mêtis", fase: "Fase de entrada sugerida", siguientePaso: "Siguiente paso",
     siguienteTexto: (e: string) => `Revisemos estos resultados juntos en 30 minutos, sin costo. Te mostramos cómo se vería la estrategia de ${e} dentro de mêtis.`,
     nota: "El Índice de Alineación es una autoevaluación. El Diagnóstico de Alineación mêtis lo complementa con entrevistas al equipo directivo y revisión de indicadores reales.",
     demoLocal: "Modo demo: el resultado se guardó sólo en este navegador.",
@@ -78,7 +78,7 @@ const T = {
     porDimension: "By dimension", dimTitulo: <>Where you are strong, <strong className="font-semibold">and where the gaps are.</strong></>,
     referencia: (s: string, b: number) => `Benchmark for companies with ${s} employees: ${b}`,
     arriba: (n: number) => `Your score is ${n} points above the benchmark.`, abajo: (n: number) => `Your score is ${n} points below the benchmark.`,
-    marca: "Benchmark", brecha: "First gap to close", recomendacion: "mêtis recommendation", siguientePaso: "Next step",
+    marca: "Benchmark", brecha: "First gap to close", recomendacion: "mêtis recommendation", fase: "Suggested entry phase", siguientePaso: "Next step",
     siguienteTexto: (e: string) => `Let’s review these results together in a complimentary 30-minute session. We’ll show you what ${e}’s strategy would look like in mêtis.`,
     nota: "The mêtis Alignment Index is a self-assessment. The mêtis Alignment Assessment builds on it with leadership interviews and a review of your actual KPIs.",
     demoLocal: "Demo mode: your results were saved in this browser only.",
@@ -364,6 +364,7 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
             <Aparece className="border-t border-slate-300 pt-6">
               <h3 className="text-xl font-medium">{t.recomendacion}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{nivel.recommendation}</p>
+              <p className="mt-4 inline-flex flex-wrap items-center gap-2 text-[13px] text-slate-500">{t.fase}<span className="rounded-full bg-indigo-soft px-3 py-1 text-[13px] font-medium text-indigo">{nivel.phase}</span></p>
             </Aparece>
             <Aparece retraso={90} className="border-t border-slate-300 pt-6">
               <h3 className="text-xl font-medium">{t.siguientePaso}</h3>
