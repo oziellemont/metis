@@ -5,15 +5,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import {
-  Home, CalendarClock, Gauge, Users, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight,
-  Settings, ChevronRight, LifeBuoy, PanelLeftClose, PanelLeftOpen,
+  Home, CalendarClock, Gauge, Users, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu,
+  Settings, ChevronRight, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
 import { useMetis } from "@/lib/store";
 import { GlobalSearch, useFocusFromHash } from "@/components/app/GlobalSearch";
 import { useAcademy } from "@/components/academy/AcademyProvider";
-import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
+import { HelpGuide } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
 import { activeTab, visibleSections, type NavSection, type NavTab, type SectionKey } from "@/lib/nav/sections";
 import { SectionTabs } from "@/components/app/SectionTabs";
@@ -132,20 +132,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </GlideNav>
         </>
       )}
-      <div className="mt-auto pt-8">
-        {rail ? (
-          <button onClick={openHelp} data-tip="Abrir guía de esta página" aria-label="Abrir guía"
-            className="mx-auto grid h-10 w-10 place-items-center rounded-full text-white/60 hover:bg-white/[0.06] hover:text-white">
-            <LifeBuoy size={17} />
-          </button>
-        ) : (
-          <button onClick={openHelp} className="group w-full text-left border-t border-white/15 pt-5 px-1">
-            <div className="text-[14px] font-medium text-white">¿Dudas con tu KPI?</div>
-            <div className="text-[12px] leading-relaxed text-white/55 mt-1">Abre la guía de esta página o agenda 15 minutos con tu consultor mêtis.</div>
-            <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-white"><span className="border-b border-white/40 pb-0.5 group-hover:border-white">Abrir guía</span><ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" /></div>
-          </button>
-        )}
-      </div>
     </>
   );
 
