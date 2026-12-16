@@ -15,6 +15,8 @@ import clsx from "clsx";
 import { ArrowRight, ArrowUpRight, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { Avatar, Eyebrow } from "@/components/ui/primitives";
+import { AvatarGroup, ExpandFrame, Reveal, SelectMenu, type Person } from "@/components/ui/motion";
+import { RESP } from "@/lib/labels";
 import { MONTHS, TRAFFIC, TYPE } from "@/lib/labels";
 import { traffic as trafficOf } from "@/lib/domain/scoring";
 import type { Element, ElementScope, Traffic, User } from "@/lib/domain/types";
@@ -118,11 +120,18 @@ export default function Mapa() {
     return () => { ro.disconnect(); clearTimeout(t); };
   }, [measure]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  /** Personas de una tarjeta: dueños por alcance y después quienes contribuyen. */
+  const crewOf = (n: NodeInfo): Person[] => {
+    const seen = new Set<string>();
+    const out: Person[] = [];
+    for (const r of n.rows) if (r.owner.id && !seen.has(r.owner.id)) { seen.add(r.owner.id); out.push({ id: r.owner.id, name: r.owner.name, initials: r.owner.initials, role: `${RESP.owner.code} · ${r.scopeName}` }); }
+    for (const r of n.rows) for (const u of r.contributors) if (!seen.has(u.id)) { seen.add(u.id); out.push({ id: u.id, name: u.name, initials: u.initials, role: `${RESP.contributor.code} · ${r.scopeName}` }); }
+    return out;
+  };
+  // la tarjeta abierta (para que el marco regrese a su lugar al cerrar)
+  const [opened, setOpened] = useState<string | null>(null);
+  const originOf = useCallback(() => nodeRefs.current.get(opened ?? "")?.getBoundingClientRect(), [opened]);
+  const closeFrame = useCallback(() => { setOpened(null); setSelected(null); }, []);
 
   const setRef = (id: string) => (n: HTMLElement | null) => { if (n) nodeRefs.current.set(id, n); else nodeRefs.current.delete(id); };
   const visibleLinks = links.filter((l) => nodes.has(l.from) && nodes.has(l.to) && boxes[l.from] && boxes[l.to]);
@@ -144,10 +153,8 @@ export default function Mapa() {
           >
             <Link2 size={14} /> Causa y efecto
           </button>
-          <select className="input !w-auto !rounded-full" value={scopeFilter} onChange={(e) => { setScopeFilter(e.target.value); setSelected(null); }} aria-label="Alcance">
-            <option value="all">Toda la empresa</option>
-            {s.scopes.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
-          </select>
+          <SelectMenu label="Alcance" value={scopeFilter} onChange={(v) => { setScopeFilter(v); setSelected(null); }}
+            options={[{ value: "all", label: "Toda la empresa" }, ...s.scopes.map((sc) => ({ value: sc.id, label: sc.name }))]} />
         </div>
       </div>
 
@@ -182,7 +189,7 @@ export default function Mapa() {
                 return (
                   <g key={l.id} style={{ opacity: dim ? 0.1 : 1, transition: "opacity .35s" }}>
                     <path d={p} pathLength={1} fill="none" stroke={on ? "#4F3FE0" : "#C7CBE3"} strokeWidth={on ? 1.75 : 1.25} markerEnd={on ? "url(#mapa-punta)" : "url(#mapa-punta-tenue)"} className="mapa-trazo" style={d(1000 + i * 70)} />
-                    {on && <path d={p} pathLength={1} fill="none" stroke="#14C98E" strokeWidth={2.25} strokeLinecap="round" className="mapa-flujo" />}
+                    {on && <path d={p} pathLength={1} fill="none" stroke="#8E84F0" strokeWidth={2.25} strokeLinecap="round" className="mapa-flujo" />}
                   </g>
                 );
               })}
@@ -222,33 +229,32 @@ export default function Mapa() {
                       {els.map((el, ei) => {
                         const n = nodes.get(el.id)!;
                         const isSel = selected === el.id;
+                        const isOpen = opened === el.id;
                         const inFocus = !focus || focus.ids.has(el.id);
                         const role = focus && focusId !== el.id ? (focus.up.has(el.id) ? "Lo impulsa" : focus.down.has(el.id) ? "Contribuye a" : null) : null;
-                        const owners = [...new Map(n.rows.map((r) => [r.owner.id, r.owner])).values()].filter((u) => u.id);
                         const minCount = n.rows.filter((r) => r.t === "minimum").length;
                         return (
                           <li key={el.id} className="tree-pop" style={d(700 + li * 110 + ei * 70)}>
                             <button
                               ref={setRef(el.id)} type="button"
-                              onClick={() => setSelected(isSel ? null : el.id)}
+                              onClick={() => { setSelected(el.id); setOpened(el.id); setHover(null); }}
                               onMouseEnter={() => setHover(el.id)} onFocus={() => setHover(el.id)} onBlur={() => setHover(null)}
                               aria-pressed={isSel}
                               className={clsx(
                                 "group relative block w-full rounded-2xl border bg-white px-3.5 py-3 text-left transition-all duration-300",
                                 isSel ? "border-ink shadow-[0_12px_30px_-14px_rgba(23,26,58,.45)]" : "border-slate-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_-16px_rgba(23,26,58,.35)]",
                                 !inFocus && "opacity-30",
+                                isOpen && "!opacity-0",
                               )}
                             >
                               <div className="flex items-center gap-2">
                                 <span className={clsx("rounded-full px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em]", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
-                                {role && <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-sob">{role}</span>}
+                                {role && <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-indigo">{role}</span>}
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full" style={{ background: TONE[n.head.t] }} title={TRAFFIC[n.head.t].label} />
                               </div>
                               <div className="mt-2 text-[13.5px] font-medium leading-snug text-ink">{el.name}</div>
                               <div className="mt-2.5 flex items-end justify-between gap-2">
-                                <div className="flex -space-x-1.5">
-                                  {owners.slice(0, 3).map((u) => <Avatar key={u.id} initials={u.initials} size="sm" className="ring-2 ring-white" />)}
-                                </div>
+                                <AvatarGroup people={crewOf(n)} max={3} />
                                 <div className="text-right">
                                   <div className="text-[17px] font-light leading-none tabular-nums text-ink">{s.fmt(n.head.value, el)}</div>
                                   <div className="mt-1 text-[10.5px] text-slate-400">{n.head.scopeName}{n.rows.length > 1 ? ` · ${n.rows.length} alcances` : ""}</div>
@@ -272,8 +278,10 @@ export default function Mapa() {
         </div>
       )}
 
-      {selected && nodes.get(selected) && (
-        <Panel key={selected} node={nodes.get(selected)!} links={links} nodes={nodes} isAdmin={isAdmin} onClose={() => setSelected(null)} onGo={(id) => setSelected(id)} />
+      {opened && selected && nodes.get(selected) && (
+        <ExpandFrame origin={originOf} onClosed={closeFrame} label={`Detalle de ${nodes.get(selected)!.el.name}`}>
+          {(close) => <Panel key={selected} node={nodes.get(selected)!} links={links} nodes={nodes} isAdmin={isAdmin} onClose={close} onGo={(id) => setSelected(id)} />}
+        </ExpandFrame>
       )}
     </>
   );
@@ -317,18 +325,17 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
   const finalLae = s.laeOf(finalEl.laeId);
 
   return (
-    <>
-      <div className="fixed inset-0 z-40 bg-[#0E1030]/25 md:bg-[#0E1030]/[0.06]" onClick={onClose} aria-hidden />
-      <aside role="dialog" aria-label={`Detalle de ${el.name}`} className="mapa-panel fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-slate-200 bg-white shadow-[-24px_0_60px_-30px_rgba(14,16,48,.35)] sm:w-[28rem]">
+    <div className="flex min-h-full flex-col">
         {/* Cabecera */}
-        <div className="border-b border-slate-100 px-6 pb-5 pt-6">
+        <div className="border-b border-slate-100 px-6 pb-7 pt-6 sm:px-10 sm:pt-8">
+        <div className="mx-auto max-w-6xl">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-slate-400">
               <span className="h-2 w-2 rounded-full" style={{ background: lae.color ?? "#4F3FE0" }} /> {lae.name} · {TYPE[el.type]}
             </div>
-            <button onClick={onClose} className="-mr-2 -mt-1 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-ink" aria-label="Cerrar"><X size={16} /></button>
+            <button onClick={onClose} className="-mr-2 -mt-1 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[12.5px] text-slate-500 transition-colors hover:border-ink hover:text-ink" aria-label="Cerrar y regresar al mapa"><X size={14} /> Regresar al mapa</button>
           </div>
-          <h2 className="mt-3 text-[1.45rem] font-light leading-tight tracking-tight text-ink">{el.name}</h2>
+          <h2 className="mt-4 max-w-4xl text-[1.7rem] font-light leading-tight tracking-tight text-ink sm:text-[2.3rem]"><Reveal delay={200}>{el.name}</Reveal></h2>
           {el.formula && <p className="mt-1.5 text-[12.5px] text-slate-400">{el.formula}</p>}
           <div className="mt-5 flex items-end gap-4">
             <div className="text-[2.3rem] font-light leading-none tabular-nums text-ink">{s.fmt(head.value, el)}</div>
@@ -338,13 +345,15 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
             </div>
           </div>
         </div>
+        </div>
 
-        <div className="flex-1 space-y-9 overflow-y-auto px-6 py-6">
+        <div className="flex-1 px-6 py-8 sm:px-10">
+        <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 lg:grid-cols-2 [&>*]:min-w-0">
           {/* Por qué importa: la historia hasta la MEGA */}
           <section>
             <Eyebrow>Por qué importa</Eyebrow>
             <ol className="relative mt-4">
-              <span aria-hidden className="absolute bottom-4 left-[7px] top-4 w-px bg-gradient-to-b from-indigo/50 via-indigo/25 to-mint/60" />
+              <span aria-hidden className="absolute bottom-4 left-[7px] top-4 w-px bg-gradient-to-b from-indigo/50 via-indigo/25 to-ink/40" />
               <Step i={0} title={el.name} value={s.fmt(head.value, el)} current />
               {path.map((l, i) => {
                 const n = nodes.get(l.to);
@@ -454,8 +463,8 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
             )}
           </section>
         </div>
-      </aside>
-    </>
+        </div>
+    </div>
   );
 }
 

@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { AvatarGroup, Backdrop, type Person } from "@/components/ui/motion";
 import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { Avatar, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
+import { PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
 import { DATA_STATE_UI, dataState } from "@/lib/domain/dataState";
@@ -139,9 +139,20 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                     : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</td>
                   <td className="td"><Sparkline values={series} targets={it.targets} dir={el.direction} /></td>
                   <td className="td">
-                    {it.responsibility === "owner" ? <span className="text-xs text-slate-500">Tú capturas</span> : (
-                      <div className="flex items-center gap-2"><Avatar initials={owner.initials} size="sm" /><div className="text-xs leading-tight"><div className="font-medium">{owner.name}</div><div className="text-slate-400">{RESP.owner.code}</div></div></div>
-                    )}
+                    {(() => {
+                      // quién comparte este KPI: el Owner primero y después quienes contribuyen
+                      const crew: Person[] = [{ id: owner.id, name: owner.name + (owner.id === userId ? " (tú)" : ""), initials: owner.initials, role: RESP.owner.code }];
+                      s.scorecardItems.filter((x) => x.elementScopeId === es.id && x.responsibility === "contributor").forEach((x) => {
+                        const u = s.userOf(s.scorecardOf(x.scorecardId).userId);
+                        if (u.id && !crew.some((c) => c.id === u.id)) crew.push({ id: u.id, name: u.name + (u.id === userId ? " (tú)" : ""), initials: u.initials, role: RESP.contributor.code });
+                      });
+                      return (
+                        <div className="flex items-center gap-2.5">
+                          <AvatarGroup people={crew.filter((c) => c.id)} max={4} />
+                          <span className="whitespace-nowrap text-xs text-slate-500">{it.responsibility === "owner" ? "Tú capturas" : `Captura ${owner.name.split(" ")[0]}`}</span>
+                        </div>
+                      );
+                    })()}
                   </td>
                   {editable && <td className="td"><div className="flex gap-1"><button className="p-1 text-slate-400 hover:text-indigo" onClick={() => setEditing(it)}><Pencil size={14} /></button><button className="p-1 text-slate-400 hover:text-coral" onClick={() => s.removeItem(it.id)}><Trash2 size={14} /></button></div></td>}
                 </tr>
