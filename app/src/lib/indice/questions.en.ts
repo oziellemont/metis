@@ -36,11 +36,11 @@ export const QUESTIONS_EN: Record<number, Pick<Question, "text" | "options">> = 
   20: { text: "Is there visible recognition for people who reach stretch targets or deliver on their commitments?", options: ["No", "Informally", "Occasionally", "Regularly", "Systematically"] },
 };
 
-export const LEVELS_EN: Record<number, Pick<Level, "name" | "reading" | "recommendation">> = {
-  75: { name: "Aligned and in rhythm", reading: "You have a living management system. The opportunity now is to automate and scale without losing momentum.", recommendation: "The mêtis platform to eliminate manual work, and a fractional strategy advisor if you are growing rapidly." },
-  55: { name: "Aligned, but effort-intensive", reading: "Performance is measured, but it takes significant manual work and consequences are unclear. Execution depends on individuals rather than on a system.", recommendation: "The mêtis platform combined with 90-day Growth Sprints to establish a consistent management cadence." },
-  30: { name: "Building the foundation", reading: "There are objectives and some KPIs, but no strategy cascading, no data ownership, and no management cadence. Each department measures performance on its own.", recommendation: "A mêtis Alignment Assessment and Strategic Architecture to design a complete strategy cascade." },
-  0: { name: "Disconnected", reading: "The strategy lives in leadership’s heads. Operations run on their own, and performance is assessed by perception rather than data.", recommendation: "A mêtis Alignment Assessment and Strategic Architecture." },
+export const LEVELS_EN: Record<number, Pick<Level, "name" | "reading" | "recommendation" | "phase">> = {
+  75: { name: "Aligned and in rhythm", reading: "You have a living management system. The opportunity now is to automate and scale without losing momentum.", recommendation: "The mêtis platform to eliminate manual work, and a fractional strategy advisor if you are growing rapidly.", phase: "Evolve" },
+  55: { name: "Aligned, but effort-intensive", reading: "Performance is measured, but it takes significant manual work and consequences are unclear. Execution depends on individuals rather than on a system.", recommendation: "The mêtis platform combined with 90-day Growth Sprints to establish a consistent management cadence.", phase: "Align + Execute" },
+  30: { name: "Building the foundation", reading: "There are objectives and some KPIs, but no strategy cascading, no data ownership, and no management cadence. Each department measures performance on its own.", recommendation: "A mêtis Alignment Assessment and Strategic Architecture to design a complete strategy cascade.", phase: "Discover + Design" },
+  0: { name: "Disconnected", reading: "The strategy lives in leadership’s heads. Operations run on their own, and performance is assessed by perception rather than data.", recommendation: "A mêtis Alignment Assessment and Strategic Architecture.", phase: "Discover + Design" },
 };
 
 export const GAP_ADVICE_EN: Record<number, [string, string]> = {

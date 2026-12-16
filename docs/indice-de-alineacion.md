@@ -19,9 +19,9 @@ Cinco dimensiones, cuatro preguntas por dimensión, escala de 0 a 4 por pregunta
 Cada pregunta se responde con una de cinco opciones. El texto de cada opción está adaptado a la pregunta para que el encuestado no tenga que interpretar una escala abstracta.
 
 ### 1 · Claridad estratégica
-1. ¿La empresa tiene objetivos corporativos a 3–5 años escritos y medibles?
-   - 0 No existen · 1 Existe una visión general sin métricas · 2 Hay objetivos pero sólo los conoce la dirección · 3 Hay objetivos medibles compartidos con gerentes · 4 Toda la organización los conoce y puede citarlos
-2. ¿Los objetivos están traducidos en líneas de acción (directrices) claras para las áreas?
+1. ¿La empresa tiene una MEGA (meta grande y ambiciosa a 5–10 años) escrita, medible y con fecha?
+   - 0 No existe · 1 Existe una visión general sin métricas · 2 Hay una meta pero sólo la conoce la dirección · 3 Hay una meta medible compartida con gerentes · 4 Toda la organización la conoce y puede citarla
+2. ¿La MEGA está traducida en 3 a 5 líneas de acción estratégica propias del negocio, cada una con sus KPIs y proyectos?
    - 0 No · 1 De forma informal · 2 Existen en una presentación anual · 3 Existen y cada área sabe cuál le toca · 4 Cada área tiene sus líneas de acción con dueño y revisión periódica
 3. ¿Cuando cambia una prioridad estratégica, se sabe qué KPIs, proyectos y personas se ven afectados?
    - 0 No · 1 Se averigua preguntando · 2 Se identifica con trabajo manual · 3 Existe un mapa parcial · 4 Existe un mapa conectado y actualizado
@@ -73,12 +73,12 @@ Cada pregunta se responde con una de cinco opciones. El texto de cada opción es
 - Puntaje por dimensión = suma de sus 4 preguntas (0–16) → se expresa 0–100.
 - Índice de Alineación = promedio de las 5 dimensiones (0–100).
 
-| Rango | Nivel | Lectura | Recomendación METIS |
-|---|---|---|---|
-| 0–29 | **Desconectada** | La estrategia vive en la cabeza de la dirección. La operación corre sola. | Diagnóstico + Arquitectura Estratégica (paquete Despegue / Aceleración) |
-| 30–54 | **En construcción** | Hay objetivos y algunos KPIs, pero sin cascada, dueños ni ritmo. | Diagnóstico + Arquitectura |
-| 55–74 | **Alineada con esfuerzo** | Se mide, pero con mucho trabajo manual y sin consecuencias claras. | Plataforma + Growth Sprints |
-| 75–100 | **Alineada y en ritmo** | Sistema vivo. Oportunidad de automatizar y escalar. | Plataforma; Estratega Fraccional si crece rápido |
+| Rango | Nivel | Lectura | Recomendación METIS | Fase de entrada |
+|---|---|---|---|---|
+| 0–29 | **Desconectada** | La estrategia vive en la cabeza de la dirección. La operación corre sola. | Diagnóstico + Arquitectura Estratégica (paquete Despegue / Aceleración) | Discover + Design |
+| 30–54 | **En construcción** | Hay objetivos y algunos KPIs, pero sin cascada, dueños ni ritmo. | Diagnóstico + Arquitectura | Discover + Design |
+| 55–74 | **Alineada con esfuerzo** | Se mide, pero con mucho trabajo manual y sin consecuencias claras. | Plataforma + Growth Sprints | Align + Execute |
+| 75–100 | **Alineada y en ritmo** | Sistema vivo. Oportunidad de automatizar y escalar. | Plataforma; Estratega Fraccional si crece rápido | Evolve |
 
 ## Página de resultados
 

@@ -113,6 +113,8 @@ describe("versión en inglés del sitio", () => {
       expect(QUESTIONS_EN[q.id].options).toHaveLength(5);
     }
     for (const l of LEVELS) expect(LEVELS_EN[l.min], `nivel ${l.min}`).toBeTruthy();
+    for (const l of LEVELS) expect(LEVELS_EN[l.min].phase, `fase ${l.min}`).toBe(l.phase);
+    expect(LEVELS.map((l) => l.phase)).toEqual(["Evolve", "Align + Execute", "Discover + Design", "Discover + Design"]);
     for (const d of DIMENSIONS) expect(DIMENSIONS_EN[d.id], `dimensión ${d.id}`).toBeTruthy();
     for (const k of Object.keys(GAP_ADVICE)) expect(GAP_ADVICE_EN[Number(k)]).toHaveLength(2);
   });
