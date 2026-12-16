@@ -45,7 +45,7 @@ export function RvSettingsCard({ tz }: { tz: string }) {
           <h3 className="font-semibold flex items-center gap-2"><CalendarClock size={16} className="text-indigo" /> Revisiones Verticales · 1 a 1</h3>
           <p className="text-xs text-slate-500 mt-0.5">mêtis agenda solo el 1 a 1 de cada jefe con cada uno de sus reportes directos, manda la invitación de calendario y recuerda a los dos hasta que la sesión se cierre.</p>
         </div>
-        <button type="button" onClick={() => setF({ ...f, enabled: !f.enabled })} className={clsx("relative h-6 w-11 shrink-0 rounded-full transition-colors", f.enabled ? "bg-mint" : "bg-slate-200")} aria-label="Activar Revisiones Verticales">
+        <button type="button" onClick={() => setF({ ...f, enabled: !f.enabled })} className={clsx("relative h-6 w-11 shrink-0 rounded-full transition-colors", f.enabled ? "bg-ink" : "bg-slate-200")} aria-label="Activar Revisiones Verticales">
           <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", f.enabled ? "left-[22px]" : "left-0.5")} />
         </button>
       </div>

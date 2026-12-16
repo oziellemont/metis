@@ -89,7 +89,7 @@ export function RvView({ session }: { session: Session }) {
       {closed ? (
         <div className="card mb-5 p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-mint" /> Sesión cerrada{session.closedAt ? ` · ${sessionDateLabel(session.closedAt).split(" · ")[0]}` : ""}</div>
+            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-ink" /> Sesión cerrada{session.closedAt ? ` · ${sessionDateLabel(session.closedAt).split(" · ")[0]}` : ""}</div>
             <button className="btn-ghost !py-1.5 text-xs" onClick={copyMinutes}><Copy size={13} /> {copied ? "¡Copiada!" : "Copiar minuta"}</button>
           </div>
           {session.summary ? <p className="text-sm text-slate-600">{session.summary}</p> : <p className="text-sm text-slate-400">Sin resumen.</p>}
@@ -117,8 +117,8 @@ export function RvView({ session }: { session: Session }) {
                   return (
                     <li key={g.label}>
                       <button type="button" disabled={closed} onClick={() => setDone((d) => (on ? d.filter((x) => x !== i) : [...d, i]))}
-                        className={clsx("flex w-full gap-3 rounded-xl p-2.5 text-left transition", on ? "bg-mint-soft/60" : "hover:bg-slate-50")}>
-                        <span className={clsx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold", on ? "bg-mint text-white" : "bg-indigo-soft text-indigo")}>{on ? "✓" : i + 1}</span>
+                        className={clsx("flex w-full gap-3 rounded-xl p-2.5 text-left transition", on ? "bg-slate-100" : "hover:bg-slate-50")}>
+                        <span className={clsx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold", on ? "bg-ink text-white" : "bg-indigo-soft text-indigo")}>{on ? "✓" : i + 1}</span>
                         <span className="min-w-0">
                           <span className="block text-sm font-medium">{g.label} <span className="font-normal text-slate-400">· {g.minutes} min</span></span>
                           <span className="block text-xs leading-relaxed text-slate-500">{g.example}</span>

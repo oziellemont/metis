@@ -59,10 +59,10 @@ export default function Inicio() {
       </section>
 
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-        <Stat label="Mi cumplimiento ponderado" value={att.value === null ? "—" : `${att.value}%`} sub={`${att.loaded} de ${att.total} elementos con dato`} tone={att.value !== null && att.value >= 100 ? "text-sob" : att.value !== null && att.value < 90 ? "text-coral" : ""} />
+        <Stat label="Mi cumplimiento ponderado" value={att.value === null ? "—" : `${att.value}%`} sub={`${att.loaded} de ${att.total} elementos con dato`} tone={att.value !== null && att.value >= 100 ? "text-ink" : att.value !== null && att.value < 90 ? "text-coral" : ""} />
         <Stat label="Cargas pendientes este mes" value={myOwned.length === 0 ? "—" : pending.length}
           sub={myOwned.length === 0 ? "No tienes datos asignados para cargar" : pending.length ? `Eres Owner de ${plural(pending.length, "elemento")} sin dato` : `Todo cargado (${plural(myOwned.length, "elemento")})`}
-          tone={myOwned.length === 0 ? "text-slate-300" : pending.length ? "text-coral" : "text-sob"} />
+          tone={myOwned.length === 0 ? "text-slate-300" : pending.length ? "text-coral" : "text-ink"} />
         <Stat label="Scorecards por aprobar" value={team.length === 0 ? "—" : toApprove.length} sub={team.length ? `${plural(team.length, "persona")} en tu equipo` : "Sin reportes directos"} tone={team.length === 0 ? "text-slate-300" : ""} />
         <Stat label="Avance de aprobación de scorecards" value={approvedPct === null ? "—" : `${approvedPct}%`} sub={s.scorecards.length ? `${s.scorecards.filter((x) => x.status === "approved").length} de ${plural(s.scorecards.length, "scorecard")} aprobados en la empresa` : "Aún no hay scorecards"} />
       </div>

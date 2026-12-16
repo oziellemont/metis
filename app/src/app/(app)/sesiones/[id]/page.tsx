@@ -95,7 +95,7 @@ function SessionView() {
           <>
             {session.status !== "closed" && <button className="btn-ghost" onClick={() => setEditing(true)} aria-label="Editar fecha o lugar"><Pencil size={15} /></button>}
             {session.status === "scheduled" && <button className="btn-ghost" onClick={() => setConfirmDel(true)} aria-label="Borrar sesión"><Trash2 size={15} /></button>}
-            {session.status !== "closed" && session.status !== "review" && <button className="btn-mint" onClick={() => setPresenting(true)}><Play size={16} /> {session.status === "live" ? "Continuar" : "Presentar"}</button>}
+            {session.status !== "closed" && session.status !== "review" && <button className="btn-primary" onClick={() => setPresenting(true)}><Play size={16} /> {session.status === "live" ? "Continuar" : "Presentar"}</button>}
             {session.status === "review" && <button className="btn-ghost" onClick={() => setPresenting(true)}><Play size={16} /> Volver a la presentación</button>}
           </>
         ) : undefined}
@@ -157,7 +157,7 @@ function SessionView() {
           {(isWtm || strategic) && (session.focus?.length ?? 0) > 0 && (
             <div className="mt-4">
               <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{strategic ? "Prioridades acordadas" : `Focos de ${MONTHS[deck.month % 12].toLowerCase()}`}</div>
-              <ol className="grid gap-2 sm:grid-cols-3">{session.focus!.map((f, k) => <li key={f} className="flex gap-2 rounded-xl bg-mint-soft/60 p-3 text-sm"><span className="font-semibold text-sob">{k + 1}</span>{f}</li>)}</ol>
+              <ol className="grid gap-2 sm:grid-cols-3">{session.focus!.map((f, k) => <li key={f} className="flex gap-2 rounded-xl bg-slate-100 p-3 text-sm"><span className="font-semibold text-ink">{k + 1}</span>{f}</li>)}</ol>
             </div>
           )}
           {session.notes && <div className="mt-4 rounded-xl bg-canvas p-3 text-xs text-slate-500"><span className="font-semibold text-slate-600">Notas: </span>{session.notes}</div>}

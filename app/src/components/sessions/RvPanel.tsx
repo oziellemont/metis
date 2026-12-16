@@ -42,7 +42,7 @@ export function RvPanel({ me }: { me: User }) {
     <div className="card p-5">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2"><UserRound size={16} className="text-indigo" /><h2 className="font-semibold">Revisiones Verticales · 1 a 1</h2></div>
-        <span className={clsx("chip", rv.enabled ? "bg-mint-soft text-sob" : "bg-slate-100 text-slate-500")}>
+        <span className={clsx("chip", rv.enabled ? "bg-mint-soft text-ink" : "bg-slate-100 text-slate-500")}>
           {rv.enabled ? <><Sparkles size={12} /> mêtis las agenda {rv.cadenceWeeks === 8 ? "cada bimestre" : `cada ${rv.cadenceWeeks} semanas`}</> : "Agenda automática apagada"}
         </span>
       </div>

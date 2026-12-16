@@ -17,7 +17,7 @@ export function Scoreboard({ slides, dark = false, detailed = false }: { slides:
               <div className={clsx("truncate text-xs", dark ? "text-white/50" : "text-slate-400")}>{p.user.title}</div>
             </div>
             <div className="text-right">
-              <div className={clsx("text-xl font-semibold tabular-nums", p.attainment === null ? (dark ? "text-white/40" : "text-slate-400") : p.attainment >= 100 ? (dark ? "text-mint-light" : "text-sob") : p.attainment < 90 ? (dark ? "text-[#FF9AA0]" : "text-coral") : dark ? "text-amber" : "text-amber")}>
+              <div className={clsx("text-xl font-semibold tabular-nums", p.attainment === null ? (dark ? "text-white/40" : "text-slate-400") : p.attainment >= 100 ? (dark ? "text-mint-light" : "text-ink") : p.attainment < 90 ? (dark ? "text-[#FF9AA0]" : "text-coral") : dark ? "text-amber" : "text-amber")}>
                 {p.attainment === null ? "—" : `${p.attainment}%`}
               </div>
               <div className={clsx("text-[10px]", dark ? "text-white/40" : "text-slate-400")}>cumplimiento</div>

@@ -107,7 +107,7 @@ export function HelpGuide() {
           "bg-gradient-to-br from-indigo-light via-indigo to-[#2B1F8A] shadow-[0_10px_24px_-8px_rgba(79,63,224,0.65)]")}>
         <span aria-hidden className="help-ring absolute inset-0 rounded-full" />
         {open ? <X size={18} /> : <HelpCircle size={20} strokeWidth={2} className="transition-transform duration-300 group-hover:rotate-12" />}
-        {!seen && !open && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-mint" />}
+        {!seen && !open && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-indigo" />}
       </button>
     </div>
   );

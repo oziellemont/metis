@@ -71,8 +71,8 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {steps.map((st, i) => (
               <div key={st.key} className="flex items-center gap-2 sm:flex-1">
-                <div className={clsx("flex items-center gap-1.5 text-sm", st.done ? "text-sob font-medium" : "text-slate-400")}>
-                  <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-mint text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
+                <div className={clsx("flex items-center gap-1.5 text-sm", st.done ? "text-ink font-medium" : "text-slate-400")}>
+                  <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-ink text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
                   {st.label}
                 </div>
                 {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-mint" : "bg-slate-200")} />}
@@ -87,13 +87,13 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-medium text-slate-500">Ponderación total · {MONTHS_SHORT[s.month - 1]}</div>
-            <div className={clsx("text-xl font-semibold", total === 100 ? "text-sob" : "text-coral")}>{total}% {total === 100 ? "✓" : ""}</div>
+            <div className={clsx("text-xl font-semibold", total === 100 ? "text-ink" : "text-coral")}>{total}% {total === 100 ? "✓" : ""}</div>
           </div>
           <div className="mt-1 text-xs text-slate-400">{items.length} elementos · {kpis} KPIs · {items.length - kpis} proyectos · {owned} como {RESP.owner.code}</div>
           {badMonths.length > 0 && <div className="mt-2 text-xs text-coral">No suma 100% en: {badMonths.map((m) => MONTHS_SHORT[m - 1]).join(", ")}</div>}
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-xs text-slate-500">Cumplimiento ponderado</span>
-            <span className={clsx("text-xl font-semibold", att.value === null ? "text-slate-300" : att.value >= 100 ? "text-sob" : att.value >= 90 ? "text-amber" : "text-coral")}>{att.value ?? "—"}{att.value !== null && "%"}</span>
+            <span className={clsx("text-xl font-semibold", att.value === null ? "text-slate-300" : att.value >= 100 ? "text-ink" : att.value >= 90 ? "text-amber" : "text-coral")}>{att.value ?? "—"}{att.value !== null && "%"}</span>
           </div>
         </div>
       </div>
@@ -132,7 +132,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                   <td className="td text-right font-medium tabular-nums">{weightFor(it, s.month)}%</td>
                   <td className="td"><RespChip r={it.responsibility} /></td>
                   <td className="td whitespace-nowrap tabular-nums text-slate-600">
-                    <span className="text-min">{s.fmt(it.targets.min, el)}</span> · <span className="text-sat">{s.fmt(it.targets.sat, el)}</span> · <span className="text-sob">{s.fmt(it.targets.out, el)}</span>
+                    <span className="text-slate-400">{s.fmt(it.targets.min, el)}</span> · <span className="text-slate-600">{s.fmt(it.targets.sat, el)}</span> · <span className="text-ink">{s.fmt(it.targets.out, el)}</span>
                   </td>
                   <td className="td whitespace-nowrap">{st === "loaded"
                     ? <div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact /></div>
@@ -165,7 +165,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
             <div className="text-sm font-medium mb-2">Revisión del jefe</div>
             <textarea className="input" rows={2} placeholder="Nota para el colaborador (opcional en aprobación, requerida para ajustes)" value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="mt-3 flex gap-2">
-              <button className="btn-mint" onClick={() => { s.transition(sc.id, "approved", s.currentUserId, note || undefined); setNote(""); }}><Check size={14} /> Aprobar</button>
+              <button className="btn-primary" onClick={() => { s.transition(sc.id, "approved", s.currentUserId, note || undefined); setNote(""); }}><Check size={14} /> Aprobar</button>
               <button className="btn-ghost" disabled={!note} onClick={() => { s.transition(sc.id, "changes_requested", s.currentUserId, note); setNote(""); }}>Solicitar ajustes</button>
               <button className="btn-ghost text-coral" disabled={!note} onClick={() => { s.transition(sc.id, "rejected", s.currentUserId, note); setNote(""); }}><X size={14} /> Denegar</button>
             </div>
@@ -224,7 +224,7 @@ function MonthlyWeights({ items, editable, onClose }: { items: ScorecardItem[]; 
           })}
           <tr className="font-semibold">
             <td className="td">Total</td>
-            {MONTHS_SHORT.map((_, m) => { const t = totalWeight(items, m + 1); return <td key={m} className={clsx("td text-right tabular-nums", t === 100 ? "text-sob" : "text-coral")}>{t}</td>; })}
+            {MONTHS_SHORT.map((_, m) => { const t = totalWeight(items, m + 1); return <td key={m} className={clsx("td text-right tabular-nums", t === 100 ? "text-ink" : "text-coral")}>{t}</td>; })}
           </tr>
         </tbody>
       </table>
