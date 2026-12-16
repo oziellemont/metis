@@ -41,7 +41,11 @@ export interface MetisStore extends StoreData {
   setMonth: (m: number) => void;
   setCurrentUser: (id: string) => void;
   /** Guarda o actualiza el dato real de un elemento-alcance (lo hace el Owner). */
-  saveResult: (elementScopeId: string, month: number, value: number, log?: string) => { affected: ScorecardItem[] };
+  saveResult: (elementScopeId: string, month: number, value: number, log?: string) => { affected: ScorecardItem[]; blocked?: string };
+  /** Cierre de periodo (sólo admin): el mes queda congelado. */
+  closePeriod: (month: number) => { ok: boolean; reason?: string };
+  /** Reabrir un mes cerrado (sólo admin, con motivo). */
+  reopenPeriod: (month: number, reason: string) => { ok: boolean; reason?: string };
   /** Cambia el estado de un scorecard registrando historial. */
   transition: (scorecardId: string, action: ScorecardStatus, byUserId: string, note?: string) => void;
   createScorecard: (userId: string) => void;

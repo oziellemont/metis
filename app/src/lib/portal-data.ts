@@ -8,7 +8,7 @@ import { DEFAULT_RV } from "./sessions/rv";
 import { sanitizeLinks } from "./strategy/causal";
 import { sanitizeDecisions } from "./sessions/cadence";
 import type {
-  Commitment, Session, Element, ElementScope, Invitation, LAE, Period, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { initialsOf, type StoreData, type TenantOption } from "./store-core";
@@ -16,7 +16,7 @@ import { initialsOf, type StoreData, type TenantOption } from "./store-core";
 export const REALTIME_TABLES = [
   "tenants", "memberships", "objectives", "laes", "scope_types", "scopes", "units", "elements",
   "element_allowed_scope_types", "element_scopes", "scorecards", "scorecard_items", "scorecard_events", "results", "invitations",
-  "sessions", "commitments",
+  "sessions", "commitments", "period_closes", "result_history",
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,6 +25,7 @@ type Row = Record<string, any>;
 export const EMPTY: StoreData = {
   tenant: { id: "", name: "", plan: "crece" }, units: [], users: [], objectives: [], laes: [], scopeTypes: [], scopes: [],
   elements: [], elementScopes: [], scorecards: [], scorecardItems: [], results: [], invitations: [], sessions: [], commitments: [],
+  periodEvents: [], resultHistory: [],
 };
 
 // ---------------------------------------------------------------- mapeos DB ↔ UI
@@ -51,6 +52,8 @@ export function randomToken() {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 export function friendlyDbError(msg: string): string {
+  if (/PERIODO_CERRADO/.test(msg)) return "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato.";
+  if (/period_closes_reason_check/.test(msg)) return "Para reabrir un mes hay que escribir el motivo.";
   if (/cross_tenant/i.test(msg)) return "Ese dato pertenece a otra empresa y no se puede mezclar con este portal.";
   if (/row-level security|permission denied|42501/i.test(msg)) return "No tienes permiso para hacer este cambio en esta empresa.";
   if (/duplicate key/i.test(msg)) return "Ya existe un registro con ese nombre o código.";
@@ -60,6 +63,7 @@ export function friendlyDbError(msg: string): string {
 
 /** Conversión UI → fila de la base (la usan el proveedor y las pruebas de integración). */
 export const toDb = {
+  period: (T: string, e: PeriodEvent) => ({ id: e.id, tenant_id: T, year: e.year, month: e.month, action: e.action, reason: e.reason ?? null, actor_id: e.actorId ?? null, created_at: e.createdAt }),
   result: (T: string, r: Result) => ({ id: r.id, tenant_id: T, element_scope_id: r.elementScopeId, year: r.year, month: r.month, value: r.value, log: r.log ?? null, loaded_by: r.loadedBy ?? null, loaded_at: r.loadedAt ?? new Date().toISOString() }),
   scorecard: (T: string, sc: Scorecard) => ({ id: sc.id, tenant_id: T, user_id: sc.userId, year: sc.year, status: sc.status, approver_id: sc.approverId || null }),
   event: (T: string, scorecardId: string, actor: string, from: ScorecardStatus | null, to: ScorecardStatus, note?: string) => ({ tenant_id: T, scorecard_id: scorecardId, actor_id: actor, from_status: from, to_status: to, comment: note ?? null }),
@@ -128,6 +132,11 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
 
   // ¿Ya corrió la migración 0025 (Strategic Review, Strategy Review y registro de decisiones)?
   const cadR = await db.from("sessions").select("decisions, period_quarter").limit(1);
+  // ¿Ya corrió la 0026 (cierre de periodo e historial de la carga)? Si no, las tablas no existen y se sigue igual que antes.
+  const [pcR, rhR] = await Promise.all([
+    q("period_closes").order("created_at"),
+    q("result_history").order("changed_at", { ascending: false }).limit(2000),
+  ]);
 
   const t = tenantR.data as Row;
   const settings = (t.settings ?? {}) as Record<string, unknown>;
@@ -137,7 +146,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -181,6 +190,14 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
         targets: { min: Number(i.target_min), sat: Number(i.target_sat), out: Number(i.target_out) }, period: uiPeriod(i.period),
       };
     }),
+    periodEvents: (pcR.error ? [] : pcR.data ?? []).map((e: Row): PeriodEvent => ({
+      id: e.id, year: e.year, month: e.month, action: e.action === "reopen" ? "reopen" : "close", reason: e.reason ?? undefined, actorId: e.actor_id ?? undefined, createdAt: e.created_at,
+    })),
+    resultHistory: (rhR.error ? [] : rhR.data ?? []).map((h: Row): ResultChange => ({
+      id: h.id, elementScopeId: h.element_scope_id, year: h.year, month: h.month, oldValue: num(h.old_value), newValue: num(h.new_value),
+      oldLog: h.old_log ?? undefined, newLog: h.new_log ?? undefined, source: h.source === "sync" || h.source === "calc" ? h.source : "manual",
+      changedBy: h.changed_by ?? undefined, changedAt: h.changed_at,
+    })),
     results: (resR.data ?? []).map((r: Row): Result => ({
       id: r.id, elementScopeId: r.element_scope_id, year: r.year, month: r.month, value: num(r.value), log: r.log ?? undefined,
       evidenceUrl: r.evidence_url ?? undefined, loadedBy: r.loaded_by ?? undefined, loadedAt: r.loaded_at ?? undefined,

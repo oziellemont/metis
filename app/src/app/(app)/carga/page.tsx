@@ -1,11 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { Paperclip, Save, CheckCircle2, Clock } from "lucide-react";
+import { Paperclip, Save, CheckCircle2, Clock, Lock, History } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, TrafficChip, Sparkline, RespChip } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, RESP, TYPE } from "@/lib/labels";
 import { traffic } from "@/lib/domain/scoring";
+import { PeriodBar } from "@/components/carga/PeriodBar";
+import { historyFor, periodStatus } from "@/lib/domain/periods";
 import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, periodOfEs, plural } from "@/lib/domain/dataState";
 
 export default function Carga() {
@@ -32,6 +34,7 @@ export default function Carga() {
         actions={due.length === 0 ? (owned.length > 0 ? <span className="chip bg-mint-soft text-sob"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
           : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
+      {s.tenant.features?.periods && <PeriodBar />}
       {owned.length === 0 ? (
         <div className="card p-8 text-center text-slate-500">No eres {RESP.owner.name} de ningún elemento. Los {RESP.contributor.plural} no capturan: su scorecard se actualiza solo.</div>
       ) : (
@@ -76,6 +79,10 @@ function LoadPanel({ esId }: { esId: string }) {
   const [value, setValue] = useState<string>(existing?.value?.toString() ?? "");
   const [log, setLog] = useState(existing?.log ?? "");
   const [saved, setSaved] = useState<null | number>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
+  const periodsOn = !!s.tenant.features?.periods;
+  const closed = periodsOn && periodStatus(s.periodEvents, s.year, s.month).closed;
+  const changes = periodsOn ? historyFor(s.resultHistory, es.id, s.year, s.month) : [];
 
   const num = value === "" ? null : Number(value);
   const t = traffic(num, targets, el.direction);
@@ -84,9 +91,11 @@ function LoadPanel({ esId }: { esId: string }) {
   const series = Array.from({ length: 12 }, (_, m) => s.results.find((r) => r.elementScopeId === es.id && r.month === m + 1 && r.year === s.year)?.value ?? null);
 
   const save = () => {
-    if (num === null || Number.isNaN(num)) return;
-    const { affected } = s.saveResult(es.id, s.month, num, log || undefined);
-    setSaved(affected.length);
+    if (num === null || Number.isNaN(num) || closed) return;
+    const r = s.saveResult(es.id, s.month, num, log || undefined);
+    if (r.blocked) { setBlocked(r.blocked); return; }
+    setBlocked(null);
+    setSaved(r.affected.length);
     setTimeout(() => setSaved(null), 4000);
   };
 
@@ -106,7 +115,7 @@ function LoadPanel({ esId }: { esId: string }) {
         <div>
           <label className="label">Valor real · {MONTHS[s.month - 1]} ({el.unit})</label>
           <div className="flex items-center gap-3">
-            <input type="number" step="any" className="input !text-2xl !font-semibold !py-3" value={value} onChange={(e) => setValue(e.target.value)} placeholder="0" />
+            <input type="number" step="any" className="input !text-2xl !font-semibold !py-3 disabled:bg-slate-50 disabled:text-slate-500" disabled={closed} value={value} onChange={(e) => setValue(e.target.value)} placeholder="0" />
           </div>
           <div className="mt-2"><TrafficChip t={t} /></div>
         </div>
@@ -123,7 +132,7 @@ function LoadPanel({ esId }: { esId: string }) {
 
       <div className="mt-4">
         <label className="label">Bitácora</label>
-        <textarea className="input" rows={3} placeholder="¿Qué pasó este mes? Causas, acciones, ayuda que necesitas…" value={log} onChange={(e) => setLog(e.target.value)} />
+        <textarea className="input disabled:bg-slate-50 disabled:text-slate-500" disabled={closed} rows={3} placeholder="¿Qué pasó este mes? Causas, acciones, ayuda que necesitas…" value={log} onChange={(e) => setLog(e.target.value)} />
       </div>
 
       <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4">
@@ -137,8 +146,11 @@ function LoadPanel({ esId }: { esId: string }) {
 
       <div className="mt-5 flex items-center gap-2">
         <button className="btn-ghost"><Paperclip size={14} /> Adjuntar evidencia</button>
-        <button className="btn-primary ml-auto" disabled={num === null || Number.isNaN(num)} onClick={save}><Save size={14} /> Guardar dato</button>
+        {closed
+          ? <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500"><Lock size={13} /> Mes cerrado: sólo el administrador puede reabrirlo.</span>
+          : <button className="btn-primary ml-auto" disabled={num === null || Number.isNaN(num)} onClick={save}><Save size={14} /> Guardar dato</button>}
       </div>
+      {blocked && <div role="alert" className="mt-3 rounded-xl bg-coral/10 text-coral text-sm px-3 py-2">{blocked}</div>}
       {saved !== null && (
         <div className="mt-3 rounded-xl bg-mint-soft text-sob text-sm px-3 py-2 flex items-center gap-2"><CheckCircle2 size={16} /> Dato guardado. Se actualizó en {saved} scorecard{saved === 1 ? "" : "s"} ({RESP.owner.code} + {RESP.contributor.code}).</div>
       )}
@@ -155,6 +167,28 @@ function LoadPanel({ esId }: { esId: string }) {
           ); })}
         </div>
       </div>
+
+      {periodsOn && (
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><History size={13} /> Cambios de {MONTHS[s.month - 1]}</div>
+          {changes.length === 0 ? (
+            <p className="text-xs text-slate-400">Sin cambios registrados este mes. Cada captura o corrección queda aquí con quién la hizo y cuándo.</p>
+          ) : (
+            <ol className="space-y-2">
+              {changes.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                  <span className="tabular-nums text-slate-400">{s.fmt(h.oldValue, el)}</span>
+                  <span className="text-slate-300">→</span>
+                  <span className="font-semibold tabular-nums text-ink">{s.fmt(h.newValue, el)}</span>
+                  <span className="text-slate-500">· {h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
+                  <span className="text-slate-400">· {new Date(h.changedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
+                  {h.oldValue === h.newValue && h.newLog !== h.oldLog && <span className="chip bg-slate-100 text-slate-500 text-[10px]">bitácora</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
     </div>
   );
 }

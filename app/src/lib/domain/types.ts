@@ -105,6 +105,32 @@ export interface Result {
   loadedAt?: string;
 }
 
+/** Cambio auditado de un dato (biblioteca de métricas · etapa 1). */
+export interface ResultChange {
+  id: string;
+  elementScopeId: string;
+  year: number;
+  month: number;
+  oldValue: number | null;
+  newValue: number | null;
+  oldLog?: string;
+  newLog?: string;
+  source: "manual" | "sync" | "calc";
+  changedBy?: string;
+  changedAt: string;
+}
+
+/** Cierre o reapertura de un mes. El estado del mes es el de su último evento. */
+export interface PeriodEvent {
+  id: string;
+  year: number;
+  month: number;
+  action: "close" | "reopen";
+  reason?: string;
+  actorId?: string;
+  createdAt: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -143,7 +169,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean };
+  features?: { cadence?: boolean; periods?: boolean };
 }
 
 export interface RvSettings {
