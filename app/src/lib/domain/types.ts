@@ -169,7 +169,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean };
 }
 
 export interface RvSettings {
@@ -271,6 +271,23 @@ export interface Session {
 export type CommitmentKind = "commitment" | "support";
 /** open = abierto · done = cumplido · missed = no cumplido · cancelled = ya no aplica. «Vencido» se calcula (abierto con fecha pasada). */
 export type CommitmentStatus = "open" | "done" | "missed" | "cancelled";
+/** Avance de un compromiso abierto (migración 0027). No cambia el estado: sigue «abierto» para todo cálculo. */
+export type CommitmentProgress = "in_progress" | "blocked";
+
+/** Comentario, enlace (adjunto por liga) o cambio registrado de un compromiso (migración 0027). */
+export interface CommitmentEvent {
+  id: string;
+  commitmentId: string;
+  actorId?: string | null;
+  kind: "comment" | "link" | "change";
+  body?: string | null;
+  url?: string | null;
+  /** Para «change»: title · status · progress · ownerId · requestedBy · dueDate · elementScopeId · sessionId · note · approved */
+  field?: string | null;
+  oldValue?: string | null;
+  newValue?: string | null;
+  createdAt: string;
+}
 
 export interface Commitment {
   id: string;
@@ -285,6 +302,8 @@ export interface Commitment {
   /** YYYY-MM-DD */
   dueDate?: string | null;
   status: CommitmentStatus;
+  /** En curso / Bloqueado (solo con status «open»). */
+  progress?: CommitmentProgress | null;
   /** Indicador relacionado (opcional). */
   elementScopeId?: string | null;
   /** false = borrador de una sesión en revisión; el líder lo aprueba antes de que llegue como tarea. */
