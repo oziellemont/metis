@@ -18,6 +18,7 @@ export const SECTIONS: NavSection[] = [
       { href: "/config/estrategia", label: "MEGA y LAE" },
       { href: "/mapa", label: "Mapa de alineación" },
       { href: "/indicadores", label: "Indicadores" },
+      { href: "/proyectos", label: "Proyectos" },
     ],
   },
   {
@@ -31,8 +32,6 @@ export const SECTIONS: NavSection[] = [
     key: "ejecucion", label: "Ejecución", tabs: [
       { href: "/sesiones", label: "Sesiones", badge: "sesiones" },
       { href: "/compromisos", label: "Compromisos", badge: "compromisos" },
-      { href: "/proyectos", label: "Proyectos" },
-      { href: "/decisiones", label: "Decisiones", requiresCadence: true },
     ],
   },
   { key: "equipo", label: "Mi equipo", tabs: [{ href: "/equipo", label: "Mi equipo" }] },

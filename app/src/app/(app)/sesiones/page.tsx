@@ -2,14 +2,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ClipboardCheck, Gavel, MapPin, Play, Users } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ClipboardCheck, MapPin, Play, Users } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
 import { RvPanel } from "@/components/sessions/RvPanel";
 import { Pct, SESSION_STATUS_UI } from "@/components/sessions/parts";
 import type { Session, SessionKind } from "@/lib/domain/types";
-import { cadenceOf, cadenceStatus, decisionLog, isStrategic, planCadence } from "@/lib/sessions/cadence";
+import { cadenceOf, cadenceStatus, isStrategic, planCadence } from "@/lib/sessions/cadence";
 import { commitmentsOfSession, compliance, sessionDateLabel, sessionTitle, teamOf } from "@/lib/sessions/logic";
 
 export default function SesionesPage() {
@@ -45,7 +45,6 @@ export default function SesionesPage() {
   const openC = s.commitments.filter((c) => c.approved && c.status === "open" && ids.has(c.ownerId));
   const rhythm = tab === "mine" && isLeader ? cadenceStatus(s.sessions, me.id, now, myKinds) : [];
   const dueKinds = rhythm.filter((r) => r.due);
-  const decisions = cadenceOn ? decisionLog(list) : [];
 
   const generate = () => {
     const plan = planCadence(s.sessions, me.id, now, { kinds: myKinds, weeks: 12, createdBy: me.id, newId });
@@ -162,29 +161,6 @@ export default function SesionesPage() {
               )}
             </div>
 
-            {cadenceOn && (
-              <div id="decisiones" className="card p-5 scroll-mt-24">
-                <div className="mb-1 flex items-center gap-2"><Gavel size={16} className="text-indigo" /><h2 className="font-semibold">Decisiones recientes</h2><Link href="/decisiones" className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-indigo hover:underline">Ver bitácora <ArrowRight size={12} /></Link></div>
-                <p className="mb-3 text-xs text-slate-400">Lo que se decidió en cada sesión, con su porqué y responsable. Es la memoria de la dirección.</p>
-                {decisions.length === 0 ? <p className="text-sm text-slate-400">Aún no hay decisiones registradas. Se capturan al revisar una WTM, Strategic Review o Strategy Review.</p> : (
-                  <ul className="divide-y divide-slate-100">
-                    {decisions.slice(0, 5).map(({ decision: d, session: x }) => {
-                      const owner = d.ownerId ? s.userOf(d.ownerId) : null;
-                      return (
-                        <li key={`${x.id}-${d.id}`} className="py-3">
-                          <div className="text-sm font-medium text-ink">{d.text}</div>
-                          {d.why && <div className="mt-0.5 text-xs text-slate-500">{d.why}</div>}
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                            <Link href={`/sesiones/${x.id}`} className="hover:text-indigo">{sessionTitle(x)}</Link>
-                            {owner && owner.id && <span>Responsable: {owner.name}</span>}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            )}
           </div>
 
           <div className="space-y-5">

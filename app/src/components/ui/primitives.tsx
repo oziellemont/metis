@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import type { Traffic, ScorecardStatus, Responsibility } from "@/lib/domain/types";
 import { RESP, STATUS, TRAFFIC } from "@/lib/labels";
+import { Reveal } from "@/components/ui/motion";
 
 export function Avatar({ initials, size = "md", className }: { initials: string; size?: "sm" | "md" | "lg"; className?: string }) {
   const s = { sm: "h-6 w-6 text-[10px]", md: "h-8 w-8 text-xs", lg: "h-12 w-12 text-base" }[size];
@@ -15,8 +16,8 @@ export function Avatar({ initials, size = "md", className }: { initials: string;
 export function TrafficChip({ t, compact = false }: { t: Traffic; compact?: boolean }) {
   const c = TRAFFIC[t];
   return (
-    <span className={clsx("chip gap-1.5", c.bg, c.text)}>
-      <span className={clsx("h-1.5 w-1.5 rounded-full", c.dot)} />
+    <span className={clsx("inline-flex items-center gap-1.5 text-xs font-medium", c.text)}>
+      <span className={clsx("h-1.5 w-1.5 shrink-0 rounded-full", c.dot)} />
       {!compact && c.label}
     </span>
   );
@@ -24,7 +25,7 @@ export function TrafficChip({ t, compact = false }: { t: Traffic; compact?: bool
 
 export function StatusChip({ s }: { s: ScorecardStatus }) {
   const c = STATUS[s];
-  return <span className={clsx("chip", c.tone)}>{c.label}</span>;
+  return <span className={clsx("chip gap-1.5 border", c.tone)}><span className={clsx("h-1.5 w-1.5 rounded-full", c.dot)} />{c.label}</span>;
 }
 
 export function RespChip({ r }: { r: Responsibility }) {
@@ -32,7 +33,7 @@ export function RespChip({ r }: { r: Responsibility }) {
   return (
     <span
       title={`${c.name} · ${c.help}`}
-      className={clsx("chip font-semibold", r === "owner" ? "bg-indigo-soft text-indigo" : "bg-slate-100 text-slate-600")}
+      className={clsx("chip font-semibold", "border bg-white", r === "owner" ? "border-ink/80 text-ink" : "border-slate-200 text-slate-500")}
     >
       {c.code}
     </span>
@@ -62,11 +63,11 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: React
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
       <div className="min-w-0">
-        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-        <h1 className="text-[1.9rem] sm:text-[2.2rem] leading-[1.15] font-light tracking-tight text-ink [&_strong]:font-semibold">{title}</h1>
-        {subtitle && <p className="text-[15px] text-slate-500 mt-2 max-w-3xl leading-relaxed">{subtitle}</p>}
+        {eyebrow && <Eyebrow className="reveal-fade mb-3">{eyebrow}</Eyebrow>}
+        <h1 className="text-[1.9rem] sm:text-[2.2rem] leading-[1.15] font-light tracking-tight text-ink [&_strong]:font-semibold"><Reveal>{title}</Reveal></h1>
+        {subtitle && <p className="reveal-fade text-[15px] text-slate-500 mt-2 max-w-3xl leading-relaxed">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="reveal-fade flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
@@ -85,8 +86,8 @@ export function Sparkline({ values, targets, dir, className }: { values: (number
   return (
     <svg width={W} height={H} className={className} aria-hidden>
       <line x1={0} x2={W} y1={y(targets.sat)} y2={y(targets.sat)} stroke="#CBD5E1" strokeDasharray="2 2" />
-      <path d={d} fill="none" stroke={good ? "#14C98E" : "#F2545B"} strokeWidth={1.5} />
-      <circle cx={x(pts[pts.length - 1].i)} cy={y(last)} r={2} fill={good ? "#14C98E" : "#F2545B"} />
+      <path d={d} fill="none" stroke={good ? "#171A3A" : "#F2545B"} strokeWidth={1.5} />
+      <circle cx={x(pts[pts.length - 1].i)} cy={y(last)} r={2} fill={good ? "#171A3A" : "#F2545B"} />
     </svg>
   );
 }
