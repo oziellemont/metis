@@ -65,7 +65,7 @@ export default function CompromisosPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Abiertos" value={open.length} sub={`${open.filter((c) => c.kind === "support").length} son apoyos`} />
-        <Stat label="Vencidos" value={late.length} sub={late.length ? "Ciérralos o renegocia la fecha" : "Todo a tiempo"} tone={late.length ? "text-coral" : "text-sob"} />
+        <Stat label="Vencidos" value={late.length} sub={late.length ? "Ciérralos o renegocia la fecha" : "Todo a tiempo"} tone={late.length ? "text-coral" : "text-ink"} />
         <Stat label="Cumplimiento (4 semanas)" value={<Pct value={comp.pct} />} sub={comp.total ? `${comp.done} de ${comp.total} que vencían` : "Aún sin compromisos vencidos"} />
         <Stat label="Cerrados" value={closed.length} sub="Cumplidos, no cumplidos o cancelados" />
       </div>
@@ -82,7 +82,7 @@ export default function CompromisosPage() {
         <div className="card p-5 lg:col-span-2">
           {open.length === 0 ? (
             <div className="py-10 text-center">
-              <CheckCircle2 className="mx-auto text-mint" size={32} />
+              <CheckCircle2 className="mx-auto text-ink" size={32} />
               <div className="mt-2 font-semibold">{tab === "mine" ? "No tienes compromisos abiertos" : "Tu equipo no tiene compromisos abiertos"}</div>
               <p className="mt-1 text-sm text-slate-500">Los compromisos nacen en las sesiones WTW y WTM.</p>
               <Link href="/sesiones" className="btn-ghost mt-4 inline-flex"><CalendarClock size={16} /> Ir a sesiones</Link>

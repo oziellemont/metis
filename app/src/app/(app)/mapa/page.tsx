@@ -260,7 +260,7 @@ export default function Mapa() {
                                   <div className="mt-1 text-[10.5px] text-slate-400">{n.head.scopeName}{n.rows.length > 1 ? ` · ${n.rows.length} alcances` : ""}</div>
                                 </div>
                               </div>
-                              {minCount > 0 && n.rows.length > 1 && <div className="mt-2 text-[10.5px] text-amber">{minCount} {minCount === 1 ? "alcance" : "alcances"} en mínimo</div>}
+                              {minCount > 0 && n.rows.length > 1 && <div className="mt-2 text-[10.5px] text-slate-500">{minCount} {minCount === 1 ? "alcance" : "alcances"} en mínimo</div>}
                             </button>
                           </li>
                         );
@@ -375,8 +375,8 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
 
           {/* Riesgo si no mejora */}
           {weak && risk.length > 0 && (
-            <section className="rounded-2xl border border-amber/30 bg-amber-soft/60 p-4">
-              <div className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-amber">Si no mejora</div>
+            <section className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-slate-500">Si no mejora</div>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink">Está en mínimo{rows.length > 1 ? " en al menos un alcance" : ""}. Eso pone presión sobre <strong className="font-medium">{risk.map((e) => e.name).join(", ")}</strong>.</p>
             </section>
           )}

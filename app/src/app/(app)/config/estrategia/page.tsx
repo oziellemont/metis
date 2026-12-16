@@ -333,7 +333,7 @@ function IdeasDialog({ canAdd, full, existing, onPick, onClose }: { canAdd: bool
                   <div className="text-xs text-slate-500">{i.description}</div>
                 </div>
                 {canAdd && (has
-                  ? <span className="shrink-0 text-xs text-sob">Ya la tienes</span>
+                  ? <span className="shrink-0 text-xs text-slate-500">Ya la tienes</span>
                   : <button className="shrink-0 text-xs font-medium text-indigo hover:underline" onClick={() => onPick(i)}>Usar</button>)}
               </li>
             );

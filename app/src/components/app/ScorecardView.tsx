@@ -75,7 +75,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                   <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-ink text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
                   {st.label}
                 </div>
-                {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-mint" : "bg-slate-200")} />}
+                {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-ink" : "bg-slate-200")} />}
               </div>
             ))}
             <span className="hidden sm:inline-flex"><StatusChip s={sc.status} /></span>

@@ -244,7 +244,7 @@ const KIND_LABEL: Record<SessionKind, string> = { wtw: "WTW", wtm: "WTM", rv: "1
 const KIND_TONE: Record<SessionKind, string> = {
   wtw: "bg-indigo-soft text-indigo",
   wtm: "bg-ink text-white",
-  rv: "bg-mint-soft text-mint",
+  rv: "bg-slate-100 text-ink",
   qsr: "bg-gradient-to-br from-indigo to-[#2B1F8A] text-white",
   asp: "bg-gradient-to-br from-[#141735] to-[#2B1F8A] text-mint-light",
 };

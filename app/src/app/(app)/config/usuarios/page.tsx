@@ -13,7 +13,7 @@ import { ImportOrgDialog } from "@/components/org/ImportOrgDialog";
 const ROLE: Record<string, string> = { admin: "Administrador", manager: "Jefe", collaborator: "Colaborador" };
 const INV_STATUS: Record<Invitation["status"], { label: string; tone: string }> = {
   pending: { label: "Pendiente", tone: "bg-amber-soft text-amber" },
-  accepted: { label: "Aceptada", tone: "bg-mint-soft text-ink" },
+  accepted: { label: "Aceptada", tone: "border border-slate-200 bg-white text-ink" },
   revoked: { label: "Revocada", tone: "bg-slate-100 text-slate-500" },
 };
 
@@ -106,7 +106,7 @@ export default function Usuarios() {
                   <td className="td">{(() => {
                     const n = u.id === s.currentUserId ? academy.done : (academy.team[u.id] ?? 0);
                     if (s.mode !== "supabase" && u.id !== s.currentUserId) return <span className="text-xs text-slate-300">—</span>;
-                    return n >= academy.total ? <span className="chip bg-mint-soft text-ink">Completa</span> : <span className="chip bg-amber-soft text-amber tabular-nums">{n}/{academy.total}</span>;
+                    return n >= academy.total ? <span className="chip border border-slate-200 bg-white text-ink">Completa</span> : <span className="chip border border-slate-200 bg-white text-slate-500 tabular-nums">{n}/{academy.total}</span>;
                   })()}</td>
                   <td className="td text-right tabular-nums">{s.users.filter((x) => x.managerId === u.id).length}</td>
                 </tr>
@@ -143,7 +143,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">Invitar usuario</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         {done ? (
           <div>
-            <div className={clsx("rounded-xl p-4 text-sm", mail?.state === "error" || mail?.state === "manual" ? "bg-amber-soft" : "bg-mint-soft")}>
+            <div className={clsx("rounded-xl p-4 text-sm", mail?.state === "error" || mail?.state === "manual" ? "border border-slate-200 bg-white" : "border border-slate-200 bg-white")}>
               <div className={clsx("font-medium flex items-center gap-2", mail?.state === "error" || mail?.state === "manual" ? "text-amber" : "text-ink")}>
                 {mail?.state === "sending" ? <><Loader2 size={14} className="animate-spin" /> Enviando correo a {done.email}…</>
                   : mail?.state === "sent" ? <><Send size={14} /> Correo enviado a {done.email}</>

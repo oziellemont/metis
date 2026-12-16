@@ -150,7 +150,7 @@ function SessionView() {
       {session.status === "closed" && (
         <div className="card mb-5 p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-mint" /> Minuta</div>
+            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-ink" /> Minuta</div>
             <button className="btn-ghost !py-1.5 text-xs" onClick={copyMinutes}><Copy size={13} /> {copied ? "¡Copiada!" : "Copiar para correo o chat"}</button>
           </div>
           {session.summary ? <p className="text-sm text-slate-600">{session.summary}</p> : <p className="text-sm text-slate-400">Sin resumen.</p>}

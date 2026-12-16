@@ -52,7 +52,7 @@ export function HelpGuide() {
         <div ref={panel} role="dialog" aria-label={`Guía: ${g.title}`}
           className="help-in mb-3 w-[min(360px,calc(100vw-2.5rem))] max-h-[min(560px,calc(100vh-7rem))] flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_24px_60px_-20px_rgba(23,26,58,0.45)]">
           <div className="relative bg-gradient-to-br from-[#141735] via-[#1E1A5E] to-[#2B1F8A] px-5 pt-4 pb-4 text-white">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint">Tu guía · estás en</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">Tu guía · estás en</div>
             <div className="mt-0.5 text-base font-semibold">{g.title}</div>
             <p className="mt-1 text-[12px] leading-relaxed text-white/70">{g.purpose}</p>
             <button onClick={() => setOpen(false)} className="absolute right-3 top-3 rounded-lg p-1 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Cerrar guía"><X size={15} /></button>

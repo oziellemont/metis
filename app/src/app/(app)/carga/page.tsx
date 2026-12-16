@@ -31,7 +31,7 @@ export default function Carga() {
       <PageHeader
         title={`Carga de ${MONTHS[s.month - 1]}`}
         subtitle={subtitle}
-        actions={due.length === 0 ? (owned.length > 0 ? <span className="chip bg-mint-soft text-ink"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
+        actions={due.length === 0 ? (owned.length > 0 ? <span className="chip border border-slate-200 bg-white text-ink"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
           : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
       {s.tenant.features?.periods && <PeriodBar />}
