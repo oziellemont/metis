@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { ToggleBar } from "@/components/ui/motion";
 import { ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ClipboardCheck, MapPin, Play, Users } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
@@ -61,11 +62,7 @@ export default function SesionesPage() {
       />
 
       {isLeader && boss && boss.id && (
-        <div className="mb-5 inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-100">
-          {([["mine", "Con mi equipo"], ["boss", `Con ${boss.name.split(" ")[0]} (mi jefe)`]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={clsx("rounded-lg px-3 py-1.5 text-sm transition", tab === k ? "bg-indigo text-white font-medium" : "text-slate-500 hover:text-ink")}>{l}</button>
-          ))}
-        </div>
+        <ToggleBar className="mb-5" label="Sesiones" value={tab} onChange={setTab} options={[{ value: "mine", label: "Con mi equipo" }, { value: "boss", label: `Con ${boss.name.split(" ")[0]} (mi jefe)` }]} />
       )}
 
       {!isLeader && !(boss && boss.id) ? (
@@ -126,7 +123,7 @@ export default function SesionesPage() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href={`/sesiones/${next.id}`} className="btn bg-white text-ink hover:bg-white/90"><ClipboardCheck size={16} /> {tab === "mine" ? "Preparar" : "Ver"}</Link>
-                  {tab === "mine" && <Link href={`/sesiones/${next.id}?presentar=1`} className="btn-mint"><Play size={16} /> Presentar</Link>}
+                  {tab === "mine" && <Link href={`/sesiones/${next.id}?presentar=1`} className="btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"><Play size={16} /> Presentar</Link>}
                 </div>
               </div>
             ) : (
