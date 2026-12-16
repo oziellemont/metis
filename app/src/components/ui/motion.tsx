@@ -410,7 +410,7 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
   // que lo resuelve la tarjeta gráfica sin volver a acomodar el contenido en cada cuadro.
   const [box, setBox] = useState<Box>(() => (typeof window === "undefined" ? { top: 0, left: 0, width: 0, height: 0, radius: 0 } : full()));
   const frame = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
+  const cover = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
   const EASE = "cubic-bezier(.22,.9,.24,1)";
@@ -429,7 +429,9 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
     const el = frame.current;
     if (el && el.animate && !still()) {
       el.animate([{ transform: fromCard() }, { transform: "none" }], { duration: 380, easing: EASE });
-      body.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 150, easing: "ease-out", fill: "backwards" });
+      // un velo blanco sencillo se desvanece encima del contenido: animar la opacidad de todo el
+      // contenido mientras crece costaba cuadros; el velo es una capa plana y no cuesta nada.
+      cover.current?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 380, easing: "ease-out", fill: "forwards" });
       veil.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
     }
     const resize = () => { if (!closingRef.current) setBox(full()); };
@@ -449,7 +451,7 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
     closingRef.current = true;
     const el = frame.current;
     if (!el || !el.animate || still()) { onClosed(); return; }
-    body.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out", fill: "forwards" });
+    cover.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out", fill: "forwards" });
     veil.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out", fill: "forwards" });
     const anim = el.animate([{ transform: "none" }, { transform: fromCard() }], { duration: 340, easing: EASE, fill: "forwards" });
     anim.onfinish = () => onClosed();
@@ -467,7 +469,8 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
       <div ref={frame} role="dialog" aria-modal="true" aria-label={label}
         className="expand-frame fixed z-[56] overflow-hidden border border-slate-200/70 bg-white shadow-[0_40px_120px_-40px_rgba(23,26,58,0.5)]"
         style={{ top: box.top, left: box.left, width: box.width, height: box.height, borderRadius: box.radius }}>
-        <div ref={body} className="h-full overflow-y-auto overscroll-contain">{children(close)}</div>
+        <div className="h-full overflow-y-auto overscroll-contain">{children(close)}</div>
+        <div ref={cover} aria-hidden className="pointer-events-none absolute inset-0 bg-white opacity-0" />
       </div>
     </Layer>
   );
