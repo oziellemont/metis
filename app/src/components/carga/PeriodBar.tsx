@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Modal } from "@/components/ui/motion";
 import { Lock, LockOpen, History, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
-import { MONTHS, MONTHS_SHORT } from "@/lib/labels";
+import { MONTHS } from "@/lib/labels";
 import { canManagePeriods, periodLog, periodStatus, REOPEN_REASON_MIN } from "@/lib/domain/periods";
 
 /**
@@ -46,22 +46,7 @@ export function PeriodBar({ month }: { month: number }) {
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1" aria-label={`Cierres de ${s.year}`}>
-          {MONTHS_SHORT.map((m, i) => {
-            const closed = periodStatus(s.periodEvents, s.year, i + 1).closed;
-            const current = i + 1 === month;
-            return (
-              <span key={m} title={`${MONTHS[i]}: ${closed ? "cerrado" : "abierto"}`}
-                className={clsx("hidden lg:grid h-7 w-9 place-items-center rounded-md text-[10px] font-medium",
-                  current ? "ring-2 ring-indigo/40" : "",
-                  closed ? "bg-ink/90 text-white" : "bg-slate-100 text-slate-500")}>
-                {m}
-              </span>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {log.length > 0 && (
             <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog}><History size={13} /> Bitácora</button>
           )}

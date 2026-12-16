@@ -37,7 +37,7 @@ export default function Carga() {
           : month !== s.month ? <span className="chip bg-slate-100 text-slate-600">{plural(due.length, "pendiente")}</span>
           : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
-      <MonthPicker month={month} current={s.month} onChange={setMonth} isDone={(m) => owned.length > 0 && owned.every((es) => { const st = dataState(s.results, es.id, s.year, m, periodOfEs(s.scorecardItems, es.id)); return st === "loaded" || st === "na"; })} />
+      <MonthPicker month={month} current={s.month} onChange={setMonth} isClosed={(m) => !!s.tenant.features?.periods && periodStatus(s.periodEvents, s.year, m).closed} isDone={(m) => owned.length > 0 && owned.every((es) => { const st = dataState(s.results, es.id, s.year, m, periodOfEs(s.scorecardItems, es.id)); return st === "loaded" || st === "na"; })} />
       {s.tenant.features?.periods && <PeriodBar month={month} />}
       {owned.length === 0 ? (
         <div className="card p-8 text-center text-slate-500">No eres {RESP.owner.name} de ningún elemento. Los {RESP.contributor.plural} no capturan: su scorecard se actualiza solo.</div>
@@ -198,7 +198,7 @@ function LoadPanel({ esId, month }: { esId: string; month: number }) {
 }
 
 /** Meses del año para capturar o corregir cualquiera sin salir de la página. */
-function MonthPicker({ month, current, onChange, isDone }: { month: number; current: number; onChange: (m: number) => void; isDone: (m: number) => boolean }) {
+function MonthPicker({ month, current, onChange, isDone, isClosed }: { month: number; current: number; onChange: (m: number) => void; isDone: (m: number) => boolean; isClosed: (m: number) => boolean }) {
   return (
     <div className="mb-5 -mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
       <div role="tablist" aria-label="Mes que capturas" className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1">
@@ -206,11 +206,13 @@ function MonthPicker({ month, current, onChange, isDone }: { month: number; curr
           const n = i + 1;
           const on = n === month;
           const future = n > current;
+          const locked = isClosed(n);
           return (
-            <button key={m} role="tab" aria-selected={on} onClick={() => onChange(n)} title={`${MONTHS[i]}${n === current ? " · mes en curso" : ""}${isDone(n) ? " · completo" : ""}`}
-              className={clsx("relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+            <button key={m} role="tab" aria-selected={on} onClick={() => onChange(n)} title={`${MONTHS[i]}${n === current ? " · mes en curso" : ""}${isDone(n) ? " · completo" : ""}${locked ? " · cerrado" : ""}`}
+              className={clsx("relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 on ? "bg-ink text-white" : future ? "text-slate-300 hover:bg-slate-50" : "text-slate-600 hover:bg-slate-100")}>
               {m}
+              {locked && <Lock size={9} aria-label="cerrado" className={on ? "text-white/70" : "text-slate-400"} />}
               {n === current && !on && <span aria-hidden className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-indigo" />}
             </button>
           );

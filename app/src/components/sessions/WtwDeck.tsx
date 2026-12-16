@@ -11,6 +11,7 @@ import Image from "next/image";
 import clsx from "clsx";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, HandHelping, Plus, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
+import { Layer } from "@/components/ui/motion";
 import { Avatar } from "@/components/ui/primitives";
 import { Logo } from "@/components/ui/Logo";
 import type { Commitment, Session, User } from "@/lib/domain/types";
@@ -202,6 +203,7 @@ export function WtwDeck({ session, onExit }: { session: Session; onExit: (finish
   const dark = cur.tone !== "white";
 
   return (
+    <Layer stage={false}>
     <div className={clsx("fixed inset-0 z-[70] flex flex-col transition-colors duration-500", cur.tone === "white" ? "bg-white text-ink" : cur.tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label="Modo presentación · Operational Review">
       {cur.tone === "cover" && (
         <>
@@ -239,6 +241,7 @@ export function WtwDeck({ session, onExit }: { session: Session; onExit: (finish
           : <button onClick={finish} className="inline-flex items-center gap-1 rounded-full bg-indigo px-5 py-2 text-sm font-medium text-white hover:bg-ink"><CheckCircle2 size={16} /> Terminar</button>}
       </div>
     </div>
+    </Layer>
   );
 }
 
