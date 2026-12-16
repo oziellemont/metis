@@ -3,7 +3,7 @@
  * Sirven para el modo demo sin Supabase y como base del seed SQL.
  */
 import type {
-  Commitment, Session, Element, ElementScope, Invitation, LAE, Result, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
+  Commitment, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
 } from "../domain/types";
 import { demoCommitments, demoSessions } from "../sessions/demo";
 import { DEMO_LINKS } from "../strategy/causal";
@@ -17,7 +17,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true },
+  features: { cadence: true, periods: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -189,5 +189,16 @@ export const invitations: Invitation[] = [
 export const sessions: Session[] = demoSessions();
 export const commitments: Commitment[] = demoCommitments();
 
-export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments };
+/** Cierres de periodo: enero a julio cerrados por la Directora General; agosto y septiembre abiertos. */
+export const periodEvents: PeriodEvent[] = [1, 2, 3, 4, 5, 6, 7].map((m) => ({
+  id: `pc-${m}`, year: YEAR, month: m, action: "close" as const, actorId: "u-ceo", createdAt: ts(`2026-${String(m + 1).padStart(2, "0")}-08T18:00:00`),
+}));
+
+/** Historial de ejemplo: una corrección del OTIF de Región Norte en septiembre. */
+export const resultHistory: ResultChange[] = [
+  { id: "rh-1", elementScopeId: "es-otif-norte", year: YEAR, month: 9, oldValue: null, newValue: 95.7, newLog: "Primer corte del mes.", source: "manual", changedBy: "u-mt", changedAt: ts("2026-10-02T09:15:00") },
+  { id: "rh-2", elementScopeId: "es-otif-norte", year: YEAR, month: 9, oldValue: 95.7, newValue: 96.1, oldLog: "Primer corte del mes.", newLog: "Mejoró el ruteo de la semana 3; pendiente cliente Ramos por horario de recibo.", source: "manual", changedBy: "u-mt", changedAt: ts("2026-10-03T12:00:00") },
+];
+
+export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory };
 export type DemoData = typeof demoData;

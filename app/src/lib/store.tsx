@@ -9,6 +9,7 @@ import { demoData, CURRENT_MONTH, YEAR, type DemoData } from "./demo/seed";
 import type { Result, Scorecard, ScorecardItem, Invitation, Tenant, User } from "./domain/types";
 import { MetisCtx, deriveHelpers, newId, useMetis, type MetisStore } from "./store-core";
 import { approveDrafts } from "./sessions/logic";
+import { canManagePeriods, changeFor, periodStatus, reopenReasonError } from "./domain/periods";
 import { applyDeletion, scopeTypeUsage } from "./domain/deletion";
 import { hasSupabase } from "./supabase/client";
 import { SupabaseMetisProvider } from "./store-supabase";
@@ -19,15 +20,16 @@ export type { MetisStore };
 
 const KEY = "metis-demo-v1";
 
-type Persisted = Pick<DemoData, "results" | "scorecards" | "scorecardItems" | "elements" | "scopes" | "scopeTypes" | "elementScopes" | "units" | "invitations" | "tenant" | "users" | "objectives" | "laes" | "sessions" | "commitments">;
+type Persisted = Pick<DemoData, "results" | "scorecards" | "scorecardItems" | "elements" | "scopes" | "scopeTypes" | "elementScopes" | "units" | "invitations" | "tenant" | "users" | "objectives" | "laes" | "sessions" | "commitments" | "periodEvents" | "resultHistory">;
 const initial = (): Persisted => ({
   results: demoData.results, scorecards: demoData.scorecards, scorecardItems: demoData.scorecardItems,
   elements: demoData.elements, scopes: demoData.scopes, scopeTypes: demoData.scopeTypes, elementScopes: demoData.elementScopes,
   units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant,
   users: demoData.users, objectives: demoData.objectives, laes: demoData.laes,
   sessions: demoData.sessions, commitments: demoData.commitments,
+  periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory,
 });
-const PERSIST_VERSION = 8;
+const PERSIST_VERSION = 9;
 export function makeJoinCode(prefix: string) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];
@@ -51,7 +53,7 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const p = JSON.parse(raw);
         // datos guardados por una versión anterior del demo: se completan con los nuevos catálogos
-        if (p.data) setData({ ...initial(), ...p.data, ...(p.version !== PERSIST_VERSION ? { units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant, users: demoData.users, objectives: demoData.objectives, laes: demoData.laes, elements: demoData.elements, sessions: demoData.sessions, commitments: demoData.commitments } : {}) });
+        if (p.data) setData({ ...initial(), ...p.data, ...(p.version !== PERSIST_VERSION ? { units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant, users: demoData.users, objectives: demoData.objectives, laes: demoData.laes, elements: demoData.elements, sessions: demoData.sessions, commitments: demoData.commitments, periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory } : {}) });
         if (p.currentUserId) setCurrentUser(p.currentUserId);
         if (p.month) setMonth(p.month);
       }
@@ -65,19 +67,39 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
   }, [data, currentUserId, month, hydrated]);
 
   const saveResult: MetisStore["saveResult"] = useCallback((esId, m, value, log) => {
-    let affected: ScorecardItem[] = [];
+    if (periodStatus(data.periodEvents, YEAR, m).closed) return { affected: [], blocked: "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato." };
     setData((d) => {
       const idx = d.results.findIndex((r) => r.elementScopeId === esId && r.year === YEAR && r.month === m);
+      const prev = idx >= 0 ? d.results[idx] : undefined;
       const next: Result = {
-        id: idx >= 0 ? d.results[idx].id : newId(), elementScopeId: esId, year: YEAR, month: m,
+        id: prev?.id ?? newId(), elementScopeId: esId, year: YEAR, month: m,
         value, log, loadedBy: currentUserId, loadedAt: new Date().toISOString(),
       };
       const results = idx >= 0 ? d.results.map((r, i) => (i === idx ? next : r)) : [...d.results, next];
-      affected = d.scorecardItems.filter((i) => i.elementScopeId === esId);
-      return { ...d, results };
+      // en la demo, un renglón sin valor equivale a «no existía» (igual que en la base)
+      const change = changeFor(prev && (prev.value !== null || prev.log) ? prev : undefined, next, currentUserId, newId());
+      return { ...d, results, resultHistory: change ? [change, ...d.resultHistory] : d.resultHistory };
     });
     return { affected: data.scorecardItems.filter((i) => i.elementScopeId === esId) };
-  }, [currentUserId, data.scorecardItems]);
+  }, [currentUserId, data.scorecardItems, data.periodEvents]);
+
+  const closePeriod: MetisStore["closePeriod"] = useCallback((m) => {
+    const me = data.users.find((u) => u.id === currentUserId);
+    if (!canManagePeriods(me?.role)) return { ok: false, reason: "Sólo el administrador puede cerrar un mes." };
+    if (periodStatus(data.periodEvents, YEAR, m).closed) return { ok: false, reason: "Ese mes ya está cerrado." };
+    setData((d) => ({ ...d, periodEvents: [...d.periodEvents, { id: newId(), year: YEAR, month: m, action: "close", actorId: currentUserId, createdAt: new Date().toISOString() }] }));
+    return { ok: true };
+  }, [currentUserId, data.users, data.periodEvents]);
+
+  const reopenPeriod: MetisStore["reopenPeriod"] = useCallback((m, reason) => {
+    const me = data.users.find((u) => u.id === currentUserId);
+    if (!canManagePeriods(me?.role)) return { ok: false, reason: "Sólo el administrador puede reabrir un mes." };
+    const err = reopenReasonError(reason);
+    if (err) return { ok: false, reason: err };
+    if (!periodStatus(data.periodEvents, YEAR, m).closed) return { ok: false, reason: "Ese mes no está cerrado." };
+    setData((d) => ({ ...d, periodEvents: [...d.periodEvents, { id: newId(), year: YEAR, month: m, action: "reopen", reason: reason.trim(), actorId: currentUserId, createdAt: new Date().toISOString() }] }));
+    return { ok: true };
+  }, [currentUserId, data.users, data.periodEvents]);
 
   const transition: MetisStore["transition"] = useCallback((id, action, by, note) => {
     setData((d) => ({
@@ -246,10 +268,10 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
     mode: "demo", tenants: [{ id: data.tenant.id, name: data.tenant.name, role: "admin" }], switchTenant: () => {}, isPlatformAdmin: false,
     syncError: null, clearSyncError: () => {}, saving: false,
     year: YEAR, month, currentUserId, setMonth, setCurrentUser,
-    saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+    saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession,
-  }), [data, month, currentUserId, saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+  }), [data, month, currentUserId, saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession]);
 

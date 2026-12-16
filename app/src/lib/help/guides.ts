@@ -47,6 +47,8 @@ export const GUIDES: Record<string, Guide> = {
     purpose: "Aquí capturas el resultado del mes de los indicadores donde eres Owner.",
     steps: ["Busca el indicador en la lista (los que vencen pronto aparecen marcados).", "Escribe el valor real del mes.", "Adjunta evidencia si aplica.", "Presiona «Guardar dato»: los Contributors se actualizan al instante."],
     faqs: [
+      { q: "¿Qué pasa cuando se cierra el mes?", a: "Los datos de ese mes quedan congelados y nadie los puede cambiar. Si hay que corregir algo, el administrador lo reabre escribiendo el motivo; la reapertura queda registrada." },
+      { q: "¿Queda registro si corrijo un dato?", a: "Sí. Cada captura o corrección guarda el valor anterior, el nuevo, quién lo cambió y cuándo. Lo ves en «Cambios del mes» abajo del dato." },
       { q: "¿Por qué no veo un indicador que tengo en mi scorecard?", a: "Aquí solo aparecen los indicadores donde eres Owner. Si eres Contributor, el dato lo captura el Owner y tu scorecard se actualiza solo." },
       { q: "¿Cómo adjunto evidencia?", a: "En la tarjeta del indicador usa «Adjuntar evidencia» y sube el archivo o liga que respalda el dato." },
       { q: "¿Qué significa «Vence en N días»?", a: "Es el tiempo que queda para el cierre de captura del mes. mêtis te manda recordatorio por correo antes." },

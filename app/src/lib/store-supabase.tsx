@@ -18,6 +18,7 @@ import { MetisCtx, deriveHelpers, newId, type MetisStore, type StoreData, type T
 import { EMPTY, REALTIME_TABLES, dbRoleFor, friendlyDbError, loadTenant, loadTenantList, randomToken, toDb } from "./portal-data";
 import { ACTIVE_TENANT_KEY as ACTIVE_KEY } from "./auth";
 import { approveDrafts } from "./sessions/logic";
+import { canManagePeriods, changeFor, periodStatus, reopenReasonError } from "./domain/periods";
 import { applyDeletion, deletionImpact, scopeTypeUsage } from "./domain/deletion";
 import { LAE_MAX } from "@/lib/strategy/pillars";
 
@@ -113,11 +114,45 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
 
   // ------------------------------------------------------------- mutaciones
   const saveResult: MetisStore["saveResult"] = useCallback((esId, m, value, log) => {
-    const prev = dataRef.current.results.find((r) => r.elementScopeId === esId && r.year === year && r.month === m);
+    const cur = dataRef.current;
+    // mes cerrado: se avisa antes de intentar (la base también lo rechaza)
+    if (cur.tenant.features?.periods && periodStatus(cur.periodEvents, year, m).closed) {
+      return { affected: [], blocked: "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato." };
+    }
+    const prev = cur.results.find((r) => r.elementScopeId === esId && r.year === year && r.month === m);
     const row: Result = { id: prev?.id ?? newId(), elementScopeId: esId, year, month: m, value, log, loadedBy: me, loadedAt: new Date().toISOString() };
-    setData((d) => ({ ...d, results: prev ? d.results.map((r) => (r.id === prev.id ? row : r)) : [...d.results, row] }));
+    // vista optimista del historial (la base lo registra con su trigger; la recarga trae el oficial)
+    const change = cur.tenant.features?.periods ? changeFor(prev, row, me, newId()) : null;
+    setData((d) => ({
+      ...d, results: prev ? d.results.map((r) => (r.id === prev.id ? row : r)) : [...d.results, row],
+      resultHistory: change ? [change, ...d.resultHistory] : d.resultHistory,
+    }));
     run("No se guardó el dato", () => db.from("results").upsert(toDb.result(T, row), { onConflict: "element_scope_id,year,month" }));
     return { affected: dataRef.current.scorecardItems.filter((i) => i.elementScopeId === esId) };
+  }, [db, T, me, year, run]);
+
+  const closePeriod: MetisStore["closePeriod"] = useCallback((m) => {
+    const cur = dataRef.current;
+    if (!cur.tenant.features?.periods) return { ok: false, reason: "El cierre de periodo aún no está activo en esta empresa." };
+    if (!canManagePeriods(cur.users.find((u) => u.id === me)?.role)) return { ok: false, reason: "Sólo el administrador puede cerrar un mes." };
+    if (periodStatus(cur.periodEvents, year, m).closed) return { ok: false, reason: "Ese mes ya está cerrado." };
+    const ev = { id: newId(), year, month: m, action: "close" as const, actorId: me, createdAt: new Date().toISOString() };
+    setData((d) => ({ ...d, periodEvents: [...d.periodEvents, ev] }));
+    run("No se cerró el mes", () => db.from("period_closes").insert(toDb.period(T, ev)));
+    return { ok: true };
+  }, [db, T, me, year, run]);
+
+  const reopenPeriod: MetisStore["reopenPeriod"] = useCallback((m, reason) => {
+    const cur = dataRef.current;
+    if (!cur.tenant.features?.periods) return { ok: false, reason: "El cierre de periodo aún no está activo en esta empresa." };
+    if (!canManagePeriods(cur.users.find((u) => u.id === me)?.role)) return { ok: false, reason: "Sólo el administrador puede reabrir un mes." };
+    const err = reopenReasonError(reason);
+    if (err) return { ok: false, reason: err };
+    if (!periodStatus(cur.periodEvents, year, m).closed) return { ok: false, reason: "Ese mes no está cerrado." };
+    const ev = { id: newId(), year, month: m, action: "reopen" as const, reason: reason.trim(), actorId: me, createdAt: new Date().toISOString() };
+    setData((d) => ({ ...d, periodEvents: [...d.periodEvents, ev] }));
+    run("No se reabrió el mes", () => db.from("period_closes").insert(toDb.period(T, ev)));
+    return { ok: true };
   }, [db, T, me, year, run]);
 
   const transition: MetisStore["transition"] = useCallback((id, action, _by, note) => {
@@ -404,10 +439,10 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     ...data, ...deriveHelpers(data, year, month),
     mode: "supabase", tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, saving: pending > 0,
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
-    saveResult, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+    saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession,
-  }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, transition, createScorecard,
+  }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
     invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession]);
