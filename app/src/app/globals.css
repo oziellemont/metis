@@ -184,16 +184,13 @@ body { font-feature-settings: "tnum" 1; }
 @keyframes reveal-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .reveal-fade { animation: reveal-fade .6s ease-out .18s both; }
 /* La misma tarjeta crece a pantalla completa y regresa a su lugar. */
-.expand-frame { transition: top .48s cubic-bezier(.2,.85,.25,1), left .48s cubic-bezier(.2,.85,.25,1), width .48s cubic-bezier(.2,.85,.25,1), height .48s cubic-bezier(.2,.85,.25,1), border-radius .48s ease; }
-.expand-body { opacity: 0; transition: opacity .25s ease .12s; }
-.expand-body.is-open { opacity: 1; }
-.expand-closing .expand-body { opacity: 0; transition: opacity .15s ease; }
+.expand-frame { transform-origin: 0 0; will-change: transform; backface-visibility: hidden; contain: layout paint; }
 @keyframes expand-veil-out { to { background-color: rgb(14 16 48 / 0); } }
 .expand-veil-out { animation: expand-veil-out .45s ease forwards; }
 /* Estirón al pasar el borde: regresa con un rebote suave. */
 .rubber-release { transition: transform .5s cubic-bezier(.2,1.25,.4,1); }
 @media (prefers-reduced-motion: reduce) {
-  .nav-glide, .icon-x > span, .avatar-group > *, .stage-root, .expand-frame, .expand-body, .rubber-release { transition: none; }
+  .nav-glide, .icon-x > span, .avatar-group > *, .stage-root, .rubber-release { transition: none; }
   .menu-pop, .menu-out, .stage-in, .stage-veil, .reveal-w > span, .reveal-fade, .expand-veil-out { animation: none; }
   .stage-on .stage-root { transform: none; filter: none; }
 }

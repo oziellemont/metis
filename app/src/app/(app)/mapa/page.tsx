@@ -335,7 +335,7 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
             </div>
             <button onClick={onClose} className="-mr-2 -mt-1 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[12.5px] text-slate-500 transition-colors hover:border-ink hover:text-ink" aria-label="Cerrar y regresar al mapa"><X size={14} /> Regresar al mapa</button>
           </div>
-          <h2 className="mt-4 max-w-4xl text-[1.7rem] font-light leading-tight tracking-tight text-ink sm:text-[2.3rem]"><Reveal delay={200}>{el.name}</Reveal></h2>
+          <h2 className="mt-4 max-w-4xl text-[1.7rem] font-light leading-tight tracking-tight text-ink sm:text-[2.3rem]"><Reveal delay={360}>{el.name}</Reveal></h2>
           {el.formula && <p className="mt-1.5 text-[12.5px] text-slate-400">{el.formula}</p>}
           <div className="mt-5 flex items-end gap-4">
             <div className="text-[2.3rem] font-light leading-none tabular-nums text-ink">{s.fmt(head.value, el)}</div>
