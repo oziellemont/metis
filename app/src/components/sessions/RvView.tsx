@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { ArrowLeft, CalendarClock, CheckCircle2, Copy, ListChecks, MapPin, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
@@ -213,8 +214,8 @@ function RescheduleDialog({ session, onClose }: { session: Session; onClose: () 
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/40 p-4 backdrop-blur-sm" onMouseDown={onClose}>
-      <div className="card academy-in w-full max-w-md p-6" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Cambiar fecha">
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6" role="dialog" aria-label="Cambiar fecha">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Cambiar fecha</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><X size={18} /></button>
@@ -229,6 +230,6 @@ function RescheduleDialog({ session, onClose }: { session: Session; onClose: () 
           <button className="btn-primary" onClick={save} disabled={!when}>Guardar</button>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }

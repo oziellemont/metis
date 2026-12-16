@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import Link from "next/link";
 import { Plus, FileSpreadsheet, X, Pencil, Trash2 } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
@@ -131,8 +132,8 @@ function ElementEditor({ el, preset, onClose }: { el?: Element; preset?: { type:
   const currentUnitId = f.unitId ?? s.units.find((u) => u.symbol === f.unit)?.id ?? "";
   const toggle = (id: string) => setF({ ...f, allowedScopeTypeIds: f.allowedScopeTypeIds.includes(id) ? f.allowedScopeTypeIds.filter((x) => x !== id) : [...f.allowedScopeTypeIds, id] });
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{el ? "Editar elemento" : "Nuevo elemento"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">Tipo</label><select className="input" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as ElementType })}><option value="kpi">KPI</option><option value="project">Proyecto</option></select></div>
@@ -153,6 +154,6 @@ function ElementEditor({ el, preset, onClose }: { el?: Element; preset?: { type:
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!f.name || !f.laeId} onClick={() => { s.upsertElement(f); onClose(); }}>Guardar</button></div>
         {!s.laes.length && <p className="text-xs text-coral mt-2 text-right">Primero define la MEGA y sus Líneas de Acción en <Link href="/config/estrategia" className="underline">Estrategia</Link>.</p>}
       </div>
-    </div>
+    </Backdrop>
   );
 }

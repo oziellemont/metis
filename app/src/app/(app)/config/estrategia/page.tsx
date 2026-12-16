@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { Plus, Pencil, Trash2, Check, X, Mountain, Gauge, FolderKanban, AlertTriangle, Lightbulb, GitFork } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
@@ -291,13 +292,13 @@ function UnifyDialog({ onClose }: { onClose: () => void }) {
 
 function Modal({ title, children, onClose, onSave, canSave, saveLabel = "Guardar" }: { title: string; children: React.ReactNode; onClose: () => void; onSave: () => void; canSave: boolean; saveLabel?: string }) {
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/30 p-4 sm:items-center" onClick={onClose}>
-      <div className="card w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-lg p-6">
         <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">{title}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         {children}
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!canSave} onClick={onSave}>{saveLabel}</button></div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 
@@ -306,8 +307,8 @@ function IdeasDialog({ canAdd, full, existing, onPick, onClose }: { canAdd: bool
   const [set, setSet] = useState(PILLAR_SETS[0].id);
   const cur = PILLAR_SETS.find((x) => x.id === set) ?? PILLAR_SETS[0];
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/30 p-4 sm:items-center" onClick={onClose}>
-      <div className="card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">Ideas de pilares según tu MEGA</h3>
           <button onClick={onClose} className="text-slate-400 hover:text-ink" aria-label="Cerrar"><X size={16} /></button>
@@ -341,7 +342,7 @@ function IdeasDialog({ canAdd, full, existing, onPick, onClose }: { canAdd: bool
         {full && <p className="mt-4 rounded-xl bg-amber-soft px-3 py-2 text-xs text-amber">Ya tienes {LAE_MAX} líneas de acción, el máximo. Úsalas como inspiración para renombrar o fusionar las que tienes.</p>}
         <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><b>Regla de oro:</b> elige entre {LAE_MIN} y {LAE_MAX} pilares. Si tienes 7 u 8, no tienes estrategia, tienes una lista de deseos.</p>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

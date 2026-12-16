@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import type { Session, SessionKind } from "@/lib/domain/types";
 import { isoDate, suggestDate, wtmPeriod } from "@/lib/sessions/logic";
@@ -61,8 +62,8 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
   };
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/40 p-4 backdrop-blur-sm" onMouseDown={onClose}>
-      <div className="card academy-in w-full max-w-md p-6" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Agendar sesión">
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6" role="dialog" aria-label="Agendar sesión">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{editing ? "Editar sesión" : "Agendar sesión"}</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><X size={18} /></button>
@@ -107,6 +108,6 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
           <button className="btn-primary" onClick={save} disabled={!when}>{editing ? "Guardar" : "Agendar"}</button>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }

@@ -4,7 +4,7 @@
  */
 import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { ToggleBar } from "@/components/ui/motion";
+import { Backdrop, ToggleBar } from "@/components/ui/motion";
 import { AlertTriangle, CheckCircle2, ChevronRight, Download, FileSpreadsheet, Loader2, Mail, RefreshCw, Upload, UserPlus, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { checkOrg, parseCsv, rowsFromTable, toImportPayload, type CheckedRow, type OrgCheck } from "@/lib/org/import";
@@ -83,8 +83,8 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
   }, [check]);
 
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={step === "saving" ? undefined : onClose}>
-      <div className="card w-full max-w-3xl max-h-[92vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={step === "saving" ? undefined : onClose}>
+      <div className="card w-full max-w-3xl max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <div>
             <h3 className="font-semibold flex items-center gap-2"><FileSpreadsheet size={17} className="text-indigo" /> Importar organigrama</h3>
@@ -209,7 +209,7 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

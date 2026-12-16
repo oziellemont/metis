@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { FileSpreadsheet, Plus, KeyRound, Copy, RefreshCw, RotateCw, X, Mail, Send, Ban, Check, Link2, Loader2, AlertTriangle } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
@@ -137,8 +138,8 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email);
   const link = typeof window !== "undefined" && done ? `${window.location.origin}/login?inv=${done.token ?? done.id}` : "";
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">Invitar usuario</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         {done ? (
           <div>
@@ -169,6 +170,6 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
           </>
         )}
       </div>
-    </div>
+    </Backdrop>
   );
 }

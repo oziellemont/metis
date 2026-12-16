@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { Avatar, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
@@ -254,8 +255,8 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
   };
 
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{item ? "Editar elemento" : "Agregar elemento"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <label className="label">Elemento y alcance (del catálogo)</label>
         <select className="input" value={esId} onChange={(e) => { setEsId(e.target.value); const oi = s.scorecardItems.find((i) => i.elementScopeId === e.target.value && i.responsibility === "owner"); if (oi) setT(oi.targets); }} disabled={!!item}>
@@ -280,7 +281,7 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
         {resp === "contributor" && ownerItem && <p className="text-xs text-slate-400 mt-2">Las metas se heredan del {RESP.owner.code}.</p>}
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!es} onClick={save}>Guardar</button></div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 
