@@ -402,37 +402,58 @@ type Box = { top: number; left: number; width: number; height: number; radius: n
 export function ExpandFrame({ origin, onClosed, label, children }: {
   origin: () => DOMRect | null | undefined; onClosed: () => void; label: string; children: (close: () => void) => ReactNode;
 }) {
-  const toBox = (r: DOMRect | null | undefined): Box =>
-    r ? { top: r.top, left: r.left, width: r.width, height: r.height, radius: 16 }
-      : { top: window.innerHeight / 2 - 60, left: window.innerWidth / 2 - 160, width: 320, height: 120, radius: 16 };
   const full = (): Box => {
     const m = window.innerWidth < 640 ? 0 : 16;
     return { top: m, left: m, width: window.innerWidth - m * 2, height: window.innerHeight - m * 2, radius: m ? 28 : 0 };
   };
-  const [box, setBox] = useState<Box>(() => (typeof window === "undefined" ? { top: 0, left: 0, width: 0, height: 0, radius: 16 } : toBox(origin())));
-  const [phase, setPhase] = useState<"start" | "open" | "closing">("start");
+  // El marco siempre mide la pantalla completa; el viaje desde la tarjeta se hace sólo con transform,
+  // que lo resuelve la tarjeta gráfica sin volver a acomodar el contenido en cada cuadro.
+  const [box, setBox] = useState<Box>(() => (typeof window === "undefined" ? { top: 0, left: 0, width: 0, height: 0, radius: 0 } : full()));
+  const frame = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
+  const EASE = "cubic-bezier(.22,.9,.24,1)";
 
-  useEffect(() => {
-    let b = 0;
-    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => { setBox(full()); setPhase("open"); }); });
+  const fromCard = useCallback((): string => {
+    const r = origin();
+    const f = full();
+    if (!r || !r.width || !r.height) return "translate(0px, 24px) scale(.96)";
+    return `translate(${r.left - f.left}px, ${r.top - f.top}px) scale(${r.width / f.width}, ${r.height / f.height})`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [origin]);
+
+  const still = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  useIso(() => {
+    const el = frame.current;
+    if (el && el.animate && !still()) {
+      el.animate([{ transform: fromCard() }, { transform: "none" }], { duration: 380, easing: EASE });
+      body.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 150, easing: "ease-out", fill: "backwards" });
+      veil.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+    }
     const resize = () => { if (!closingRef.current) setBox(full()); };
     window.addEventListener("resize", resize);
     const root = document.documentElement;
-    const prev = root.style.overflow;
+    const prev = root.style.overflow, prevPad = root.style.paddingRight;
+    // compensa la barra de scroll para que el mapa de atrás no se reacomode al abrir
+    const bar = window.innerWidth - root.clientWidth;
     root.style.overflow = "hidden";
-    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); window.removeEventListener("resize", resize); root.style.overflow = prev; };
+    if (bar > 0) root.style.paddingRight = `${bar}px`;
+    return () => { window.removeEventListener("resize", resize); root.style.overflow = prev; root.style.paddingRight = prevPad; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const close = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
-    setPhase("closing");
-    setBox(toBox(origin()));
-    setTimeout(onClosed, 480);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onClosed, origin]);
+    const el = frame.current;
+    if (!el || !el.animate || still()) { onClosed(); return; }
+    body.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out", fill: "forwards" });
+    veil.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out", fill: "forwards" });
+    const anim = el.animate([{ transform: "none" }, { transform: fromCard() }], { duration: 340, easing: EASE, fill: "forwards" });
+    anim.onfinish = () => onClosed();
+  }, [onClosed, fromCard]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -441,12 +462,12 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
   }, [close]);
 
   return (
-    <Layer>
-      <div className={clsx("stage-veil fixed inset-0 z-[55]", phase === "closing" && "expand-veil-out")} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }} />
-      <div role="dialog" aria-modal="true" aria-label={label}
-        className={clsx("expand-frame fixed z-[56] overflow-hidden border border-slate-200/70 bg-white shadow-[0_40px_120px_-40px_rgba(23,26,58,0.5)]", phase === "closing" && "expand-closing")}
+    <Layer stage={false}>
+      <div ref={veil} className="fixed inset-0 z-[55] bg-[rgb(14_16_48/0.32)]" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }} />
+      <div ref={frame} role="dialog" aria-modal="true" aria-label={label}
+        className="expand-frame fixed z-[56] overflow-hidden border border-slate-200/70 bg-white shadow-[0_40px_120px_-40px_rgba(23,26,58,0.5)]"
         style={{ top: box.top, left: box.left, width: box.width, height: box.height, borderRadius: box.radius }}>
-        <div className={clsx("expand-body h-full overflow-y-auto", phase === "open" && "is-open")}>{children(close)}</div>
+        <div ref={body} className="h-full overflow-y-auto overscroll-contain">{children(close)}</div>
       </div>
     </Layer>
   );
