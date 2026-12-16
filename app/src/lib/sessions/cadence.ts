@@ -2,8 +2,8 @@
  * Mêtis Management Cadence · lógica pura (sin React).
  *
  * El ritmo completo de gestión:
- *   WTW  · semanal      · avances, obstáculos y compromisos inmediatos.
- *   WTM  · mensual      · indicadores, desviaciones y acciones correctivas.
+ *   WTW  · semanal      · Operational Review: compromisos de cada quien y solicitudes de apoyo.
+ *   WTM  · mensual      · Business Performance Review: indicadores, proyectos y acciones correctivas.
  *   RV   · configurable · conversación 1 a 1 de desarrollo (privada).
  *   QSR  · trimestral   · Strategic Review: prioridades, iniciativas y recursos.
  *   ASP  · anual        · Strategy Review: decisiones estratégicas, metas y presupuesto.
@@ -21,6 +21,8 @@ export interface CadenceDef {
   /** Nombre del método (se conserva en inglés). */
   name: string;
   short: string;
+  /** Nombre largo del método (WTW · Operational Review, WTM · Business Performance Review…). */
+  long: string;
   frequency: string;
   purpose: string;
   duration: string;
@@ -35,23 +37,23 @@ export interface CadenceDef {
 
 export const CADENCE: CadenceDef[] = [
   {
-    kind: "wtw", name: "WTW", short: "WTW", frequency: "Semanal",
-    purpose: "Revisar avances, obstáculos y compromisos inmediatos.",
+    kind: "wtw", name: "WTW", short: "WTW", long: "Operational Review", frequency: "Semanal",
+    purpose: "Revisar los compromisos de cada quien y qué apoyos hacen falta.",
     duration: "20 a 30 min", participants: "Líder y su equipo natural",
-    agenda: ["Marcador de la semana", "¿Se cumplió lo comprometido?", "Persona por persona", "Apoyos"],
+    agenda: ["Pulso del equipo", "Persona por persona", "Solicitudes de apoyo", "Nuevos compromisos"],
     questions: ["¿Qué avanzó y qué se atoró?", "¿Qué necesita cada quien para cumplir esta semana?"],
     expected: "Compromisos verificables con responsable y fecha.",
   },
   {
-    kind: "wtm", name: "WTM", short: "WTM", frequency: "Mensual",
-    purpose: "Evaluar indicadores, desviaciones y acciones correctivas.",
+    kind: "wtm", name: "WTM", short: "WTM", long: "Business Performance Review", frequency: "Mensual",
+    purpose: "Evaluar indicadores, proyectos, desviaciones y acciones correctivas.",
     duration: "60 a 90 min", participants: "Líder y su equipo natural",
     agenda: ["Cierre del mes", "Compromisos", "Debajo de la meta: causa y plan", "Focos del mes siguiente"],
     questions: ["¿Qué indicador se desvió y cuál es la causa raíz?", "¿Qué acción correctiva cambia el resultado el próximo mes?"],
     expected: "Acciones correctivas y 2 o 3 focos para el mes.",
   },
   {
-    kind: "rv", name: "Revisión Vertical", short: "1:1", frequency: "Configurable",
+    kind: "rv", name: "Revisión Vertical", short: "1:1", long: "Revisión Vertical 1 a 1", frequency: "Configurable",
     purpose: "Conversación 1 a 1 de desempeño y desarrollo entre jefe y colaborador.",
     duration: "30 min", participants: "Jefe directo y colaborador",
     agenda: ["Conecta", "Revisa su scorecard", "Destraba", "Desarrollo y feedback", "Compromisos"],
@@ -59,7 +61,7 @@ export const CADENCE: CadenceDef[] = [
     expected: "1 a 3 compromisos de la persona y del jefe. La conversación es privada.",
   },
   {
-    kind: "qsr", name: "Strategic Review", short: "Trimestral", frequency: "Trimestral",
+    kind: "qsr", name: "Strategic Review", short: "Trimestral", long: "Strategic Review", frequency: "Trimestral",
     purpose: "Revisar prioridades, iniciativas y asignación de recursos.",
     duration: "2 a 3 horas", participants: "Equipo directivo",
     agenda: ["Panorama del trimestre por línea de acción", "Riesgos: indicadores y proyectos", "Compromisos del trimestre anterior", "Decisiones", "Prioridades del siguiente trimestre"],
@@ -67,7 +69,7 @@ export const CADENCE: CadenceDef[] = [
     expected: "Decisiones sobre prioridades e iniciativas, y 2 o 3 prioridades del trimestre.",
   },
   {
-    kind: "asp", name: "Strategy Review", short: "Anual", frequency: "Anual",
+    kind: "asp", name: "Strategy Review", short: "Anual", long: "Strategy Review", frequency: "Anual",
     purpose: "Revisar decisiones estratégicas, metas y presupuesto.",
     duration: "1 a 2 días", participants: "Dirección general y equipo directivo",
     agenda: ["Resultados del año por línea de acción", "Riesgos y aprendizajes", "Compromisos abiertos", "Decisiones estratégicas", "Apuestas del siguiente año"],

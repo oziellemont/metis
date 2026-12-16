@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { ArrowLeft, ArrowRight, CheckCircle2, Flag, Gavel, HandHelping, ListChecks, Mic, Target, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
+import { Layer } from "@/components/ui/motion";
 import { Avatar } from "@/components/ui/primitives";
 import { MONTHS } from "@/lib/labels";
 import type { Session } from "@/lib/domain/types";
@@ -53,7 +54,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
     list.push({
       key: "cover", label: "Portada", render: () => (
         <div className="flex h-full flex-col justify-center">
-          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{strategic ? `${cad.name} · ${cad.frequency}` : isWtm ? "Cierre de mes" : "Touchpoint semanal"}</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{strategic ? `${cad.name} · ${cad.frequency}` : `${cad.name} · ${cad.long}`}</div>
           <h1 className="mt-3 text-5xl font-semibold leading-tight">{sessionTitle(session, s.userOf(session.participantId).name)}</h1>
           <div className="mt-3 text-lg text-white/60">{deck.leader.teamName ?? deck.leader.title} · {sessionDateLabel(session.scheduledAt)}</div>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -316,6 +317,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
   const cur = slides[Math.min(i, slides.length - 1)];
 
   return (
+    <Layer stage={false}>
     <div className="fixed inset-0 z-[70] flex flex-col bg-gradient-to-br from-[#141735] via-[#1E1A5E] to-[#2B1F8A] text-white" role="dialog" aria-label="Modo presentación">
       <div className="flex items-center gap-3 px-6 py-3 text-sm">
         <span className="font-semibold tracking-wide">mêtis</span>
@@ -339,6 +341,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
           : <button onClick={finish} className="inline-flex items-center gap-1 rounded-xl bg-mint px-4 py-2 text-sm font-semibold text-white hover:bg-mint-light"><CheckCircle2 size={16} /> Terminar</button>}
       </div>
     </div>
+    </Layer>
   );
 }
 

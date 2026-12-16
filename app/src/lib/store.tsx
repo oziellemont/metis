@@ -55,7 +55,6 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
         // datos guardados por una versión anterior del demo: se completan con los nuevos catálogos
         if (p.data) setData({ ...initial(), ...p.data, ...(p.version !== PERSIST_VERSION ? { units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant, users: demoData.users, objectives: demoData.objectives, laes: demoData.laes, elements: demoData.elements, sessions: demoData.sessions, commitments: demoData.commitments, periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory } : {}) });
         if (p.currentUserId) setCurrentUser(p.currentUserId);
-        if (p.month) setMonth(p.month);
       }
     } catch { /* ignore */ }
     setHydrated(true);

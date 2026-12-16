@@ -4,27 +4,27 @@ import clsx from "clsx";
 import { Modal } from "@/components/ui/motion";
 import { Lock, LockOpen, History, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
-import { MONTHS, MONTHS_SHORT } from "@/lib/labels";
+import { MONTHS } from "@/lib/labels";
 import { canManagePeriods, periodLog, periodStatus, REOPEN_REASON_MIN } from "@/lib/domain/periods";
 
 /**
  * Cierre de periodo (biblioteca de métricas · etapa 1). Muestra si el mes está abierto o cerrado,
  * el calendario de cierres del año y, al administrador, los botones para cerrar o reabrir (con motivo).
  */
-export function PeriodBar() {
+export function PeriodBar({ month }: { month: number }) {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
   const admin = canManagePeriods(me.role);
-  const st = periodStatus(s.periodEvents, s.year, s.month);
+  const st = periodStatus(s.periodEvents, s.year, month);
   const [dialog, setDialog] = useState<null | "close" | "reopen">(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
-  const log = periodLog(s.periodEvents, s.year, s.month);
-  const mes = `${MONTHS[s.month - 1]} ${s.year}`;
+  const log = periodLog(s.periodEvents, s.year, month);
+  const mes = `${MONTHS[month - 1]} ${s.year}`;
 
   const confirm = () => {
-    const r = dialog === "close" ? s.closePeriod(s.month) : s.reopenPeriod(s.month, reason);
+    const r = dialog === "close" ? s.closePeriod(month) : s.reopenPeriod(month, reason);
     if (!r.ok) { setError(r.reason ?? "No se pudo completar."); return; }
     setDialog(null); setReason(""); setError(null);
   };
@@ -46,22 +46,7 @@ export function PeriodBar() {
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1" aria-label={`Cierres de ${s.year}`}>
-          {MONTHS_SHORT.map((m, i) => {
-            const closed = periodStatus(s.periodEvents, s.year, i + 1).closed;
-            const current = i + 1 === s.month;
-            return (
-              <button key={m} onClick={() => s.setMonth(i + 1)} title={`${MONTHS[i]}: ${closed ? "cerrado" : "abierto"}`}
-                className={clsx("hidden lg:grid h-7 w-9 place-items-center rounded-md text-[10px] font-medium transition-colors",
-                  current ? "ring-2 ring-indigo/40" : "",
-                  closed ? "bg-ink/90 text-white hover:bg-ink" : "bg-slate-100 text-slate-500 hover:bg-slate-200")}>
-                {m}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {log.length > 0 && (
             <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog}><History size={13} /> Bitácora</button>
           )}

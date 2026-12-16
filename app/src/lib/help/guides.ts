@@ -66,7 +66,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
     faqs: [
       { q: "¿Quién participa?", a: "Tu equipo natural: las personas que te reportan directo. Si alguien no aparece, revisa su jefe directo en Configuración → Usuarios." },
-      { q: "¿Qué se presenta en una WTW?", a: "1) Marcador con los indicadores de cada quien, 2) ¿se cumplieron los compromisos de la sesión anterior?, 3) persona por persona: cierre y compromisos de esta semana, 4) solicitudes de apoyo." },
+      { q: "¿Qué se presenta en una WTW?", a: "La WTW es la Operational Review: una lámina por colaborador con sus compromisos activos, los que cerró en la semana y sus solicitudes de apoyo (las que pidió y las que le pidieron). Los indicadores y proyectos se revisan en la WTM, la Business Performance Review." },
       { q: "¿Y en la WTM?", a: "El cierre del mes: scorecard de cada persona, lo que va debajo de la meta con su causa, el % de compromisos cumplidos del mes y 2–3 focos para el mes siguiente." },
       { q: "¿Los compromisos llegan en cuanto los capturo?", a: "No. Quedan como borrador hasta que el líder revisa y aprueba la sesión. Así nada sale con errores." },
       { q: "¿Se puede grabar o transcribir la sesión?", a: "Próximamente: podrás grabar o subir el audio de Teams, Meet o Zoom y el agente de mêtis propondrá el resumen y los compromisos. Tú siempre apruebas antes de enviar." },
