@@ -53,7 +53,7 @@ export function PresentMode({ session, onExit }: { session: Session; onExit: (fi
     list.push({
       key: "cover", label: "Portada", render: () => (
         <div className="flex h-full flex-col justify-center">
-          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{strategic ? `${cad.name} · ${cad.frequency}` : isWtm ? "Cierre de mes" : "Touchpoint semanal"}</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.2em] text-mint-light">{strategic ? `${cad.name} · ${cad.frequency}` : `${cad.name} · ${cad.long}`}</div>
           <h1 className="mt-3 text-5xl font-semibold leading-tight">{sessionTitle(session, s.userOf(session.participantId).name)}</h1>
           <div className="mt-3 text-lg text-white/60">{deck.leader.teamName ?? deck.leader.title} · {sessionDateLabel(session.scheduledAt)}</div>
           <div className="mt-10 flex flex-wrap gap-3">

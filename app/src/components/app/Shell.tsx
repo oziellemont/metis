@@ -5,13 +5,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import {
-  Home, CalendarClock, Gauge, Users, RotateCcw, Target, Building2, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight,
+  Home, CalendarClock, Gauge, Users, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, ArrowRight,
   Settings, ChevronRight, LifeBuoy, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
 import { useMetis } from "@/lib/store";
-import { MONTHS } from "@/lib/labels";
 import { GlobalSearch, useFocusFromHash } from "@/components/app/GlobalSearch";
 import { useAcademy } from "@/components/academy/AcademyProvider";
 import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
@@ -47,7 +46,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const config = sections.find((x) => x.key === "config");
 
   const searchPages = [
-    { href: "/academy", label: "mêtis Academy" },
+    { href: "/academy", label: "Academy" },
     ...(locked ? [] : sections.flatMap((sec) => sec.tabs.map((t) => ({
       href: t.href,
       label: t.href === "/config/estrategia" ? "MEGA y LAE (Estrategia)" : t.label,
@@ -116,14 +115,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const nav = (rail: boolean) => (
     <>
-      <TenantBadge rail={rail} />
       <GlideNav label="Secciones" active={activeHref}>
         {main.map((sec) => (
           <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
             active={current?.section.key === sec.key} badge={sectionBadge(sec)}
             badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
         ))}
-        <Btn rail={rail} href="/academy" label="mêtis Academy" icon={GraduationCap} active={onAcademy} />
+        <Btn rail={rail} href="/academy" label="Academy" icon={GraduationCap} active={onAcademy} />
       </GlideNav>
       {(config || s.isPlatformAdmin) && (
         <>
@@ -188,12 +186,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
           <div className="ml-auto flex items-center gap-2">
             <GlobalSearch pages={searchPages} />
-            <SelectMenu label="Mes" value={s.month} onChange={(v) => s.setMonth(v)} options={MONTHS.map((m, i) => ({ value: i + 1, label: `${m} ${s.year}` }))} />
             {s.saving && <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400"><Loader2 size={12} className="animate-spin" /> Guardando…</span>}
             {s.tenants.length > 1 ? (
               <SelectMenu className="hidden sm:block" label="Empresa" title="Cambiar de empresa" value={s.tenant.id} onChange={(v) => s.switchTenant(v)} options={s.tenants.map((t) => ({ value: t.id, label: t.name }))} />
             ) : (
-              <span className="hidden xl:inline text-sm font-medium px-2">{s.tenant.name}</span>
+              <span className="hidden sm:inline-flex max-w-[16rem] items-center rounded-full border border-slate-200 bg-white py-1.5 px-4 text-sm text-ink" title="Empresa"><span className="truncate">{s.tenant.name}</span></span>
             )}
             {!real && (
               <SelectMenu className="hidden sm:block" label="Ver como" title="Modo demo · ver como" value={s.currentUserId} onChange={(v) => s.setCurrentUser(v)} options={s.users.map((u) => ({ value: u.id, label: u.name }))} />
@@ -289,28 +286,6 @@ function RailTooltip() {
     <div role="tooltip" className={clsx("detail-fade pointer-events-none fixed z-[80] whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg", tip.side ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full")}
       style={{ left: tip.x, top: tip.y }}>
       {tip.text}
-    </div>
-  );
-}
-
-/** Identidad del portal: nombre (y logo/color si los tiene) de la empresa activa. */
-function TenantBadge({ rail }: { rail: boolean }) {
-  const s = useMetis();
-  const color = s.tenant.brandColor || "#4F3FE0";
-  const mark = s.tenant.logoUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={s.tenant.logoUrl} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
-  ) : (
-    <span className="h-8 w-8 rounded-lg grid place-items-center text-white" style={{ background: color }}><Building2 size={14} /></span>
-  );
-  if (rail) return <div className="mb-4 flex justify-center border-t border-white/10 pt-5" data-tip={s.tenant.name}>{mark}</div>;
-  return (
-    <div className="mb-4 flex items-center gap-3 border-t border-white/10 pt-5 px-1">
-      {mark}
-      <div className="min-w-0">
-        <div className="text-[14px] font-medium text-white truncate">{s.tenant.name}</div>
-        <div className="text-[11px] text-white/45">{s.mode === "supabase" ? "Portal de la empresa" : "Demo"}</div>
-      </div>
     </div>
   );
 }

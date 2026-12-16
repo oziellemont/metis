@@ -15,12 +15,14 @@ export default function Carga() {
   const me = s.userOf(s.currentUserId);
   const owned = useMemo(() => s.elementScopes.filter((es) => es.ownerUserId === me.id), [s.elementScopes, me.id]);
   const [selected, setSelected] = useState<string | null>(null);
-  const stateOf = (id: string) => dataState(s.results, id, s.year, s.month, periodOfEs(s.scorecardItems, id));
+  // el mes que se captura se elige aquí mismo (por defecto, el mes en curso)
+  const [month, setMonth] = useState(s.month);
+  const stateOf = (id: string) => dataState(s.results, id, s.year, month, periodOfEs(s.scorecardItems, id));
   const due = owned.filter((es) => { const st = stateOf(es.id); return st === "pending" || st === "stale"; });
   const active = owned.find((es) => es.id === selected) ?? due[0] ?? owned[0];
   const done = owned.filter((es) => stateOf(es.id) === "loaded").length;
   const na = owned.filter((es) => stateOf(es.id) === "na").length;
-  const deadline = loadDeadline(s.tenant.reminders, s.year, s.month);
+  const deadline = loadDeadline(s.tenant.reminders, s.year, month);
   const daysToClose = daysUntil(deadline, new Date());
   const deadlineLabel = deadline.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
   const subtitle = owned.length === 0 ? "No tienes datos asignados para cargar."
@@ -29,12 +31,14 @@ export default function Carga() {
   return (
     <>
       <PageHeader
-        title={`Carga de ${MONTHS[s.month - 1]}`}
+        title={`Carga de ${MONTHS[month - 1]}`}
         subtitle={subtitle}
         actions={due.length === 0 ? (owned.length > 0 ? <span className="chip border border-slate-200 bg-white text-ink"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
+          : month !== s.month ? <span className="chip bg-slate-100 text-slate-600">{plural(due.length, "pendiente")}</span>
           : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
-      {s.tenant.features?.periods && <PeriodBar />}
+      <MonthPicker month={month} current={s.month} onChange={setMonth} isDone={(m) => owned.length > 0 && owned.every((es) => { const st = dataState(s.results, es.id, s.year, m, periodOfEs(s.scorecardItems, es.id)); return st === "loaded" || st === "na"; })} />
+      {s.tenant.features?.periods && <PeriodBar month={month} />}
       {owned.length === 0 ? (
         <div className="card p-8 text-center text-slate-500">No eres {RESP.owner.name} de ningún elemento. Los {RESP.contributor.plural} no capturan: su scorecard se actualiza solo.</div>
       ) : (
@@ -43,7 +47,7 @@ export default function Carga() {
             {owned.map((es) => {
               const el = s.elementOf(es.elementId);
               const sc = s.scopeOf(es.scopeId);
-              const r = s.results.find((x) => x.elementScopeId === es.id && x.month === s.month && x.year === s.year);
+              const r = s.results.find((x) => x.elementScopeId === es.id && x.month === month && x.year === s.year);
               const ownerItem = s.scorecardItems.find((i) => i.elementScopeId === es.id && i.responsibility === "owner");
               const t = ownerItem ? traffic(r?.value ?? null, ownerItem.targets, el.direction) : "pending";
               const st = stateOf(es.id);
@@ -60,20 +64,20 @@ export default function Carga() {
               );
             })}
           </div>
-          <div className="lg:col-span-3">{active && <LoadPanel key={active.id + s.month} esId={active.id} />}</div>
+          <div className="lg:col-span-3">{active && <LoadPanel key={active.id + month} esId={active.id} month={month} />}</div>
         </div>
       )}
     </>
   );
 }
 
-function LoadPanel({ esId }: { esId: string }) {
+function LoadPanel({ esId, month }: { esId: string; month: number }) {
   const s = useMetis();
   const es = s.esOf(esId);
   const el = s.elementOf(es.elementId);
   const sc = s.scopeOf(es.scopeId);
   const lae = s.laeOf(el.laeId);
-  const existing = s.results.find((r) => r.elementScopeId === es.id && r.month === s.month && r.year === s.year);
+  const existing = s.results.find((r) => r.elementScopeId === es.id && r.month === month && r.year === s.year);
   const ownerItem = s.scorecardItems.find((i) => i.elementScopeId === es.id && i.responsibility === "owner");
   const targets = ownerItem?.targets ?? { min: 0, sat: 0, out: 0 };
   const [value, setValue] = useState<string>(existing?.value?.toString() ?? "");
@@ -81,8 +85,8 @@ function LoadPanel({ esId }: { esId: string }) {
   const [saved, setSaved] = useState<null | number>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
   const periodsOn = !!s.tenant.features?.periods;
-  const closed = periodsOn && periodStatus(s.periodEvents, s.year, s.month).closed;
-  const changes = periodsOn ? historyFor(s.resultHistory, es.id, s.year, s.month) : [];
+  const closed = periodsOn && periodStatus(s.periodEvents, s.year, month).closed;
+  const changes = periodsOn ? historyFor(s.resultHistory, es.id, s.year, month) : [];
 
   const num = value === "" ? null : Number(value);
   const t = traffic(num, targets, el.direction);
@@ -92,7 +96,7 @@ function LoadPanel({ esId }: { esId: string }) {
 
   const save = () => {
     if (num === null || Number.isNaN(num) || closed) return;
-    const r = s.saveResult(es.id, s.month, num, log || undefined);
+    const r = s.saveResult(es.id, month, num, log || undefined);
     if (r.blocked) { setBlocked(r.blocked); return; }
     setBlocked(null);
     setSaved(r.affected.length);
@@ -113,7 +117,7 @@ function LoadPanel({ esId }: { esId: string }) {
 
       <div className="mt-6 grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="label">Valor real · {MONTHS[s.month - 1]} ({el.unit})</label>
+          <label className="label">Valor real · {MONTHS[month - 1]} ({el.unit})</label>
           <div className="flex items-center gap-3">
             <input type="number" step="any" className="input !text-2xl !font-semibold !py-3 disabled:bg-slate-50 disabled:text-slate-500" disabled={closed} value={value} onChange={(e) => setValue(e.target.value)} placeholder="0" />
           </div>
@@ -170,7 +174,7 @@ function LoadPanel({ esId }: { esId: string }) {
 
       {periodsOn && (
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><History size={13} /> Cambios de {MONTHS[s.month - 1]}</div>
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><History size={13} /> Cambios de {MONTHS[month - 1]}</div>
           {changes.length === 0 ? (
             <p className="text-xs text-slate-400">Sin cambios registrados este mes. Cada captura o corrección queda aquí con quién la hizo y cuándo.</p>
           ) : (
@@ -189,6 +193,29 @@ function LoadPanel({ esId }: { esId: string }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Meses del año para capturar o corregir cualquiera sin salir de la página. */
+function MonthPicker({ month, current, onChange, isDone }: { month: number; current: number; onChange: (m: number) => void; isDone: (m: number) => boolean }) {
+  return (
+    <div className="mb-5 -mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+      <div role="tablist" aria-label="Mes que capturas" className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1">
+        {MONTHS_SHORT.map((m, i) => {
+          const n = i + 1;
+          const on = n === month;
+          const future = n > current;
+          return (
+            <button key={m} role="tab" aria-selected={on} onClick={() => onChange(n)} title={`${MONTHS[i]}${n === current ? " · mes en curso" : ""}${isDone(n) ? " · completo" : ""}`}
+              className={clsx("relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                on ? "bg-ink text-white" : future ? "text-slate-300 hover:bg-slate-50" : "text-slate-600 hover:bg-slate-100")}>
+              {m}
+              {n === current && !on && <span aria-hidden className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-indigo" />}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
