@@ -122,8 +122,8 @@ export function WtwDeck({ session, onExit }: { session: Session; onExit: (finish
       ),
     });
 
-    data.people.forEach((p, k) => {
-      list.push({ key: `p-${p.user.id}`, label: p.user.name.split(" ")[0], tone: "white", render: () => <PersonSlide p={p} n={k + 1} total={data.people.length} session={session} people={deck.people} fresh={deck.fresh.filter((c) => c.ownerId === p.user.id || c.requestedBy === p.user.id)} /> });
+    data.people.forEach((p) => {
+      list.push({ key: `p-${p.user.id}`, label: p.user.name.split(" ")[0], tone: "white", render: () => <PersonSlide p={p} session={session} people={deck.people} fresh={deck.fresh.filter((c) => c.ownerId === p.user.id || c.requestedBy === p.user.id)} /> });
     });
 
     list.push({
@@ -246,8 +246,8 @@ export function WtwDeck({ session, onExit }: { session: Session; onExit: (finish
 }
 
 /** Lámina de un colaborador: banda morada con su identidad y tres columnas de compromisos. */
-function PersonSlide({ p, n, total, session, people, fresh }: {
-  p: WtwPerson & { user: User }; n: number; total: number; session: Session; people: User[]; fresh: Commitment[];
+function PersonSlide({ p, session, people, fresh }: {
+  p: WtwPerson & { user: User }; session: Session; people: User[]; fresh: Commitment[];
 }) {
   const s = useMetis();
   const [adding, setAdding] = useState(false);
@@ -259,8 +259,7 @@ function PersonSlide({ p, n, total, session, people, fresh }: {
       <aside className="relative overflow-hidden rounded-3xl bg-[#2A1F86] p-6 text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(109,93,246,.6),transparent_65%)]" />
         <div className="relative">
-          <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/60">Colaborador {n} de {total}</div>
-          <Avatar initials={p.user.initials} size="lg" className="mt-6 !h-16 !w-16 !bg-white !text-xl !text-indigo" />
+          <Avatar initials={p.user.initials} size="lg" className="!h-16 !w-16 !bg-white !text-xl !text-indigo" />
           <h2 className="mt-4 text-2xl font-semibold leading-tight">{p.user.name}</h2>
           <div className="mt-1 text-sm text-white/65">{p.user.title}</div>
           <dl className="mt-8 space-y-3 border-t border-white/15 pt-5 text-sm">
