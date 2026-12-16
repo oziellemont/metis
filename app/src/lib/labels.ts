@@ -25,19 +25,20 @@ export const PERIOD: Record<Period, string> = {
   annual: "Anual",
 };
 
-export const STATUS: Record<ScorecardStatus, { label: string; tone: string }> = {
-  draft: { label: "Borrador", tone: "bg-slate-100 text-slate-700" },
-  submitted: { label: "Enviado a jefe", tone: "bg-sky-soft text-sky" },
-  approved: { label: "Aprobado", tone: "bg-mint-soft text-sob" },
-  changes_requested: { label: "Ajustes solicitados", tone: "bg-amber-soft text-amber" },
-  rejected: { label: "Denegado", tone: "bg-coral-soft text-coral" },
+export const STATUS: Record<ScorecardStatus, { label: string; tone: string; dot: string }> = {
+  draft: { label: "Borrador", tone: "border-slate-200 bg-white text-slate-600", dot: "bg-slate-300" },
+  submitted: { label: "Enviado a jefe", tone: "border-slate-200 bg-white text-ink", dot: "bg-indigo" },
+  approved: { label: "Aprobado", tone: "border-slate-200 bg-white text-ink", dot: "bg-ink" },
+  changes_requested: { label: "Ajustes solicitados", tone: "border-slate-200 bg-white text-ink", dot: "bg-amber" },
+  rejected: { label: "Denegado", tone: "border-slate-200 bg-white text-ink", dot: "bg-coral" },
 };
 
+/** Semáforo sobrio: texto en tinta y sólo un punto de color (sin fondos de colores). */
 export const TRAFFIC: Record<Traffic, { label: string; bg: string; text: string; dot: string }> = {
-  outstanding: { label: "Sobresaliente", bg: "bg-mint-soft", text: "text-sob", dot: "bg-sob" },
-  satisfactory: { label: "Satisfactorio", bg: "bg-mint-soft", text: "text-sat", dot: "bg-sat" },
-  minimum: { label: "Mínimo", bg: "bg-amber-soft", text: "text-amber", dot: "bg-min" },
-  pending: { label: "Sin dato", bg: "bg-slate-100", text: "text-slate-500", dot: "bg-slate-300" },
+  outstanding: { label: "Sobresaliente", bg: "bg-slate-50", text: "text-ink", dot: "bg-sob" },
+  satisfactory: { label: "Satisfactorio", bg: "bg-slate-50", text: "text-ink", dot: "bg-sat" },
+  minimum: { label: "Mínimo", bg: "bg-slate-50", text: "text-ink", dot: "bg-min" },
+  pending: { label: "Sin dato", bg: "bg-slate-50", text: "text-slate-500", dot: "bg-slate-300" },
 };
 
 export const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];

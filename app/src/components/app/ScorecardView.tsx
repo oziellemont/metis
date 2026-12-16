@@ -1,9 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
+import { AvatarGroup, Backdrop, type Person } from "@/components/ui/motion";
 import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { Avatar, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
+import { PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
 import { DATA_STATE_UI, dataState } from "@/lib/domain/dataState";
@@ -70,11 +71,11 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {steps.map((st, i) => (
               <div key={st.key} className="flex items-center gap-2 sm:flex-1">
-                <div className={clsx("flex items-center gap-1.5 text-sm", st.done ? "text-sob font-medium" : "text-slate-400")}>
-                  <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-mint text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
+                <div className={clsx("flex items-center gap-1.5 text-sm", st.done ? "text-ink font-medium" : "text-slate-400")}>
+                  <span className={clsx("h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px]", st.done ? "bg-ink text-white" : "bg-slate-100")}>{st.done ? <Check size={12} /> : i + 1}</span>
                   {st.label}
                 </div>
-                {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-mint" : "bg-slate-200")} />}
+                {i < steps.length - 1 && <div className={clsx("hidden sm:block h-px flex-1", st.done && steps[i + 1].done ? "bg-ink" : "bg-slate-200")} />}
               </div>
             ))}
             <span className="hidden sm:inline-flex"><StatusChip s={sc.status} /></span>
@@ -86,13 +87,13 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-medium text-slate-500">Ponderación total · {MONTHS_SHORT[s.month - 1]}</div>
-            <div className={clsx("text-xl font-semibold", total === 100 ? "text-sob" : "text-coral")}>{total}% {total === 100 ? "✓" : ""}</div>
+            <div className={clsx("text-xl font-semibold", total === 100 ? "text-ink" : "text-coral")}>{total}% {total === 100 ? "✓" : ""}</div>
           </div>
           <div className="mt-1 text-xs text-slate-400">{items.length} elementos · {kpis} KPIs · {items.length - kpis} proyectos · {owned} como {RESP.owner.code}</div>
           {badMonths.length > 0 && <div className="mt-2 text-xs text-coral">No suma 100% en: {badMonths.map((m) => MONTHS_SHORT[m - 1]).join(", ")}</div>}
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-xs text-slate-500">Cumplimiento ponderado</span>
-            <span className={clsx("text-xl font-semibold", att.value === null ? "text-slate-300" : att.value >= 100 ? "text-sob" : att.value >= 90 ? "text-amber" : "text-coral")}>{att.value ?? "—"}{att.value !== null && "%"}</span>
+            <span className={clsx("text-xl font-semibold", att.value === null ? "text-slate-300" : att.value >= 100 ? "text-ink" : att.value >= 90 ? "text-amber" : "text-coral")}>{att.value ?? "—"}{att.value !== null && "%"}</span>
           </div>
         </div>
       </div>
@@ -131,16 +132,27 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                   <td className="td text-right font-medium tabular-nums">{weightFor(it, s.month)}%</td>
                   <td className="td"><RespChip r={it.responsibility} /></td>
                   <td className="td whitespace-nowrap tabular-nums text-slate-600">
-                    <span className="text-min">{s.fmt(it.targets.min, el)}</span> · <span className="text-sat">{s.fmt(it.targets.sat, el)}</span> · <span className="text-sob">{s.fmt(it.targets.out, el)}</span>
+                    <span className="text-slate-400">{s.fmt(it.targets.min, el)}</span> · <span className="text-slate-600">{s.fmt(it.targets.sat, el)}</span> · <span className="text-ink">{s.fmt(it.targets.out, el)}</span>
                   </td>
                   <td className="td whitespace-nowrap">{st === "loaded"
                     ? <div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact /></div>
                     : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</td>
                   <td className="td"><Sparkline values={series} targets={it.targets} dir={el.direction} /></td>
                   <td className="td">
-                    {it.responsibility === "owner" ? <span className="text-xs text-slate-500">Tú capturas</span> : (
-                      <div className="flex items-center gap-2"><Avatar initials={owner.initials} size="sm" /><div className="text-xs leading-tight"><div className="font-medium">{owner.name}</div><div className="text-slate-400">{RESP.owner.code}</div></div></div>
-                    )}
+                    {(() => {
+                      // quién comparte este KPI: el Owner primero y después quienes contribuyen
+                      const crew: Person[] = [{ id: owner.id, name: owner.name + (owner.id === userId ? " (tú)" : ""), initials: owner.initials, role: RESP.owner.code }];
+                      s.scorecardItems.filter((x) => x.elementScopeId === es.id && x.responsibility === "contributor").forEach((x) => {
+                        const u = s.userOf(s.scorecardOf(x.scorecardId).userId);
+                        if (u.id && !crew.some((c) => c.id === u.id)) crew.push({ id: u.id, name: u.name + (u.id === userId ? " (tú)" : ""), initials: u.initials, role: RESP.contributor.code });
+                      });
+                      return (
+                        <div className="flex items-center gap-2.5">
+                          <AvatarGroup people={crew.filter((c) => c.id)} max={4} />
+                          <span className="whitespace-nowrap text-xs text-slate-500">{it.responsibility === "owner" ? "Tú capturas" : `Captura ${owner.name.split(" ")[0]}`}</span>
+                        </div>
+                      );
+                    })()}
                   </td>
                   {editable && <td className="td"><div className="flex gap-1"><button className="p-1 text-slate-400 hover:text-indigo" onClick={() => setEditing(it)}><Pencil size={14} /></button><button className="p-1 text-slate-400 hover:text-coral" onClick={() => s.removeItem(it.id)}><Trash2 size={14} /></button></div></td>}
                 </tr>
@@ -164,7 +176,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
             <div className="text-sm font-medium mb-2">Revisión del jefe</div>
             <textarea className="input" rows={2} placeholder="Nota para el colaborador (opcional en aprobación, requerida para ajustes)" value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="mt-3 flex gap-2">
-              <button className="btn-mint" onClick={() => { s.transition(sc.id, "approved", s.currentUserId, note || undefined); setNote(""); }}><Check size={14} /> Aprobar</button>
+              <button className="btn-primary" onClick={() => { s.transition(sc.id, "approved", s.currentUserId, note || undefined); setNote(""); }}><Check size={14} /> Aprobar</button>
               <button className="btn-ghost" disabled={!note} onClick={() => { s.transition(sc.id, "changes_requested", s.currentUserId, note); setNote(""); }}>Solicitar ajustes</button>
               <button className="btn-ghost text-coral" disabled={!note} onClick={() => { s.transition(sc.id, "rejected", s.currentUserId, note); setNote(""); }}><X size={14} /> Denegar</button>
             </div>
@@ -223,7 +235,7 @@ function MonthlyWeights({ items, editable, onClose }: { items: ScorecardItem[]; 
           })}
           <tr className="font-semibold">
             <td className="td">Total</td>
-            {MONTHS_SHORT.map((_, m) => { const t = totalWeight(items, m + 1); return <td key={m} className={clsx("td text-right tabular-nums", t === 100 ? "text-sob" : "text-coral")}>{t}</td>; })}
+            {MONTHS_SHORT.map((_, m) => { const t = totalWeight(items, m + 1); return <td key={m} className={clsx("td text-right tabular-nums", t === 100 ? "text-ink" : "text-coral")}>{t}</td>; })}
           </tr>
         </tbody>
       </table>
@@ -254,8 +266,8 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
   };
 
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{item ? "Editar elemento" : "Agregar elemento"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <label className="label">Elemento y alcance (del catálogo)</label>
         <select className="input" value={esId} onChange={(e) => { setEsId(e.target.value); const oi = s.scorecardItems.find((i) => i.elementScopeId === e.target.value && i.responsibility === "owner"); if (oi) setT(oi.targets); }} disabled={!!item}>
@@ -280,7 +292,7 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
         {resp === "contributor" && ownerItem && <p className="text-xs text-slate-400 mt-2">Las metas se heredan del {RESP.owner.code}.</p>}
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!es} onClick={save}>Guardar</button></div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

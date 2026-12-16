@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { ArrowLeft, CalendarClock, CheckCircle2, Copy, ListChecks, MapPin, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
@@ -88,7 +89,7 @@ export function RvView({ session }: { session: Session }) {
       {closed ? (
         <div className="card mb-5 p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-mint" /> Sesión cerrada{session.closedAt ? ` · ${sessionDateLabel(session.closedAt).split(" · ")[0]}` : ""}</div>
+            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} className="text-ink" /> Sesión cerrada{session.closedAt ? ` · ${sessionDateLabel(session.closedAt).split(" · ")[0]}` : ""}</div>
             <button className="btn-ghost !py-1.5 text-xs" onClick={copyMinutes}><Copy size={13} /> {copied ? "¡Copiada!" : "Copiar minuta"}</button>
           </div>
           {session.summary ? <p className="text-sm text-slate-600">{session.summary}</p> : <p className="text-sm text-slate-400">Sin resumen.</p>}
@@ -116,8 +117,8 @@ export function RvView({ session }: { session: Session }) {
                   return (
                     <li key={g.label}>
                       <button type="button" disabled={closed} onClick={() => setDone((d) => (on ? d.filter((x) => x !== i) : [...d, i]))}
-                        className={clsx("flex w-full gap-3 rounded-xl p-2.5 text-left transition", on ? "bg-mint-soft/60" : "hover:bg-slate-50")}>
-                        <span className={clsx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold", on ? "bg-mint text-white" : "bg-indigo-soft text-indigo")}>{on ? "✓" : i + 1}</span>
+                        className={clsx("flex w-full gap-3 rounded-xl p-2.5 text-left transition", on ? "bg-slate-100" : "hover:bg-slate-50")}>
+                        <span className={clsx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold", on ? "bg-ink text-white" : "bg-indigo-soft text-indigo")}>{on ? "✓" : i + 1}</span>
                         <span className="min-w-0">
                           <span className="block text-sm font-medium">{g.label} <span className="font-normal text-slate-400">· {g.minutes} min</span></span>
                           <span className="block text-xs leading-relaxed text-slate-500">{g.example}</span>
@@ -213,8 +214,8 @@ function RescheduleDialog({ session, onClose }: { session: Session; onClose: () 
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/40 p-4 backdrop-blur-sm" onMouseDown={onClose}>
-      <div className="card academy-in w-full max-w-md p-6" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Cambiar fecha">
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6" role="dialog" aria-label="Cambiar fecha">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Cambiar fecha</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Cerrar"><X size={18} /></button>
@@ -229,6 +230,6 @@ function RescheduleDialog({ session, onClose }: { session: Session; onClose: () 
           <button className="btn-primary" onClick={save} disabled={!when}>Guardar</button>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }

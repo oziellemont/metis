@@ -31,8 +31,8 @@ export default function Reportes() {
               <tr key={u.id}>
                 <td className="td"><div className="flex items-center gap-2"><Avatar initials={u.initials} size="sm" /><div><div className="font-medium text-sm">{u.name}</div><div className="text-[11px] text-slate-400">{u.title}</div></div></div></td>
                 <td className="td">{sc ? <StatusChip s={sc.status} /> : <span className="text-xs text-slate-400">—</span>}</td>
-                {months.map((v, i) => <td key={i} className={clsx("td text-right tabular-nums text-sm", v === null ? "text-slate-300" : v >= 100 ? "text-sob" : v >= 90 ? "text-amber" : "text-coral")}>{v ?? "·"}</td>)}
-                <td className={clsx("td text-right font-semibold tabular-nums", ytd === null ? "text-slate-300" : ytd >= 100 ? "text-sob" : ytd >= 90 ? "text-amber" : "text-coral")}>{ytd ?? "—"}</td>
+                {months.map((v, i) => <td key={i} className={clsx("td text-right tabular-nums text-sm", v === null ? "text-slate-300" : v >= 100 ? "text-ink" : v >= 90 ? "text-amber" : "text-coral")}>{v ?? "·"}</td>)}
+                <td className={clsx("td text-right font-semibold tabular-nums", ytd === null ? "text-slate-300" : ytd >= 100 ? "text-ink" : ytd >= 90 ? "text-amber" : "text-coral")}>{ytd ?? "—"}</td>
               </tr>
             ))}
           </tbody>

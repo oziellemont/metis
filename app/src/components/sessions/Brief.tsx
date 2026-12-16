@@ -16,7 +16,7 @@ import { dueLabel } from "@/lib/sessions/logic";
 const DOT: Record<Traffic, string> = { outstanding: "bg-sob", satisfactory: "bg-sat", minimum: "bg-min", pending: "bg-slate-300" };
 
 function TrendIcon({ t, dark }: { t: Trend; dark?: boolean }) {
-  if (t === "up") return <ArrowUpRight size={14} className={dark ? "text-mint-light" : "text-sob"} aria-label="Mejora" />;
+  if (t === "up") return <ArrowUpRight size={14} className={dark ? "text-mint-light" : "text-ink"} aria-label="Mejora" />;
   if (t === "down") return <ArrowDownRight size={14} className={dark ? "text-[#FF9AA0]" : "text-coral"} aria-label="Empeora" />;
   if (t === "flat") return <Minus size={14} className={dark ? "text-white/40" : "text-slate-400"} aria-label="Sin cambio" />;
   return <span className={clsx("text-[10px]", dark ? "text-white/30" : "text-slate-300")}>—</span>;

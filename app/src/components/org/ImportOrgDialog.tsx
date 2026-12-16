@@ -4,6 +4,7 @@
  */
 import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
+import { Backdrop, ToggleBar } from "@/components/ui/motion";
 import { AlertTriangle, CheckCircle2, ChevronRight, Download, FileSpreadsheet, Loader2, Mail, RefreshCw, Upload, UserPlus, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { checkOrg, parseCsv, rowsFromTable, toImportPayload, type CheckedRow, type OrgCheck } from "@/lib/org/import";
@@ -82,8 +83,8 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
   }, [check]);
 
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={step === "saving" ? undefined : onClose}>
-      <div className="card w-full max-w-3xl max-h-[92vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={step === "saving" ? undefined : onClose}>
+      <div className="card w-full max-w-3xl max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <div>
             <h3 className="font-semibold flex items-center gap-2"><FileSpreadsheet size={17} className="text-indigo" /> Importar organigrama</h3>
@@ -129,11 +130,7 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
               </div>
               {check.general.map((g) => <p key={g} className="mt-3 text-xs text-amber flex items-start gap-1.5"><AlertTriangle size={13} className="mt-0.5 shrink-0" /> {g}</p>)}
 
-              <div className="mt-4 inline-flex rounded-xl bg-slate-50 p-1 ring-1 ring-slate-100">
-                {([["tree", `Organigrama (${counts.ok})`], ["issues", `Revisar (${counts.bad + counts.warn})`]] as const).map(([k, l]) => (
-                  <button key={k} onClick={() => setTab(k)} className={clsx("rounded-lg px-3 py-1.5 text-sm transition", tab === k ? "bg-indigo text-white font-medium" : "text-slate-500 hover:text-ink")}>{l}</button>
-                ))}
-              </div>
+              <ToggleBar className="mt-4" size="sm" label="Vista previa" value={tab} onChange={setTab} options={[{ value: "tree", label: `Organigrama (${counts.ok})` }, { value: "issues", label: `Revisar (${counts.bad + counts.warn})` }]} />
 
               <div className="mt-3 rounded-xl ring-1 ring-slate-100 max-h-[44vh] overflow-y-auto">
                 {tab === "tree" ? (
@@ -212,7 +209,7 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

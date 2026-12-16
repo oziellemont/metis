@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import {
@@ -18,6 +18,7 @@ import { HelpGuide, openHelp } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
 import { activeTab, visibleSections, type NavSection, type NavTab, type SectionKey } from "@/lib/nav/sections";
 import { SectionTabs } from "@/components/app/SectionTabs";
+import { CrossIcon, SelectMenu, useRubberBand } from "@/components/ui/motion";
 
 /** Ícono de cada sección del menú lateral. */
 const ICON: Record<SectionKey, React.ElementType> = {
@@ -98,10 +99,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       );
     }
     return (
-      <Link href={href} aria-current={active ? "page" : undefined} aria-label={rail ? label : undefined} data-tip={rail ? label : undefined}
-        className={clsx(base, active ? "bg-white/[0.12] text-white font-medium" : "text-white/60 hover:bg-white/[0.06] hover:text-white")}>
-        {active && !rail && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-mint" />}
-        <Icon size={17} strokeWidth={active ? 2 : 1.6} className={clsx("shrink-0", active && "text-mint")} />
+      <Link href={href} data-nav={href} aria-current={active ? "page" : undefined} aria-label={rail ? label : undefined} data-tip={rail ? label : undefined}
+        className={clsx(base, "z-10", active ? "text-white font-medium" : "text-white/55 hover:text-white")}>
+        <Icon size={17} strokeWidth={active ? 2 : 1.6} className="shrink-0" />
         {!rail && <span className="truncate">{label}</span>}
         {badge > 0 && (rail
           ? <span aria-hidden className={clsx("absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-[#0E1030]", badgeTone)} />
@@ -110,24 +110,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
     );
   };
 
+  // opción activa del menú lateral (sobre ella se desliza la cápsula)
+  const onConsola = path === "/consola" || path.startsWith("/consola/");
+  const activeHref = onAcademy ? "/academy" : onConsola ? "/consola" : current ? current.section.tabs[0].href : null;
+
   const nav = (rail: boolean) => (
     <>
       <TenantBadge rail={rail} />
-      <AcademyNav rail={rail} />
-      <nav className="space-y-1" aria-label="Secciones">
+      <GlideNav label="Secciones" active={activeHref}>
         {main.map((sec) => (
           <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
             active={current?.section.key === sec.key} badge={sectionBadge(sec)}
             badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
         ))}
-      </nav>
+        <Btn rail={rail} href="/academy" label="mêtis Academy" icon={GraduationCap} active={onAcademy} />
+      </GlideNav>
       {(config || s.isPlatformAdmin) && (
         <>
           <div className={clsx("my-5 border-t border-white/10", rail ? "mx-2" : "mx-3.5")} />
-          <nav className="space-y-1" aria-label="Administración">
+          <GlideNav label="Administración" active={activeHref}>
             {config && <Btn rail={rail} href={config.tabs[0].href} label={config.label} icon={Settings} active={current?.section.key === "config"} />}
-            {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={path === "/consola" || path.startsWith("/consola/")} />}
-          </nav>
+            {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={onConsola} />}
+          </GlideNav>
         </>
       )}
       <div className="mt-auto pt-8">
@@ -148,13 +152,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 
   const showTabs = !locked && !!current && current.section.tabs.length > 1;
+  const mainRef = useRef<HTMLElement>(null);
+  useRubberBand(mainRef);
 
   return (
-    <div className="plataforma min-h-screen flex">
+    <div className="plataforma min-h-screen">
+    <div className="stage-root flex min-h-screen">
       <aside className={clsx("nav-rail no-print hidden md:block shrink-0", compact ? "w-[4.75rem]" : "w-[17rem]")}>
         <div className="sticky top-0 h-screen"><SideNav rail={compact} onToggle={toggleCompact}>{nav(compact)}</SideNav></div>
       </aside>
-      <RailTooltip />
 
       {menu && (
         <div className="no-print md:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menú">
@@ -167,7 +173,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200/70 bg-[#F7F7FB]/85 backdrop-blur px-4 md:px-8 py-3">
-          <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-200/60" aria-label="Abrir menú" aria-expanded={menu}><Menu size={20} /></button>
+          <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-200/60" aria-label="Abrir menú" aria-expanded={menu}><CrossIcon on={menu} a={<Menu size={20} />} b={<X size={20} />} /></button>
           <Link href="/inicio" className="md:hidden flex items-center" aria-label="Ir a inicio"><Logo variant="icon" height={26} /></Link>
           {current && !locked && (
             <div className="hidden md:flex min-w-0 items-center gap-1.5 text-sm">
@@ -182,21 +188,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
           <div className="ml-auto flex items-center gap-2">
             <GlobalSearch pages={searchPages} />
-            <select className="input !w-auto !py-1.5 !rounded-full !pl-4 bg-white" value={s.month} onChange={(e) => s.setMonth(Number(e.target.value))} aria-label="Mes">
-              {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m} {s.year}</option>)}
-            </select>
+            <SelectMenu label="Mes" value={s.month} onChange={(v) => s.setMonth(v)} options={MONTHS.map((m, i) => ({ value: i + 1, label: `${m} ${s.year}` }))} />
             {s.saving && <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400"><Loader2 size={12} className="animate-spin" /> Guardando…</span>}
             {s.tenants.length > 1 ? (
-              <select className="input !w-auto !py-1.5 !rounded-full !pl-4 hidden sm:block font-medium bg-white" value={s.tenant.id} onChange={(e) => s.switchTenant(e.target.value)} aria-label="Empresa" title="Cambiar de empresa">
-                {s.tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
+              <SelectMenu className="hidden sm:block" label="Empresa" title="Cambiar de empresa" value={s.tenant.id} onChange={(v) => s.switchTenant(v)} options={s.tenants.map((t) => ({ value: t.id, label: t.name }))} />
             ) : (
               <span className="hidden xl:inline text-sm font-medium px-2">{s.tenant.name}</span>
             )}
             {!real && (
-              <select className="input !w-auto !py-1.5 !rounded-full !pl-4 hidden sm:block bg-white" value={s.currentUserId} onChange={(e) => s.setCurrentUser(e.target.value)} aria-label="Ver como" title="Modo demo · ver como">
-                {s.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
+              <SelectMenu className="hidden sm:block" label="Ver como" title="Modo demo · ver como" value={s.currentUserId} onChange={(v) => s.setCurrentUser(v)} options={s.users.map((u) => ({ value: u.id, label: u.name }))} />
             )}
             <span title={`${me.name}${me.email ? ` · ${me.email}` : ""}`}><Avatar initials={me.initials} /></span>
           </div>
@@ -216,7 +216,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button onClick={s.clearSyncError} className="ml-auto p-0.5 hover:opacity-70" aria-label="Cerrar"><X size={14} /></button>
           </div>
         )}
-        <main className="flex-1 px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-24 max-w-[1400px] w-full mx-auto">
+        <main ref={mainRef} className="flex-1 px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-24 max-w-[1400px] w-full mx-auto">
           {locked && !onAcademy ? null : (
             <>
               {showTabs && current && (
@@ -229,20 +229,55 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
         </main>
       </div>
+    </div>
+      <RailTooltip />
+      <div id="metis-layer" />
       <HelpGuide />
     </div>
   );
 }
 
+/**
+ * Grupo del menú lateral con una cápsula que se desliza hasta la opción activa
+ * (la misma idea que las pestañas de cada sección, en versión noche).
+ */
+function GlideNav({ label, active, children }: { label: string; active: string | null; children: React.ReactNode }) {
+  const wrap = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ y: number; x: number; w: number; h: number } | null>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const update = () => {
+      const el = active ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(active)}"]`) : null;
+      setPill(el ? { y: el.offsetTop, x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight } : null);
+    };
+    update();
+    const t = requestAnimationFrame(() => setReady(true));
+    const ro = new ResizeObserver(update);
+    if (wrap.current) ro.observe(wrap.current);
+    return () => { cancelAnimationFrame(t); ro.disconnect(); };
+  }, [active]);
+  return (
+    <nav ref={wrap} className="relative space-y-1" aria-label={label}>
+      {pill && (
+        <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] ring-1 ring-white/[0.06]", ready && "nav-glide")}
+          style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }} />
+      )}
+      {children}
+    </nav>
+  );
+}
+
 /** Etiqueta flotante para los íconos del menú compacto (cualquier elemento con data-tip). */
 function RailTooltip() {
-  const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [tip, setTip] = useState<{ text: string; x: number; y: number; side: boolean } | null>(null);
   useEffect(() => {
     const over = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.("[data-tip]") as HTMLElement | null;
       if (!el) { setTip(null); return; }
       const r = el.getBoundingClientRect();
-      setTip({ text: el.dataset.tip || "", x: r.right + 10, y: r.top + r.height / 2 });
+      // en el menú lateral la etiqueta sale a la derecha; en el resto, arriba y centrada
+      const side = !!el.closest("aside");
+      setTip(side ? { text: el.dataset.tip || "", x: r.right + 10, y: r.top + r.height / 2, side } : { text: el.dataset.tip || "", x: r.left + r.width / 2, y: r.top - 8, side });
     };
     const hide = () => setTip(null);
     document.addEventListener("mouseover", over);
@@ -251,43 +286,10 @@ function RailTooltip() {
   }, []);
   if (!tip) return null;
   return (
-    <div role="tooltip" className="detail-fade pointer-events-none fixed z-[70] -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
+    <div role="tooltip" className={clsx("detail-fade pointer-events-none fixed z-[80] whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg", tip.side ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full")}
       style={{ left: tip.x, top: tip.y }}>
       {tip.text}
     </div>
-  );
-}
-
-/** Acceso a mêtis Academy, siempre arriba del menú, con el avance del usuario. */
-function AcademyNav({ rail }: { rail: boolean }) {
-  const path = usePathname();
-  const a = useAcademy();
-  const active = path === "/academy" || path.startsWith("/academy/");
-  const pct = Math.round((a.done / a.total) * 100);
-  if (rail) {
-    const C = 2 * Math.PI * 17;
-    return (
-      <Link href="/academy" aria-label="mêtis Academy" data-tip={`mêtis Academy · ${a.finished ? "Listo" : `${a.done}/${a.total}`}`}
-        className={clsx("relative mx-auto mb-6 grid h-11 w-11 place-items-center rounded-full transition-colors", active ? "bg-white/[0.12]" : "hover:bg-white/[0.06]")}>
-        <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-          <circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2.5" />
-          <circle cx="20" cy="20" r="17" fill="none" stroke="#2EE6A8" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - (a.finished ? 1 : pct / 100))} />
-        </svg>
-        <GraduationCap size={16} className="text-mint" />
-      </Link>
-    );
-  }
-  return (
-    <Link href="/academy" aria-current={active ? "page" : undefined} className={clsx("mb-6 block rounded-2xl border px-3.5 py-3 transition-colors",
-      active ? "border-white/25 bg-white/[0.12]" : "border-white/10 hover:border-white/25 hover:bg-white/[0.05]")}>
-      <div className="flex items-center gap-2.5 text-[14px] font-medium text-white">
-        <GraduationCap size={16} className="text-mint shrink-0" /> mêtis Academy
-        {a.finished ? <span className="ml-auto text-[11px] font-medium text-mint">Listo</span> : <span className="ml-auto text-[11px] font-medium text-white/60 tabular-nums">{a.done}/{a.total}</span>}
-      </div>
-      {!a.finished && (
-        <div className="mt-2.5 h-[3px] rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-mint transition-all" style={{ width: `${pct}%` }} /></div>
-      )}
-    </Link>
   );
 }
 
@@ -330,7 +332,7 @@ function SideNav({ children, onClose, rail, onToggle }: { children: React.ReactN
           <button onClick={onToggle} data-tip={rail ? "Expandir menú (Ctrl B)" : undefined} title={rail ? undefined : "Contraer menú (Ctrl B)"}
             aria-label={rail ? "Expandir menú" : "Contraer menú"}
             className="grid h-8 w-8 place-items-center rounded-full text-white/55 hover:bg-white/10 hover:text-white">
-            {rail ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            <CrossIcon on={rail} a={<PanelLeftClose size={17} />} b={<PanelLeftOpen size={17} />} />
           </button>
         )}
         {onClose && <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label="Cerrar menú"><X size={18} /></button>}

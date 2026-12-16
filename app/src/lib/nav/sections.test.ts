@@ -8,7 +8,8 @@ describe("navegación por secciones", () => {
     expect(sectionOf("/mapa")?.key).toBe("estrategia");
     expect(sectionOf("/carga")?.key).toBe("desempeno");
     expect(sectionOf("/sesiones/abc-123")?.key).toBe("ejecucion");
-    expect(sectionOf("/decisiones")?.key).toBe("ejecucion");
+    expect(sectionOf("/proyectos")?.key).toBe("estrategia");
+    expect(sectionOf("/decisiones")).toBeNull();
     expect(sectionOf("/equipo/u-1")?.key).toBe("equipo");
     expect(sectionOf("/config/usuarios")?.key).toBe("config");
   });
@@ -35,10 +36,10 @@ describe("navegación por secciones", () => {
     expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "equipo", "config"]);
   });
 
-  it("Decisiones sólo aparece con la cadencia activa", () => {
-    const tabs = (c: boolean) => visibleSections({ canConfig: true, hasTeam: true, cadence: c }).find((s) => s.key === "ejecucion")!.tabs.map((t) => t.href);
-    expect(tabs(false)).not.toContain("/decisiones");
-    expect(tabs(true)).toContain("/decisiones");
+  it("Ejecución tiene Sesiones y Compromisos; Proyectos vive en Estrategia junto a Indicadores", () => {
+    const tabs = (k: string) => visibleSections({ canConfig: true, hasTeam: true, cadence: true }).find((s) => s.key === k)!.tabs.map((t) => t.href);
+    expect(tabs("ejecucion")).toEqual(["/sesiones", "/compromisos"]);
+    expect(tabs("estrategia")).toEqual(["/config/estrategia", "/mapa", "/indicadores", "/proyectos"]);
   });
 
   it("no hay rutas repetidas", () => {

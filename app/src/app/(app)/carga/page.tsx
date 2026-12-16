@@ -31,7 +31,7 @@ export default function Carga() {
       <PageHeader
         title={`Carga de ${MONTHS[s.month - 1]}`}
         subtitle={subtitle}
-        actions={due.length === 0 ? (owned.length > 0 ? <span className="chip bg-mint-soft text-sob"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
+        actions={due.length === 0 ? (owned.length > 0 ? <span className="chip border border-slate-200 bg-white text-ink"><CheckCircle2 size={12} className="mr-1" /> Todo cargado</span> : undefined)
           : <span title={`Cierre de carga: ${deadlineLabel}`} className={clsx("chip", daysToClose <= 3 ? "bg-coral-soft text-coral" : "bg-slate-100 text-slate-600")}><Clock size={12} className="mr-1" /> {daysToClose < 0 ? `Venció hace ${plural(-daysToClose, "día")}` : daysToClose === 0 ? "Vence hoy" : `Vence en ${plural(daysToClose, "día")} · ${deadlineLabel}`}</span>}
       />
       {s.tenant.features?.periods && <PeriodBar />}
@@ -52,7 +52,7 @@ export default function Carga() {
                   <div className="flex items-center gap-2">
                     <span className={clsx("chip", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
                     <span className="text-xs text-slate-400">{sc.name}</span>
-                    <span className="ml-auto">{st === "loaded" ? <CheckCircle2 size={16} className="text-sob" /> : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</span>
+                    <span className="ml-auto">{st === "loaded" ? <CheckCircle2 size={16} className="text-ink" /> : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</span>
                   </div>
                   <div className="mt-1 font-medium text-sm">{el.name}</div>
                   <div className="mt-1 flex items-center justify-between"><span className="text-sm tabular-nums">{s.fmt(r?.value, el)}</span><TrafficChip t={t} /></div>
@@ -122,9 +122,9 @@ function LoadPanel({ esId }: { esId: string }) {
         <div className="rounded-xl bg-slate-50 p-4">
           <div className="text-xs font-medium text-slate-500 mb-2">Metas del periodo</div>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div><div className="text-[10px] text-slate-400">Mín</div><div className="font-semibold text-min tabular-nums">{s.fmt(targets.min, el)}</div></div>
-            <div><div className="text-[10px] text-slate-400">Sat</div><div className="font-semibold text-sat tabular-nums">{s.fmt(targets.sat, el)}</div></div>
-            <div><div className="text-[10px] text-slate-400">Sob</div><div className="font-semibold text-sob tabular-nums">{s.fmt(targets.out, el)}</div></div>
+            <div><div className="text-[10px] text-slate-400">Mín</div><div className="font-semibold text-slate-400 tabular-nums">{s.fmt(targets.min, el)}</div></div>
+            <div><div className="text-[10px] text-slate-400">Sat</div><div className="font-semibold text-slate-600 tabular-nums">{s.fmt(targets.sat, el)}</div></div>
+            <div><div className="text-[10px] text-slate-400">Sob</div><div className="font-semibold text-ink tabular-nums">{s.fmt(targets.out, el)}</div></div>
           </div>
           <div className="mt-3 text-[11px] text-slate-400">Semáforo automático contra las tres metas según la dirección del elemento.</div>
         </div>
@@ -152,7 +152,7 @@ function LoadPanel({ esId }: { esId: string }) {
       </div>
       {blocked && <div role="alert" className="mt-3 rounded-xl bg-coral/10 text-coral text-sm px-3 py-2">{blocked}</div>}
       {saved !== null && (
-        <div className="mt-3 rounded-xl bg-mint-soft text-sob text-sm px-3 py-2 flex items-center gap-2"><CheckCircle2 size={16} /> Dato guardado. Se actualizó en {saved} scorecard{saved === 1 ? "" : "s"} ({RESP.owner.code} + {RESP.contributor.code}).</div>
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white text-ink text-sm px-3 py-2 flex items-center gap-2"><CheckCircle2 size={16} /> Dato guardado. Se actualizó en {saved} scorecard{saved === 1 ? "" : "s"} ({RESP.owner.code} + {RESP.contributor.code}).</div>
       )}
       {existing?.loadedAt && <div className="mt-2 text-[11px] text-slate-400">Última carga: {new Date(existing.loadedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}{existing.loadedBy && s.userOf(existing.loadedBy).id ? ` · por ${s.userOf(existing.loadedBy).name}` : ""}</div>}
 
@@ -161,7 +161,7 @@ function LoadPanel({ esId }: { esId: string }) {
         <div className="grid grid-cols-12 gap-1">
           {series.map((v, i) => { const tt = traffic(v, targets, el.direction); return (
             <div key={i} className="text-center">
-              <div className={clsx("h-8 rounded-md flex items-center justify-center text-[10px] font-medium", tt === "pending" ? "bg-slate-50 text-slate-300" : tt === "minimum" ? "bg-amber-soft text-amber" : "bg-mint-soft text-sob")}>{v === null ? "·" : s.fmt(v, el).replace("%", "")}</div>
+              <div className={clsx("h-8 rounded-md flex items-center justify-center text-[10px] font-medium", tt === "pending" ? "bg-slate-50 text-slate-300" : tt === "minimum" ? "bg-slate-100 text-slate-500" : "bg-ink text-white")}>{v === null ? "·" : s.fmt(v, el).replace("%", "")}</div>
               <div className="text-[9px] text-slate-400 mt-0.5">{MONTHS_SHORT[i]}</div>
             </div>
           ); })}

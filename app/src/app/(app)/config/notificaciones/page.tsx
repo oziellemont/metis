@@ -48,7 +48,7 @@ export default function Notificaciones() {
           <div className="card p-5">
             <div className="flex items-center justify-between">
               <div><h3 className="font-semibold flex items-center gap-2"><Bell size={16} className="text-indigo" /> Recordatorio de cierre de mes</h3><p className="text-xs text-slate-500 mt-0.5">Se envía sólo a quien tiene datos pendientes como Owner. Si ya cargó todo, no recibe nada.</p></div>
-              <button type="button" onClick={() => setF({ ...f, enabled: !f.enabled })} className={clsx("relative h-6 w-11 rounded-full transition-colors", f.enabled ? "bg-mint" : "bg-slate-200")} aria-label="Activar recordatorios">
+              <button type="button" onClick={() => setF({ ...f, enabled: !f.enabled })} className={clsx("relative h-6 w-11 rounded-full transition-colors", f.enabled ? "bg-ink" : "bg-slate-200")} aria-label="Activar recordatorios">
                 <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", f.enabled ? "left-[22px]" : "left-0.5")} />
               </button>
             </div>
@@ -83,7 +83,7 @@ export default function Notificaciones() {
           <div className="card p-5">
             <h3 className="font-semibold flex items-center gap-2"><Eye size={16} className="text-indigo" /> Vista previa · corrida del 3 de {MONTHS_ES[s.month % 12]} {s.month === 12 ? s.year + 1 : s.year}</h3>
             <p className="text-xs text-slate-500 mt-0.5 mb-3">Con los datos actuales del demo, esto es exactamente lo que saldría. Da clic en un correo para leerlo.</p>
-            {msgs.length === 0 ? <div className="rounded-xl bg-mint-soft text-sob text-sm px-4 py-3">Nadie tiene pendientes: no se enviaría ningún correo.</div> : (
+            {msgs.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white text-ink text-sm px-4 py-3">Nadie tiene pendientes: no se enviaría ningún correo.</div> : (
               <ul className="divide-y divide-slate-100">
                 {msgs.map((m, i) => {
                   const u = s.users.find((x) => x.id === m.to.userId);
@@ -108,7 +108,7 @@ export default function Notificaciones() {
               <h3 className="font-semibold mb-1 flex items-center gap-2"><Send size={15} className="text-indigo" /> Correo de prueba</h3>
               <p className="text-xs text-slate-500">Te manda un correo a ti para confirmar que el envío funciona.</p>
               <button type="button" className="btn-ghost mt-3 w-full justify-center border border-slate-200" disabled={test.busy} onClick={sendTest}>{test.busy ? "Enviando…" : "Enviarme un correo de prueba"}</button>
-              {test.msg && <p className={clsx("text-xs mt-2 rounded-lg px-3 py-2", test.ok ? "bg-mint-soft text-sob" : "bg-coral-soft text-coral")}>{test.msg}</p>}
+              {test.msg && <p className={clsx("text-xs mt-2 rounded-lg px-3 py-2", test.ok ? "border border-slate-200 bg-white text-ink" : "bg-coral-soft text-coral")}>{test.msg}</p>}
             </div>
           )}
           <div className="card p-5">

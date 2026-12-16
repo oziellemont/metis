@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { FileSpreadsheet, Plus, KeyRound, Copy, RefreshCw, RotateCw, X, Mail, Send, Ban, Check, Link2, Loader2, AlertTriangle } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
@@ -12,7 +13,7 @@ import { ImportOrgDialog } from "@/components/org/ImportOrgDialog";
 const ROLE: Record<string, string> = { admin: "Administrador", manager: "Jefe", collaborator: "Colaborador" };
 const INV_STATUS: Record<Invitation["status"], { label: string; tone: string }> = {
   pending: { label: "Pendiente", tone: "bg-amber-soft text-amber" },
-  accepted: { label: "Aceptada", tone: "bg-mint-soft text-sob" },
+  accepted: { label: "Aceptada", tone: "border border-slate-200 bg-white text-ink" },
   revoked: { label: "Revocada", tone: "bg-slate-100 text-slate-500" },
 };
 
@@ -63,7 +64,7 @@ export default function Usuarios() {
                   <span className={clsx("chip", INV_STATUS[i.status].tone)}>{INV_STATUS[i.status].label}</span>
                   {i.status === "pending" && s.mode === "supabase" && (
                     <button className="p-1 text-slate-300 hover:text-indigo disabled:opacity-50" title={resend[i.id]?.msg ?? "Reenviar correo"} disabled={resend[i.id]?.state === "sending"} onClick={() => doResend(i.id)}>
-                      {resend[i.id]?.state === "sent" ? <Check size={13} className="text-sob" /> : <RotateCw size={13} className={resend[i.id]?.state === "sending" ? "animate-spin" : ""} />}
+                      {resend[i.id]?.state === "sent" ? <Check size={13} className="text-ink" /> : <RotateCw size={13} className={resend[i.id]?.state === "sending" ? "animate-spin" : ""} />}
                     </button>
                   )}
                   {i.status === "pending" && <button className="p-1 text-slate-300 hover:text-coral" title="Revocar" onClick={() => s.revokeInvitation(i.id)}><Ban size={13} /></button>}
@@ -105,7 +106,7 @@ export default function Usuarios() {
                   <td className="td">{(() => {
                     const n = u.id === s.currentUserId ? academy.done : (academy.team[u.id] ?? 0);
                     if (s.mode !== "supabase" && u.id !== s.currentUserId) return <span className="text-xs text-slate-300">—</span>;
-                    return n >= academy.total ? <span className="chip bg-mint-soft text-sob">Completa</span> : <span className="chip bg-amber-soft text-amber tabular-nums">{n}/{academy.total}</span>;
+                    return n >= academy.total ? <span className="chip border border-slate-200 bg-white text-ink">Completa</span> : <span className="chip border border-slate-200 bg-white text-slate-500 tabular-nums">{n}/{academy.total}</span>;
                   })()}</td>
                   <td className="td text-right tabular-nums">{s.users.filter((x) => x.managerId === u.id).length}</td>
                 </tr>
@@ -137,13 +138,13 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email);
   const link = typeof window !== "undefined" && done ? `${window.location.origin}/login?inv=${done.token ?? done.id}` : "";
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">Invitar usuario</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         {done ? (
           <div>
-            <div className={clsx("rounded-xl p-4 text-sm", mail?.state === "error" || mail?.state === "manual" ? "bg-amber-soft" : "bg-mint-soft")}>
-              <div className={clsx("font-medium flex items-center gap-2", mail?.state === "error" || mail?.state === "manual" ? "text-amber" : "text-sob")}>
+            <div className={clsx("rounded-xl p-4 text-sm", mail?.state === "error" || mail?.state === "manual" ? "border border-slate-200 bg-white" : "border border-slate-200 bg-white")}>
+              <div className={clsx("font-medium flex items-center gap-2", mail?.state === "error" || mail?.state === "manual" ? "text-amber" : "text-ink")}>
                 {mail?.state === "sending" ? <><Loader2 size={14} className="animate-spin" /> Enviando correo a {done.email}…</>
                   : mail?.state === "sent" ? <><Send size={14} /> Correo enviado a {done.email}</>
                   : mail?.state === "error" || mail?.state === "manual" ? <><AlertTriangle size={14} /> Invitación guardada, pero el correo no salió</>
@@ -169,6 +170,6 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
           </>
         )}
       </div>
-    </div>
+    </Backdrop>
   );
 }

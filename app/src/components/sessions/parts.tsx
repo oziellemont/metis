@@ -3,18 +3,19 @@
  * Piezas compartidas de Sesiones y Compromisos: fila de compromiso con check de un clic,
  * captura rápida (compromiso o solicitud de apoyo) y chips de estado.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, HandHelping, MoreHorizontal, Plus, Target, Trash2, Undo2, X } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
+import { MenuItem, PopMenu, ToggleBar } from "@/components/ui/motion";
 import type { Commitment, User } from "@/lib/domain/types";
 import { commitmentState, defaultDue, dueLabel, withStatus, type CommitmentState } from "@/lib/sessions/logic";
 
 export const STATE_UI: Record<CommitmentState, { label: string; tone: string; dark: string }> = {
   open: { label: "Abierto", tone: "bg-slate-100 text-slate-600", dark: "bg-white/10 text-white/80" },
   late: { label: "Vencido", tone: "bg-coral-soft text-coral", dark: "bg-coral/20 text-[#FF9AA0]" },
-  done: { label: "Cumplido", tone: "bg-mint-soft text-sob", dark: "bg-mint/20 text-mint-light" },
+  done: { label: "Cumplido", tone: "bg-mint-soft text-ink", dark: "bg-mint/20 text-mint-light" },
   missed: { label: "No cumplido", tone: "bg-amber-soft text-amber", dark: "bg-amber/20 text-amber" },
   cancelled: { label: "Cancelado", tone: "bg-slate-100 text-slate-400 line-through", dark: "bg-white/5 text-white/40 line-through" },
 };
@@ -43,13 +44,8 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
   const s = useMetis();
   const canEdit = useCanEditCommitment()(c);
   const [menu, setMenu] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [menu]);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setMenu(false), []);
 
   const st = commitmentState(c, new Date());
   const done = c.status === "done";
@@ -68,7 +64,7 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
         aria-label={done ? "Reabrir compromiso" : "Marcar como cumplido"}
         className={clsx(
           "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition",
-          done ? "border-mint bg-mint text-white" : st === "missed" ? "border-amber bg-amber/10 text-amber" : dark ? "border-white/40 hover:border-mint" : "border-slate-300 hover:border-mint",
+          done ? (dark ? "border-white bg-white text-ink" : "border-ink bg-ink text-white") : st === "missed" ? "border-amber bg-amber/10 text-amber" : dark ? "border-white/40 hover:border-white" : "border-slate-300 hover:border-ink",
           !canEdit && "cursor-default opacity-60",
         )}
       >
@@ -90,30 +86,20 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
       </div>
       {!compact && <StateChip c={c} dark={dark} />}
       {canEdit && (
-        <div className="relative" ref={ref}>
-          <button type="button" onClick={() => setMenu((v) => !v)} aria-label="Más opciones" className={clsx("rounded-lg p-1 transition", dark ? "text-white/50 hover:bg-white/10" : "text-slate-400 hover:bg-slate-100 opacity-60 group-hover:opacity-100")}>
+        <div className="relative">
+          <button ref={menuBtn} type="button" onClick={() => setMenu((v) => !v)} aria-label="Más opciones" aria-haspopup="menu" aria-expanded={menu} className={clsx("rounded-lg p-1 transition", dark ? "text-white/50 hover:bg-white/10" : "text-slate-400 hover:bg-slate-100 opacity-60 group-hover:opacity-100")}>
             <MoreHorizontal size={16} />
           </button>
-          {menu && (
-            <div className="absolute right-0 top-7 z-30 w-48 rounded-xl border border-slate-100 bg-white py-1 text-sm text-ink shadow-card">
+          <PopMenu open={menu} onClose={closeMenu} anchor={menuBtn} label="Opciones del compromiso" className="right-0 top-8 w-52">
               {c.status !== "done" && <MenuItem icon={Check} onClick={() => set("done")}>Cumplido</MenuItem>}
               {c.status !== "missed" && <MenuItem icon={X} onClick={() => set("missed")}>No cumplido</MenuItem>}
               {c.status !== "cancelled" && <MenuItem icon={X} onClick={() => set("cancelled")}>Ya no aplica</MenuItem>}
               {c.status !== "open" && <MenuItem icon={Undo2} onClick={() => set("open")}>Reabrir</MenuItem>}
               {onDelete && <MenuItem icon={Trash2} danger onClick={() => { onDelete(); setMenu(false); }}>Borrar</MenuItem>}
-            </div>
-          )}
+          </PopMenu>
         </div>
       )}
     </div>
-  );
-}
-
-function MenuItem({ icon: Icon, children, onClick, danger }: { icon: React.ElementType; children: React.ReactNode; onClick: () => void; danger?: boolean }) {
-  return (
-    <button type="button" onClick={onClick} className={clsx("flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-slate-50", danger && "text-coral")}>
-      <Icon size={14} /> {children}
-    </button>
   );
 }
 
@@ -161,7 +147,9 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
   return (
     <div className={clsx("rounded-2xl p-3", dark ? "bg-white/5 ring-1 ring-white/10" : "bg-canvas ring-1 ring-slate-100")}>
       <div className="mb-2 flex items-center gap-1">
-        {(["commitment", "support"] as const).map((k) => (
+        {!dark ? (
+          <ToggleBar size="sm" label="Tipo" value={kind} onChange={setKind} options={[{ value: "commitment", label: "Compromiso" }, { value: "support", label: "Solicitud de apoyo" }]} />
+        ) : (["commitment", "support"] as const).map((k) => (
           <button key={k} type="button" onClick={() => setKind(k)}
             className={clsx("rounded-full px-3 py-1 text-xs font-medium transition",
               kind === k ? (dark ? "bg-white text-ink" : "bg-ink text-white") : dark ? "text-white/60 hover:bg-white/10" : "text-slate-500 hover:bg-white")}>
@@ -191,7 +179,7 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
           )}
           <div className="ml-auto flex items-center gap-2">
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={clsx(field, "!w-auto", dark && "[color-scheme:dark]")} aria-label="Fecha compromiso" />
-            <button type="submit" className={clsx("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition", dark ? "bg-mint text-white hover:bg-mint-light" : "bg-indigo text-white hover:bg-indigo-light")}>
+            <button type="submit" className={clsx("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition", dark ? "bg-mint text-white hover:bg-mint-light" : "bg-ink text-white hover:bg-indigo")}>
               <Plus size={15} /> Agregar
             </button>
           </div>
@@ -213,7 +201,7 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
 
 export function Pct({ value, className }: { value: number | null; className?: string }) {
   return (
-    <span className={clsx(value === null ? "text-slate-400" : value >= 85 ? "text-sob" : value >= 70 ? "text-amber" : "text-coral", className)}>
+    <span className={clsx(value === null ? "text-slate-400" : value >= 85 ? "text-ink" : value >= 70 ? "text-amber" : "text-coral", className)}>
       {value === null ? "—" : `${value}%`}
     </span>
   );
@@ -221,7 +209,7 @@ export function Pct({ value, className }: { value: number | null; className?: st
 
 export const SESSION_STATUS_UI: Record<"scheduled" | "live" | "review" | "closed", { label: string; tone: string }> = {
   scheduled: { label: "Agendada", tone: "bg-slate-100 text-slate-600" },
-  live: { label: "En curso", tone: "bg-mint-soft text-sob" },
+  live: { label: "En curso", tone: "bg-mint-soft text-ink" },
   review: { label: "Por aprobar", tone: "bg-amber-soft text-amber" },
   closed: { label: "Cerrada", tone: "bg-indigo-soft text-indigo" },
 };

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { ToggleBar } from "@/components/ui/motion";
 import { CalendarClock, CheckCircle2, HandHelping, ListChecks, Plus, Users } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, Stat } from "@/components/ui/primitives";
@@ -52,11 +53,7 @@ export default function CompromisosPage() {
 
       {isLeader && (
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-100">
-            {([["mine", "Mis compromisos"], ["team", "Mi equipo"]] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={clsx("rounded-lg px-3 py-1.5 text-sm transition", tab === k ? "bg-indigo text-white font-medium" : "text-slate-500 hover:text-ink")}>{l}</button>
-            ))}
-          </div>
+          <ToggleBar label="Ver compromisos" value={tab} onChange={setTab} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
           {tab === "team" && (
             <div className="flex flex-wrap gap-1">
               <Pill active={who === "all"} onClick={() => setWho("all")}><Users size={13} /> Todos</Pill>
@@ -68,7 +65,7 @@ export default function CompromisosPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Abiertos" value={open.length} sub={`${open.filter((c) => c.kind === "support").length} son apoyos`} />
-        <Stat label="Vencidos" value={late.length} sub={late.length ? "Ciérralos o renegocia la fecha" : "Todo a tiempo"} tone={late.length ? "text-coral" : "text-sob"} />
+        <Stat label="Vencidos" value={late.length} sub={late.length ? "Ciérralos o renegocia la fecha" : "Todo a tiempo"} tone={late.length ? "text-coral" : "text-ink"} />
         <Stat label="Cumplimiento (4 semanas)" value={<Pct value={comp.pct} />} sub={comp.total ? `${comp.done} de ${comp.total} que vencían` : "Aún sin compromisos vencidos"} />
         <Stat label="Cerrados" value={closed.length} sub="Cumplidos, no cumplidos o cancelados" />
       </div>
@@ -85,7 +82,7 @@ export default function CompromisosPage() {
         <div className="card p-5 lg:col-span-2">
           {open.length === 0 ? (
             <div className="py-10 text-center">
-              <CheckCircle2 className="mx-auto text-mint" size={32} />
+              <CheckCircle2 className="mx-auto text-ink" size={32} />
               <div className="mt-2 font-semibold">{tab === "mine" ? "No tienes compromisos abiertos" : "Tu equipo no tiene compromisos abiertos"}</div>
               <p className="mt-1 text-sm text-slate-500">Los compromisos nacen en las sesiones WTW y WTM.</p>
               <Link href="/sesiones" className="btn-ghost mt-4 inline-flex"><CalendarClock size={16} /> Ir a sesiones</Link>

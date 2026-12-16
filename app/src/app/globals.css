@@ -152,3 +152,57 @@ body { font-feature-settings: "tnum" 1; }
 /* Tablas anchas: la primera columna se queda fija al desplazar en horizontal. */
 .tabla-fija th:first-child, .tabla-fija td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #f1f5f9; }
 .tabla-fija tr:hover td:first-child { background: #f8fafc; }
+
+/* ───────── Movimiento de la plataforma (components/ui/motion.tsx) ───────── */
+/* Menú lateral: la cápsula de la sección activa se desliza entre opciones. */
+.nav-glide { transition: transform .42s cubic-bezier(.34,1.32,.5,1), height .42s cubic-bezier(.34,1.32,.5,1), width .3s ease, opacity .2s; }
+/* Menús que nacen de su botón (origin aware). */
+@keyframes menu-pop { from { opacity: 0; transform: scale(.88); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.94); } }
+.menu-pop { transform-origin: var(--origin, 50% 0%); animation: menu-pop .26s cubic-bezier(.2,.9,.3,1.15) both; }
+.menu-out { transform-origin: var(--origin, 50% 0%); animation: menu-out .12s ease-in both; pointer-events: none; }
+/* Íconos que se cruzan con desenfoque. */
+.icon-x { position: relative; display: inline-grid; place-items: center; }
+.icon-x > span { grid-area: 1 / 1; display: inline-flex; transition: opacity .28s ease, filter .28s ease, transform .28s cubic-bezier(.2,.9,.3,1.2); }
+.icon-x[data-on="0"] > span:nth-child(2), .icon-x[data-on="1"] > span:nth-child(1) { opacity: 0; filter: blur(4px); transform: scale(.6) rotate(-25deg); }
+/* Grupo de personas: se separan al pasar el cursor. */
+.avatar-group > * { transition: margin .3s cubic-bezier(.2,.9,.3,1.2), transform .3s cubic-bezier(.2,.9,.3,1.2); }
+.avatar-group > * + * { margin-left: -0.45rem; }
+.avatar-group:hover > * + * { margin-left: 0.2rem; }
+.avatar-group > *:hover { transform: translateY(-2px); }
+/* Foco al frente: la pantalla de atrás se aleja y desenfoca mientras hay una ventana emergente. */
+.stage-root { transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; transform-origin: 50% 30vh; }
+.stage-on .stage-root { transform: scale(.982); filter: blur(1.5px); }
+@keyframes stage-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.stage-in { animation: stage-in .36s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes stage-veil { from { background-color: rgb(14 16 48 / 0); } to { background-color: rgb(14 16 48 / .32); } }
+.stage-veil { background-color: rgb(14 16 48 / .32); animation: stage-veil .3s ease-out both; }
+/* Títulos que aparecen palabra por palabra. */
+.reveal-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.reveal-w > span { display: inline-block; animation: reveal-up .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 55ms); }
+@keyframes reveal-up { from { transform: translateY(105%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes reveal-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.reveal-fade { animation: reveal-fade .6s ease-out .18s both; }
+/* La misma tarjeta crece a pantalla completa y regresa a su lugar. */
+.expand-frame { transition: top .48s cubic-bezier(.2,.85,.25,1), left .48s cubic-bezier(.2,.85,.25,1), width .48s cubic-bezier(.2,.85,.25,1), height .48s cubic-bezier(.2,.85,.25,1), border-radius .48s ease; }
+.expand-body { opacity: 0; transition: opacity .25s ease .12s; }
+.expand-body.is-open { opacity: 1; }
+.expand-closing .expand-body { opacity: 0; transition: opacity .15s ease; }
+@keyframes expand-veil-out { to { background-color: rgb(14 16 48 / 0); } }
+.expand-veil-out { animation: expand-veil-out .45s ease forwards; }
+/* Estirón al pasar el borde: regresa con un rebote suave. */
+.rubber-release { transition: transform .5s cubic-bezier(.2,1.25,.4,1); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-glide, .icon-x > span, .avatar-group > *, .stage-root, .expand-frame, .expand-body, .rubber-release { transition: none; }
+  .menu-pop, .menu-out, .stage-in, .stage-veil, .reveal-w > span, .reveal-fade, .expand-veil-out { animation: none; }
+  .stage-on .stage-root { transform: none; filter: none; }
+}
+
+/* Lenguaje sobrio: etiquetas blancas con línea fina y un punto de color, como el sitio. */
+.plataforma .chip:is(.bg-mint-soft, .bg-amber-soft, .bg-coral-soft, .bg-sky-soft, .bg-indigo-soft, .bg-slate-100) { @apply border border-slate-200 bg-white text-ink; gap: .4rem; }
+.plataforma .chip.bg-mint-soft { --chip-dot: #0FA36F; }
+.plataforma .chip.bg-amber-soft { --chip-dot: #F5A524; }
+.plataforma .chip.bg-coral-soft { --chip-dot: #F2545B; }
+.plataforma .chip.bg-sky-soft { --chip-dot: #64748B; }
+.plataforma .chip.bg-indigo-soft { --chip-dot: #4F3FE0; }
+.plataforma .chip:is(.bg-mint-soft, .bg-amber-soft, .bg-coral-soft, .bg-sky-soft, .bg-indigo-soft):not(:has(svg))::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: var(--chip-dot); flex-shrink: 0; }

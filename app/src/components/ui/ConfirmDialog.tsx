@@ -5,6 +5,7 @@
  * Opcionalmente pide escribir una palabra (p. ej. el nombre de la empresa) para habilitar la acción.
  */
 import { useEffect, useRef, useState } from "react";
+import { Layer } from "@/components/ui/motion";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -46,9 +47,10 @@ export function ConfirmDialog({
   const ok = !busy && (!requireText || typed.trim() === requireText.trim());
 
   return (
+    <Layer>
     <div
       role="presentation"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-6 transition-colors duration-200 ${shown ? "bg-black/25 backdrop-blur-[2px]" : "bg-black/0"}`}
+      className="stage-veil fixed inset-0 z-[70] flex items-center justify-center p-6"
       onClick={() => !busy && onCancel()}
     >
       <div
@@ -82,12 +84,13 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={!ok}
-            className={`btn justify-center font-semibold text-white shadow-sm ${destructive ? "bg-coral hover:bg-coral/90" : "bg-indigo hover:bg-indigo-light"}`}
+            className={`btn justify-center font-semibold text-white shadow-sm ${destructive ? "bg-coral hover:bg-coral/90" : "bg-ink hover:bg-indigo"}`}
           >
             {busy ? "Borrando…" : confirmLabel}
           </button>
         </div>
       </div>
     </div>
+    </Layer>
   );
 }

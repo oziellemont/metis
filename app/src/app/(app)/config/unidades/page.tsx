@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import clsx from "clsx";
+import { Backdrop } from "@/components/ui/motion";
 import { Plus, Pencil, Trash2, X, Lock } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
@@ -73,8 +74,8 @@ function UnitEditor({ u, onClose }: { u?: Unit; onClose: () => void }) {
   const [f, setF] = useState<Unit>(u ?? { id: newId(), symbol: "", name: "", decimals: 1, position: "suffix" });
   const dup = s.units.some((x) => x.id !== f.id && x.symbol.trim().toLowerCase() === f.symbol.trim().toLowerCase());
   return (
-    <div className="fixed inset-0 z-30 bg-ink/30 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="card w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{u ? "Editar unidad" : "Nueva unidad"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">Símbolo</label><input className="input" value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} placeholder="ton" maxLength={12} /></div>
@@ -90,6 +91,6 @@ function UnitEditor({ u, onClose }: { u?: Unit; onClose: () => void }) {
         {dup && <p className="mt-2 text-xs text-coral">Ya existe una unidad con ese símbolo.</p>}
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!f.symbol.trim() || !f.name.trim() || dup} onClick={() => { s.upsertUnit({ ...f, symbol: f.symbol.trim(), name: f.name.trim() }); onClose(); }}>Guardar</button></div>
       </div>
-    </div>
+    </Backdrop>
   );
 }

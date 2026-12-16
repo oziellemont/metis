@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import clsx from "clsx";
+import { Modal } from "@/components/ui/motion";
 import { Lock, LockOpen, History, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { MONTHS, MONTHS_SHORT } from "@/lib/labels";
@@ -84,34 +84,30 @@ export function PeriodBar() {
         </ol>
       )}
 
-      {dialog && typeof document !== "undefined" && createPortal(
-        <div className="plataforma fixed inset-0 z-[60] grid place-items-center p-4" style={{ background: "transparent" }} role="dialog" aria-modal="true" aria-label={dialog === "close" ? "Cerrar mes" : "Reabrir mes"}>
-          <button className="detail-fade absolute inset-0 bg-[#0E1030]/40" aria-label="Cancelar" onClick={() => setDialog(null)} />
-          <div className="help-in relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <button className="absolute right-4 top-4 text-slate-400 hover:text-ink" onClick={() => setDialog(null)} aria-label="Cerrar"><X size={16} /></button>
-            <h2 className="text-lg font-semibold">{dialog === "close" ? `Cerrar ${mes}` : `Reabrir ${mes}`}</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {dialog === "close"
-                ? "Los datos de este mes quedan congelados: nadie podrá capturarlos ni corregirlos hasta que lo reabras. Los datos que falten se quedan como «Pendiente», nunca como cero."
-                : "Los Owners podrán volver a corregir los datos de este mes. La reapertura queda registrada con tu nombre y el motivo."}
-            </p>
-            {dialog === "reopen" && (
-              <div className="mt-4">
-                <label className="label" htmlFor="motivo">Motivo (obligatorio)</label>
-                <textarea id="motivo" className="input" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ej. Finanzas corrigió la venta de agosto después de la auditoría." autoFocus />
-                <div className="mt-1 text-[11px] text-slate-400">Mínimo {REOPEN_REASON_MIN} caracteres.</div>
-              </div>
-            )}
-            {error && <div role="alert" className="mt-3 rounded-xl bg-coral/10 px-3 py-2 text-sm text-coral">{error}</div>}
-            <div className="mt-5 flex justify-end gap-2">
-              <button className="btn-ghost" onClick={() => setDialog(null)}>Cancelar</button>
-              <button className="btn-primary" onClick={confirm} disabled={dialog === "reopen" && reason.trim().length < REOPEN_REASON_MIN}>
-                {dialog === "close" ? <><Lock size={14} /> Cerrar mes</> : <><LockOpen size={14} /> Reabrir mes</>}
-              </button>
+      {dialog && (
+        <Modal onClose={() => setDialog(null)} label={dialog === "close" ? "Cerrar mes" : "Reabrir mes"} className="relative">
+          <button className="absolute right-4 top-4 text-slate-400 hover:text-ink" onClick={() => setDialog(null)} aria-label="Cerrar"><X size={16} /></button>
+          <h2 className="text-lg font-semibold">{dialog === "close" ? `Cerrar ${mes}` : `Reabrir ${mes}`}</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            {dialog === "close"
+              ? "Los datos de este mes quedan congelados: nadie podrá capturarlos ni corregirlos hasta que lo reabras. Los datos que falten se quedan como «Pendiente», nunca como cero."
+              : "Los Owners podrán volver a corregir los datos de este mes. La reapertura queda registrada con tu nombre y el motivo."}
+          </p>
+          {dialog === "reopen" && (
+            <div className="mt-4">
+              <label className="label" htmlFor="motivo">Motivo (obligatorio)</label>
+              <textarea id="motivo" className="input" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ej. Finanzas corrigió la venta de agosto después de la auditoría." autoFocus />
+              <div className="mt-1 text-[11px] text-slate-400">Mínimo {REOPEN_REASON_MIN} caracteres.</div>
             </div>
+          )}
+          {error && <div role="alert" className="mt-3 rounded-xl bg-coral/10 px-3 py-2 text-sm text-coral">{error}</div>}
+          <div className="mt-5 flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => setDialog(null)}>Cancelar</button>
+            <button className="btn-primary" onClick={confirm} disabled={dialog === "reopen" && reason.trim().length < REOPEN_REASON_MIN}>
+              {dialog === "close" ? <><Lock size={14} /> Cerrar mes</> : <><LockOpen size={14} /> Reabrir mes</>}
+            </button>
           </div>
-        </div>,
-        document.body,
+        </Modal>
       )}
     </div>
   );

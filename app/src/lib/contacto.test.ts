@@ -210,7 +210,8 @@ describe("inglés con estándar editorial", () => {
   it("la plataforma usa el lenguaje visual del sitio y tiene menú en celular", () => {
     const comp = (...r: string[]) => readFileSync(join(__dirname, "..", ...r), "utf8");
     const shell = comp("components", "app", "Shell.tsx");
-    expect(shell).toContain('className="plataforma min-h-screen flex"');
+    expect(shell).toContain('className="plataforma min-h-screen"');
+    expect(shell).toContain('id="metis-layer"');
     expect(shell).toContain("/sitio/cumbre-noche.webp");
     expect(shell).toContain('aria-label="Abrir menú"');
     expect(shell).toContain("setMenu(false); }, [path]");
