@@ -1,59 +1,95 @@
 "use client";
-import { useMemo, useState } from "react";
-import Link from "next/link";
+/**
+ * Compromisos · tablero de seguimiento. Una sola fuente (los compromisos aprobados) vista como
+ * Tabla, Kanban o Calendario; los mismos filtros aplican a las tres y cualquier cambio se refleja al instante.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { ToggleBar } from "@/components/ui/motion";
-import { CalendarClock, CheckCircle2, HandHelping, ListChecks, Plus, Users } from "lucide-react";
-import { useMetis } from "@/lib/store";
-import { Avatar, PageHeader, Stat } from "@/components/ui/primitives";
-import { CommitmentRow, Pct, QuickCapture } from "@/components/sessions/parts";
+import { CalendarDays, Columns3, Plus, Rows3, Search, Users, X } from "lucide-react";
+import { newId, useMetis } from "@/lib/store";
+import { Avatar, PageHeader } from "@/components/ui/primitives";
+import { Modal, SelectMenu, ToggleBar } from "@/components/ui/motion";
+import { Pct, QuickCapture } from "@/components/sessions/parts";
 import type { Commitment } from "@/lib/domain/types";
-import { bucketOf, compliance, sessionTitle, teamOf, type Bucket } from "@/lib/sessions/logic";
+import {
+  BOARD_GROUPS, boardCounts, canWrite, complianceHistory, dueForGroup, filterBoard, groupBoard, groupOf,
+  type BoardGroup, type BoardSort, type BoardStatus, type BoardType,
+} from "@/lib/sessions/board";
+import { compliance, teamOf } from "@/lib/sessions/logic";
+import { StatCards, type Focus } from "@/components/commitments/StatCards";
+import { BoardTable } from "@/components/commitments/BoardTable";
+import { BoardCalendar, BoardKanban } from "@/components/commitments/BoardViews";
+import { DetailPanel } from "@/components/commitments/DetailPanel";
+import { BOARD_STATUS_UI, useStatuses } from "@/components/commitments/ui";
 
-const BUCKETS: { key: Bucket; label: string; tone: string }[] = [
-  { key: "late", label: "Vencidos", tone: "text-coral" },
-  { key: "today", label: "Hoy", tone: "text-indigo" },
-  { key: "week", label: "Esta semana", tone: "text-ink" },
-  { key: "later", label: "Más adelante", tone: "text-ink" },
-  { key: "nodate", label: "Sin fecha", tone: "text-slate-500" },
-];
+type View = "table" | "kanban" | "calendar";
+
+const FOCUS_GROUPS: Record<Focus, BoardGroup[]> = {
+  all: BOARD_GROUPS, history: BOARD_GROUPS, open: ["late", "week", "next"], late: ["late"], closed: ["closed"],
+};
 
 export default function CompromisosPage() {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
-  const team = teamOf(s.users, me.id);
+  const team = useMemo(() => teamOf(s.users, me.id), [s.users, me.id]);
   const isLeader = team.length > 0;
+  const statuses = useStatuses();
+
   const [tab, setTab] = useState<"mine" | "team">("mine");
   const [who, setWho] = useState<string>("all");
-  const [showClosed, setShowClosed] = useState(false);
+  const [view, setView] = useState<View>("table");
+  const [focus, setFocus] = useState<Focus>("all");
+  const [type, setType] = useState<BoardType>("all");
+  const [status, setStatus] = useState<BoardStatus | "all">("all");
+  const [sort, setSort] = useState<BoardSort>("due");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const now = new Date();
+  const [toast, setToast] = useState<string | null>(null);
 
-  const ownerIds = tab === "mine" ? [me.id] : who === "all" ? team.map((u) => u.id) : [who];
-  const list = useMemo(
-    () => s.commitments.filter((c) => c.approved && ownerIds.includes(c.ownerId)).sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [s.commitments, ownerIds.join(",")],
-  );
-  const open = list.filter((c) => c.status === "open");
-  const closed = list.filter((c) => c.status !== "open").sort((a, b) => (b.doneAt ?? "").localeCompare(a.doneAt ?? ""));
-  const late = open.filter((c) => bucketOf(c, now) === "late");
-  const requested = tab === "mine" ? s.commitments.filter((c) => c.approved && c.kind === "support" && c.requestedBy === me.id && c.status === "open") : [];
-  const comp = compliance(s.commitments, { from: new Date(now.getTime() - 28 * 86_400_000), to: now, today: now, ownerIds });
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4200); return () => clearTimeout(t); }, [toast]);
+  const onError = useCallback((m: string) => setToast(m), []);
+  const closePanel = useCallback(() => setOpenId(null), []);
 
-  const byBucket = (b: Bucket) => open.filter((c) => bucketOf(c, now) === b);
+  const today = useMemo(() => new Date(), []);
+  const ownerIds = useMemo(() => (tab === "mine" ? [me.id] : who === "all" ? team.map((u) => u.id) : [who]), [tab, who, me.id, team]);
+  const people = useMemo(() => new Set(ownerIds), [ownerIds]);
+  const nameOf = useCallback((id: string | null | undefined) => (id ? s.userOf(id).name : ""), [s]);
+
+  // base de la vista (persona + tipo) para las tarjetas; encima van búsqueda y estado
+  const base = useMemo(() => filterBoard(s.commitments, { people, type }, nameOf), [s.commitments, people, type, nameOf]);
+  const list = useMemo(() => filterBoard(s.commitments, { people, type, query, status, sort }, nameOf), [s.commitments, people, type, query, status, sort, nameOf]);
+  const visibleGroups = FOCUS_GROUPS[focus];
+  const focused = useMemo(() => list.filter((c) => visibleGroups.includes(groupOf(c, today))), [list, visibleGroups, today]);
+  const groups = useMemo(() => groupBoard(list, today), [list, today]);
+
+  const counts = boardCounts(base, today);
+  const comp = compliance(s.commitments, { from: new Date(today.getTime() - 28 * 86_400_000), to: today, today, ownerIds });
+  const history = useMemo(() => complianceHistory(s.commitments, ownerIds, today, 8), [s.commitments, ownerIds, today]);
+
+  const defaultOwner = tab === "team" ? (who !== "all" ? who : team[0]?.id ?? me.id) : me.id;
+  const quickAdd = (group: BoardGroup, title: string, ownerId: string) => {
+    const c: Commitment = {
+      id: newId(), kind: "commitment", sessionId: null, ownerId, requestedBy: null, title, dueDate: dueForGroup(group, today),
+      status: "open", elementScopeId: null, approved: true, createdBy: me.id, createdAt: new Date().toISOString(),
+    };
+    if (!canWrite(c, me, s.users, s.sessions)) { onError("Solo puedes crear compromisos para ti o para tu equipo."); return; }
+    s.upsertCommitment(c);
+  };
+  const filtersOn = type !== "all" || status !== "all" || query.trim() !== "" || focus !== "all";
+  const clear = () => { setType("all"); setStatus("all"); setQuery(""); setFocus("all"); };
 
   return (
     <>
       <PageHeader
         title="Compromisos"
-        subtitle="Lo que cada quien se comprometió a hacer en las sesiones. Se revisa en la siguiente WTW: ¿se cumplió o no?"
-        actions={<button className="btn-primary" onClick={() => setAdding((v) => !v)}><Plus size={16} /> Nuevo</button>}
+        subtitle="Quién hace qué y para cuándo. Se revisan en la siguiente sesión."
+        actions={<button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> Nuevo compromiso</button>}
       />
 
       {isLeader && (
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <ToggleBar label="Ver compromisos" value={tab} onChange={setTab} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
+        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-3">
+          <ToggleBar label="Ver compromisos" value={tab} onChange={(v) => { setTab(v); setWho("all"); }} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
           {tab === "team" && (
             <div className="flex flex-wrap gap-1">
               <Pill active={who === "all"} onClick={() => setWho("all")}><Users size={13} /> Todos</Pill>
@@ -63,102 +99,95 @@ export default function CompromisosPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Abiertos" value={open.length} sub={`${open.filter((c) => c.kind === "support").length} son apoyos`} />
-        <Stat label="Vencidos" value={late.length} sub={late.length ? "Ciérralos o renegocia la fecha" : "Todo a tiempo"} tone={late.length ? "text-coral" : "text-ink"} />
-        <Stat label="Cumplimiento (4 semanas)" value={<Pct value={comp.pct} />} sub={comp.total ? `${comp.done} de ${comp.total} que vencían` : "Aún sin compromisos vencidos"} />
-        <Stat label="Cerrados" value={closed.length} sub="Cumplidos, no cumplidos o cancelados" />
+      <StatCards focus={focus} onFocus={setFocus} cards={[
+        { key: "open", label: "Abiertos", value: counts.open, sub: counts.supports ? `${counts.supports} son apoyos` : "Pendientes por cumplir" },
+        { key: "late", label: "Vencidos", value: counts.late, sub: counts.late ? "Ciérralos o renegocia la fecha" : "Todo a tiempo", tone: counts.late ? "text-coral" : undefined },
+        { key: "history", label: "Cumplimiento 4 semanas", value: <Pct value={comp.pct} />, sub: comp.total ? `${comp.done} de ${comp.total} · ver historial` : "Ver historial" },
+        { key: "closed", label: "Cerrados", value: counts.closed, sub: "Cumplidos, no cumplidos o cancelados" },
+      ]} />
+
+      <div className="fold" data-open={focus === "history" ? "1" : "0"}>
+        <div><History weeks={history} /></div>
       </div>
+
+      {/* barra de herramientas */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <label className="relative flex min-w-[12rem] flex-1 items-center sm:max-w-xs">
+          <Search size={15} className="pointer-events-none absolute left-3 text-slate-400" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar compromiso o persona" aria-label="Buscar"
+            className="input !h-9 w-full !rounded-full !pl-9 text-sm" />
+          {query && <button type="button" aria-label="Limpiar búsqueda" onClick={() => setQuery("")} className="absolute right-2.5 text-slate-400 hover:text-ink"><X size={14} /></button>}
+        </label>
+        <SelectMenu label="Tipo" align="left" value={type} onChange={setType} options={[
+          { value: "all", label: "Todo" }, { value: "commitments", label: "Compromisos" }, { value: "asked", label: "Apoyos solicitados" }, { value: "received", label: "Apoyos recibidos" },
+        ]} />
+        <SelectMenu label="Estado" align="left" value={status} onChange={setStatus} options={[{ value: "all", label: "Todos los estados" }, ...statuses.map((k) => ({ value: k, label: BOARD_STATUS_UI[k].label }))]} />
+        {view === "table" && (
+          <SelectMenu label="Ordenar" align="left" value={sort} onChange={setSort} options={[
+            { value: "due", label: "Por fecha" }, { value: "status", label: "Por estado" }, { value: "owner", label: "Por responsable" }, { value: "recent", label: "Más recientes" }, { value: "title", label: "Alfabético" },
+          ]} />
+        )}
+        {filtersOn && <button type="button" onClick={clear} className="rounded-full px-2.5 py-1.5 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink">Limpiar filtros</button>}
+        <ToggleBar className="ml-auto" size="sm" label="Vista" value={view} onChange={setView} options={[
+          { value: "table", label: <span className="inline-flex items-center gap-1.5"><Rows3 size={14} />Tabla</span> },
+          { value: "kanban", label: <span className="inline-flex items-center gap-1.5"><Columns3 size={14} />Kanban</span> },
+          { value: "calendar", label: <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />Calendario</span> },
+        ]} />
+      </div>
+
+      <div className="mt-3" key={view}>
+        <div className="page-in">
+          {view === "table" && (
+            <BoardTable groups={groups} visible={visibleGroups} onOpen={setOpenId} onQuickAdd={quickAdd} onError={onError}
+              defaultOwner={defaultOwner} showQuick={type === "all" || type === "commitments"} />
+          )}
+          {view === "kanban" && <BoardKanban list={focused} onOpen={setOpenId} onError={onError} />}
+          {view === "calendar" && <BoardCalendar list={focused} onOpen={setOpenId} onError={onError} />}
+        </div>
+      </div>
+
+      {openId && <DetailPanel id={openId} onClose={closePanel} onError={onError} />}
 
       {adding && (
-        <div className="card mt-5 p-5">
-          <div className="mb-2 text-sm font-semibold">Nuevo compromiso fuera de sesión</div>
-          <QuickCapture autoFocus people={tab === "team" && isLeader ? team : [me, ...team]} defaultOwnerId={tab === "team" && who !== "all" ? who : tab === "team" ? team[0]?.id : me.id} approved onAdded={() => {}} />
-          <p className="mt-2 text-xs text-slate-400">Se revisará en la siguiente sesión de tu equipo.</p>
-        </div>
+        <Modal onClose={() => setAdding(false)} label="Nuevo compromiso" size="lg">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Nuevo compromiso</h2>
+            <button type="button" className="btn-ghost !px-2.5 !py-1.5" aria-label="Cerrar" onClick={() => setAdding(false)}><X size={16} /></button>
+          </div>
+          <QuickCapture autoFocus people={[me, ...team]} defaultOwnerId={defaultOwner} approved onAdded={() => setAdding(false)} />
+          <p className="mt-2 text-xs text-slate-400">El vínculo con un indicador es opcional. Se revisará en la siguiente sesión.</p>
+        </Modal>
       )}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
-        <div className="card p-5 lg:col-span-2">
-          {open.length === 0 ? (
-            <div className="py-10 text-center">
-              <CheckCircle2 className="mx-auto text-ink" size={32} />
-              <div className="mt-2 font-semibold">{tab === "mine" ? "No tienes compromisos abiertos" : "Tu equipo no tiene compromisos abiertos"}</div>
-              <p className="mt-1 text-sm text-slate-500">Los compromisos nacen en las sesiones WTW y WTM.</p>
-              <Link href="/sesiones" className="btn-ghost mt-4 inline-flex"><CalendarClock size={16} /> Ir a sesiones</Link>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {BUCKETS.map((b) => {
-                const items = byBucket(b.key);
-                if (!items.length) return null;
-                return (
-                  <section key={b.key}>
-                    <div className={clsx("mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider", b.tone)}>{b.label} <span className="font-normal text-slate-400">{items.length}</span></div>
-                    <div className="divide-y divide-slate-100">{items.map((c) => <Row key={c.id} c={c} showOwner={tab === "team"} />)}</div>
-                  </section>
-                );
-              })}
-            </div>
-          )}
-          {closed.length > 0 && (
-            <div className="mt-6 border-t border-slate-100 pt-4">
-              <button onClick={() => setShowClosed((v) => !v)} className="text-sm text-slate-500 hover:text-indigo">{showClosed ? "Ocultar" : "Ver"} {closed.length} cerrados</button>
-              {showClosed && <div className="mt-2 divide-y divide-slate-100">{closed.map((c) => <Row key={c.id} c={c} showOwner={tab === "team"} />)}</div>}
-            </div>
-          )}
+      {toast && (
+        <div role="status" className="menu-pop fixed bottom-6 left-1/2 z-[70] flex max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white">
+          {toast}<button type="button" aria-label="Cerrar aviso" onClick={() => setToast(null)} className="text-white/60 hover:text-white"><X size={14} /></button>
         </div>
-
-        <div className="space-y-5">
-          {tab === "mine" && requested.length > 0 && (
-            <div className="card p-5">
-              <div className="mb-2 flex items-center gap-2 font-semibold"><HandHelping size={16} className="text-sky" /> Apoyos que pediste</div>
-              <div className="divide-y divide-slate-100">{requested.map((c) => <CommitmentRow key={c.id} c={c} compact />)}</div>
-            </div>
-          )}
-          {tab === "team" && (
-            <div className="card p-5">
-              <div className="mb-3 flex items-center gap-2 font-semibold"><ListChecks size={16} className="text-indigo" /> Cumplimiento por persona</div>
-              <ul className="space-y-2.5">
-                {team.map((u) => {
-                  const pc = compliance(s.commitments, { from: new Date(now.getTime() - 28 * 86_400_000), to: now, today: now, ownerIds: [u.id] });
-                  const lateN = s.commitments.filter((c) => c.approved && c.ownerId === u.id && bucketOf(c, now) === "late").length;
-                  return (
-                    <li key={u.id} className="flex items-center gap-3">
-                      <Avatar initials={u.initials} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{u.name}</div>
-                        <div className={clsx("text-xs", lateN ? "text-coral" : "text-slate-400")}>{lateN ? `${lateN} vencido${lateN > 1 ? "s" : ""}` : "Al día"}</div>
-                      </div>
-                      <Pct value={pc.pct} className="text-sm font-semibold" />
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-          <div className="card p-5 text-sm text-slate-600">
-            <div className="mb-2 font-semibold text-ink">Un buen compromiso…</div>
-            <ul className="space-y-1.5">
-              <li>✓ Dice <strong>qué</strong>, <strong>quién</strong> y <strong>para cuándo</strong>.</li>
-              <li>✓ Se puede marcar como cumplido o no, sin discusión.</li>
-              <li>✓ Es importante de seguir, aunque no esté ligado a un indicador.</li>
-            </ul>
-            <p className="mt-3 text-xs text-slate-400">Si ya no aplica o no se cumplió, márcalo en ••• para que la siguiente WTW lo refleje con honestidad.</p>
-          </div>
-        </div>
-      </div>
+      )}
     </>
   );
 }
 
-function Row({ c, showOwner }: { c: Commitment; showOwner: boolean }) {
-  const s = useMetis();
-  const ses = c.sessionId ? s.sessions.find((x) => x.id === c.sessionId) : undefined;
+function History({ weeks }: { weeks: ReturnType<typeof complianceHistory> }) {
+  const fmt = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" });
   return (
-    <div>
-      <CommitmentRow c={c} showOwner={showOwner || c.kind === "support"} />
-      {ses && <Link href={`/sesiones/${ses.id}`} className="-mt-1.5 mb-1.5 ml-8 block text-[11px] text-slate-400 hover:text-indigo">De {sessionTitle(ses, s.userOf(ses.participantId).name)}</Link>}
+    <div className="card mt-3 px-5 py-4">
+      <div className="mb-3 flex items-baseline justify-between">
+        <span className="text-sm font-semibold">Cumplimiento por semana</span>
+        <span className="text-xs text-slate-400">Cumplidos entre los que vencían cada semana</span>
+      </div>
+      <div className="grid h-36 grid-cols-8 items-end gap-2 sm:gap-4">
+        {weeks.map((w) => (
+          <div key={w.from} className="flex h-full flex-col items-center justify-end gap-1.5" title={`${fmt(w.from)} – ${fmt(w.to)}: ${w.done} de ${w.total}`}>
+            <span className="text-xs tabular-nums"><Pct value={w.pct} /></span>
+            <div className="relative w-full max-w-[44px] flex-1 overflow-hidden rounded-lg bg-slate-100">
+              <div className={clsx("absolute inset-x-0 bottom-0 rounded-lg transition-[height] duration-700", w.pct === null ? "bg-transparent" : w.pct >= 85 ? "bg-mint" : w.pct >= 70 ? "bg-amber" : "bg-coral")}
+                style={{ height: `${w.pct ?? 0}%` }} />
+            </div>
+            <span className="text-[10.5px] text-slate-400">{fmt(w.from)}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

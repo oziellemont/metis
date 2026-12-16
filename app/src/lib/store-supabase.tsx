@@ -13,11 +13,12 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "./supabase/client";
-import type { Invitation, Result, Scorecard, ScorecardItem } from "./domain/types";
+import type { CommitmentEvent, Invitation, Result, Scorecard, ScorecardItem } from "./domain/types";
 import { MetisCtx, deriveHelpers, newId, type MetisStore, type StoreData, type TenantOption } from "./store-core";
 import { EMPTY, REALTIME_TABLES, dbRoleFor, friendlyDbError, loadTenant, loadTenantList, randomToken, toDb } from "./portal-data";
 import { ACTIVE_TENANT_KEY as ACTIVE_KEY } from "./auth";
 import { approveDrafts } from "./sessions/logic";
+import { diffEvents } from "./sessions/board";
 import { canManagePeriods, changeFor, periodStatus, reopenReasonError } from "./domain/periods";
 import { applyDeletion, deletionImpact, scopeTypeUsage } from "./domain/deletion";
 import { LAE_MAX } from "@/lib/strategy/pillars";
@@ -409,12 +410,29 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     });
   }, [db, run]);
   const upsertCommitment: MetisStore["upsertCommitment"] = useCallback((x) => {
-    setData((d) => ({ ...d, commitments: d.commitments.some((c) => c.id === x.id) ? d.commitments.map((c) => (c.id === x.id ? x : c)) : [...d.commitments, x] }));
-    run("No se guardó el compromiso", () => db.from("commitments").upsert(toDb.commitment(T, x)));
-  }, [db, T, run]);
+    setData((d) => {
+      const prev = d.commitments.find((c) => c.id === x.id);
+      // reflejo inmediato del historial; la fuente de verdad es el trigger commitments_audit (se recarga en tiempo real)
+      const ev = prev && d.tenant.features?.commitmentBoard ? diffEvents(prev, x, me, new Date().toISOString(), newId) : [];
+      return { ...d, commitments: prev ? d.commitments.map((c) => (c.id === x.id ? x : c)) : [...d.commitments, x], commitmentEvents: ev.length ? [...ev, ...d.commitmentEvents] : d.commitmentEvents };
+    });
+    // sin la migración 0027 no existe la columna «progress»: no se manda
+    const row = dataRef.current.tenant.features?.commitmentBoard ? x : { ...x, progress: undefined };
+    run("No se guardó el compromiso", () => db.from("commitments").upsert(toDb.commitment(T, row)));
+  }, [db, T, run, me]);
   const removeCommitment: MetisStore["removeCommitment"] = useCallback((id) => {
-    setData((d) => ({ ...d, commitments: d.commitments.filter((c) => c.id !== id) }));
+    setData((d) => ({ ...d, commitments: d.commitments.filter((c) => c.id !== id), commitmentEvents: d.commitmentEvents.filter((e) => e.commitmentId !== id) }));
     run("No se borró el compromiso", () => db.from("commitments").delete().eq("id", id));
+  }, [db, run]);
+  const addCommitmentNote: MetisStore["addCommitmentNote"] = useCallback((commitmentId, note) => {
+    if (!dataRef.current.tenant.features?.commitmentBoard) { setSyncError("Los comentarios se activan cuando tu administrador aplique la actualización 0027."); return; }
+    const e: CommitmentEvent = { id: newId(), commitmentId, actorId: me, kind: note.kind, body: note.body?.trim() || null, url: note.url?.trim() || null, createdAt: new Date().toISOString() };
+    setData((d) => ({ ...d, commitmentEvents: [e, ...d.commitmentEvents] }));
+    run(note.kind === "link" ? "No se guardó el enlace" : "No se guardó el comentario", () => db.from("commitment_events").insert(toDb.commitmentEvent(T, e)));
+  }, [db, T, run, me]);
+  const removeCommitmentNote: MetisStore["removeCommitmentNote"] = useCallback((id) => {
+    setData((d) => ({ ...d, commitmentEvents: d.commitmentEvents.filter((e) => e.id !== id) }));
+    run("No se borró", () => db.from("commitment_events").delete().eq("id", id));
   }, [db, run]);
   const approveSession: MetisStore["approveSession"] = useCallback((id, summary) => {
     const closedAt = new Date().toISOString();
@@ -441,11 +459,11 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
     saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession,
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, approveSession,
   }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
     invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, approveSession]);
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, approveSession]);
 
   if (status === "no-tenant") {
     return <Gate title="Aún no perteneces a ninguna empresa" body="Captura el código de tu empresa o abre la invitación que te enviaron." href="/unirme" cta="Unirme a mi empresa" extra={isPlatformAdmin ? { href: "/consola", cta: "Ir a la consola mêtis" } : undefined} />;

@@ -9,7 +9,7 @@
 import { createContext, useContext } from "react";
 import type { DemoData } from "./demo/seed";
 import type {
-  Commitment, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { attainment, findResult, traffic, weightFor, weightedAttainment, type ItemEvaluation } from "./domain/scoring";
@@ -99,6 +99,9 @@ export interface MetisStore extends StoreData {
   /** Compromisos y solicitudes de apoyo. */
   upsertCommitment: (c: Commitment) => void;
   removeCommitment: (id: string) => void;
+  /** Comentario o enlace (adjunto por liga) en un compromiso. Requiere la migración 0027. */
+  addCommitmentNote: (commitmentId: string, note: { kind: "comment" | "link"; body?: string; url?: string }) => void;
+  removeCommitmentNote: (eventId: string) => void;
   /** El líder aprueba la sesión: queda cerrada y sus borradores se vuelven tareas. */
   approveSession: (sessionId: string, summary?: string) => void;
   reset: () => void;

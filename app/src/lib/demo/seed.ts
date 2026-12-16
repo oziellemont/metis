@@ -3,9 +3,9 @@
  * Sirven para el modo demo sin Supabase y como base del seed SQL.
  */
 import type {
-  Commitment, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
+  Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
 } from "../domain/types";
-import { demoCommitments, demoSessions } from "../sessions/demo";
+import { demoCommitmentEvents, demoCommitments, demoSessions } from "../sessions/demo";
 import { DEMO_LINKS } from "../strategy/causal";
 
 export const YEAR = 2026;
@@ -17,7 +17,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true, periods: true },
+  features: { cadence: true, periods: true, commitmentBoard: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -200,5 +200,8 @@ export const resultHistory: ResultChange[] = [
   { id: "rh-2", elementScopeId: "es-otif-norte", year: YEAR, month: 9, oldValue: 95.7, newValue: 96.1, oldLog: "Primer corte del mes.", newLog: "Mejoró el ruteo de la semana 3; pendiente cliente Ramos por horario de recibo.", source: "manual", changedBy: "u-mt", changedAt: ts("2026-10-03T12:00:00") },
 ];
 
-export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory };
+/** Comentarios, enlaces e historial de compromisos (tablero · migración 0027). */
+export const commitmentEvents: CommitmentEvent[] = demoCommitmentEvents();
+
+export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents };
 export type DemoData = typeof demoData;
