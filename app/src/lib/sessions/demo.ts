@@ -2,7 +2,7 @@
  * Sesiones y compromisos de ejemplo (Grupo Andes) · relativos a la fecha de hoy para que la demo
  * siempre se vea «viva»: hubo WTW el lunes, hay pendientes vencidos y la próxima WTW es el lunes que viene.
  */
-import type { Commitment, Session } from "../domain/types";
+import type { Commitment, CommitmentEvent, Session } from "../domain/types";
 import { isoDate, mondayOf, suggestDate } from "./logic";
 import { qsrPeriod, suggestCadenceDate } from "./cadence";
 
@@ -79,9 +79,9 @@ export function demoCommitments(now: Date = new Date()): Commitment[] {
     // WTW de la semana pasada
     { ...base, id: "cm-3", sessionId: "ses-mt-2", ownerId: "u-dp", title: "Cerrar el plan de ruteo de la zona sur", dueDate: d(-3), status: "done", doneAt: t(-3), elementScopeId: "es-otif-sal", createdBy: "u-mt", createdAt: t(-7, 10) },
     { ...base, id: "cm-4", sessionId: "ses-mt-2", ownerId: "u-dp", title: "Capacitación de seguridad al turno nocturno", dueDate: d(-3), status: "missed", doneAt: t(-3, 18), note: "Se movió por falta de instructor certificado.", createdBy: "u-mt", createdAt: t(-7, 10) },
-    { ...base, id: "cm-5", sessionId: "ses-mt-2", ownerId: "u-km", title: "Actualizar el tablero de rotación con los datos del mes", dueDate: d(-3), status: "open", elementScopeId: "es-rot-norte", createdBy: "u-mt", createdAt: t(-7, 10) },
+    { ...base, id: "cm-5", sessionId: "ses-mt-2", ownerId: "u-km", title: "Actualizar el tablero de rotación con los datos del mes", dueDate: d(-3), status: "open", progress: "blocked", elementScopeId: "es-rot-norte", createdBy: "u-mt", createdAt: t(-7, 10) },
     // WTW de este lunes
-    { ...base, id: "cm-6", sessionId: "ses-mt-3", ownerId: "u-dp", title: "Rentar 2 unidades mientras salen las del taller", dueDate: d(4), status: "open", elementScopeId: "es-otif-sal", createdBy: "u-mt", createdAt: t(0, 10) },
+    { ...base, id: "cm-6", sessionId: "ses-mt-3", ownerId: "u-dp", title: "Rentar 2 unidades mientras salen las del taller", dueDate: d(4), status: "open", progress: "in_progress", note: "Dos cotizaciones recibidas; falta la autorización de Compras.", elementScopeId: "es-otif-sal", createdBy: "u-mt", createdAt: t(0, 10) },
     { ...base, id: "cm-7", sessionId: "ses-mt-3", ownerId: "u-dp", title: "Acordar con el cliente Ramos una nueva ventana de recibo", dueDate: d(2), status: "done", doneAt: t(2), createdBy: "u-mt", createdAt: t(0, 10) },
     { ...base, id: "cm-8", sessionId: "ses-mt-3", ownerId: "u-km", title: "Presentar resultados del bono de permanencia a Dirección", dueDate: d(3), status: "open", createdBy: "u-mt", createdAt: t(0, 10) },
     { ...base, id: "cm-9", sessionId: "ses-mt-3", ownerId: "u-mt", title: "Escalar con TI la interfaz WMS–ERP", dueDate: d(1), status: "done", doneAt: t(1), elementScopeId: "es-wms-mty", createdBy: "u-mt", createdAt: t(0, 10) },
@@ -96,5 +96,25 @@ export function demoCommitments(now: Date = new Date()): Commitment[] {
     { ...base, id: "cm-q-1", sessionId: "ses-js-qsr-1", ownerId: "u-rv", title: "Plan de liberación del WMS con fechas por fase", dueDate: d(-30), status: "done", doneAt: t(-32), elementScopeId: "es-wms-mty", createdBy: "u-js", createdAt: t(-60, 12) },
     { ...base, id: "cm-q-2", sessionId: "ses-js-qsr-1", ownerId: "u-lr", title: "Cerrar contrato con un segundo transportista", dueDate: d(-5), status: "open", elementScopeId: "es-costlog-con", createdBy: "u-js", createdAt: t(-60, 12) },
     { ...base, id: "cm-13", sessionId: "ses-js-1", ownerId: "u-lr", title: "Cotizar 2 transportistas alternos", dueDate: d(4), status: "open", elementScopeId: "es-costlog-con", createdBy: "u-js", createdAt: t(0, 12) },
+    // creados desde el tablero (sin sesión)
+    { ...base, id: "cm-14", ownerId: "u-km", title: "Calendario de entrevistas para las vacantes de montacarguista", dueDate: d(9), status: "open", createdBy: "u-mt", createdAt: t(1, 9) },
+    { ...base, id: "cm-15", ownerId: "u-mt", title: "Revisar con Finanzas el presupuesto de horas extra", dueDate: d(11), status: "open", createdBy: "u-mt", createdAt: t(1, 16) },
+  ];
+}
+
+/** Comentarios, enlaces e historial de ejemplo para el panel de detalle. */
+export function demoCommitmentEvents(now: Date = new Date()): CommitmentEvent[] {
+  const M = mondayOf(now);
+  const t = (days: number, hour = 12) => at(M, days, hour).toISOString();
+  const d = (days: number) => isoDate(new Date(M.getTime() + days * DAY));
+  return [
+    { id: "ce-1", commitmentId: "cm-6", actorId: "u-dp", kind: "change", field: "progress", oldValue: null, newValue: "in_progress", createdAt: t(1, 9) },
+    { id: "ce-2", commitmentId: "cm-6", actorId: "u-dp", kind: "comment", body: "Transportes del Norte puede entregar el jueves; la otra cotización llega mañana.", createdAt: t(1, 9) },
+    { id: "ce-3", commitmentId: "cm-6", actorId: "u-dp", kind: "link", url: "https://drive.google.com/demo/cotizaciones-unidades", body: "Cotizaciones de renta", createdAt: t(1, 10) },
+    { id: "ce-4", commitmentId: "cm-6", actorId: "u-mt", kind: "comment", body: "Perfecto. Si Compras no responde el miércoles, lo escalo yo.", createdAt: t(1, 13) },
+    { id: "ce-5", commitmentId: "cm-5", actorId: "u-km", kind: "change", field: "progress", oldValue: null, newValue: "blocked", createdAt: t(-1, 11) },
+    { id: "ce-6", commitmentId: "cm-5", actorId: "u-km", kind: "comment", body: "Sin acceso al reporte de nómina desde el cambio de sistema. Ya levanté ticket con TI.", createdAt: t(-1, 11) },
+    { id: "ce-7", commitmentId: "cm-4", actorId: "u-dp", kind: "change", field: "status", oldValue: "open", newValue: "missed", createdAt: t(-3, 18) },
+    { id: "ce-8", commitmentId: "cm-11", actorId: "u-js", kind: "change", field: "dueDate", oldValue: d(2), newValue: d(4), createdAt: t(0, 13) },
   ];
 }

@@ -8,7 +8,7 @@ import { DEFAULT_RV } from "./sessions/rv";
 import { sanitizeLinks } from "./strategy/causal";
 import { sanitizeDecisions } from "./sessions/cadence";
 import type {
-  Commitment, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { initialsOf, type StoreData, type TenantOption } from "./store-core";
@@ -16,7 +16,7 @@ import { initialsOf, type StoreData, type TenantOption } from "./store-core";
 export const REALTIME_TABLES = [
   "tenants", "memberships", "objectives", "laes", "scope_types", "scopes", "units", "elements",
   "element_allowed_scope_types", "element_scopes", "scorecards", "scorecard_items", "scorecard_events", "results", "invitations",
-  "sessions", "commitments", "period_closes", "result_history",
+  "sessions", "commitments", "period_closes", "result_history", "commitment_events",
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,7 +25,7 @@ type Row = Record<string, any>;
 export const EMPTY: StoreData = {
   tenant: { id: "", name: "", plan: "crece" }, units: [], users: [], objectives: [], laes: [], scopeTypes: [], scopes: [],
   elements: [], elementScopes: [], scorecards: [], scorecardItems: [], results: [], invitations: [], sessions: [], commitments: [],
-  periodEvents: [], resultHistory: [],
+  periodEvents: [], resultHistory: [], commitmentEvents: [],
 };
 
 // ---------------------------------------------------------------- mapeos DB ↔ UI
@@ -92,6 +92,11 @@ export const toDb = {
     id: c.id, tenant_id: T, kind: c.kind, session_id: c.sessionId ?? null, owner_id: c.ownerId || null, requested_by: c.requestedBy ?? null,
     title: c.title, due_date: c.dueDate ?? null, status: c.status, element_scope_id: c.elementScopeId ?? null, approved: c.approved,
     note: c.note ?? null, created_by: c.createdBy ?? null, done_at: c.doneAt ?? null,
+    // avance (En curso / Bloqueado) solo existe con la migración 0027: sin valor, no se manda la columna
+    ...(c.progress !== undefined ? { progress: c.progress } : {}),
+  }),
+  commitmentEvent: (T: string, e: CommitmentEvent) => ({
+    id: e.id, tenant_id: T, commitment_id: e.commitmentId, actor_id: e.actorId ?? null, kind: e.kind, body: e.body ?? null, url: e.url ?? null,
   }),
   invitation: (T: string, inv: Invitation, invitedBy: string) => ({ id: inv.id, tenant_id: T, email: inv.email.toLowerCase(), role: dbRoleFor(inv.role), title: inv.title ?? null, manager_id: inv.managerId ?? null, token: inv.token, invited_by: invitedBy }),
 };
@@ -133,9 +138,11 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   // ¿Ya corrió la migración 0025 (Strategic Review, Strategy Review y registro de decisiones)?
   const cadR = await db.from("sessions").select("decisions, period_quarter").limit(1);
   // ¿Ya corrió la 0026 (cierre de periodo e historial de la carga)? Si no, las tablas no existen y se sigue igual que antes.
-  const [pcR, rhR] = await Promise.all([
+  // ¿Y la 0027 (tablero de compromisos: avance, comentarios e historial)?
+  const [pcR, rhR, ceR] = await Promise.all([
     q("period_closes").order("created_at"),
     q("result_history").order("changed_at", { ascending: false }).limit(2000),
+    q("commitment_events").order("created_at", { ascending: false }).limit(5000),
   ]);
 
   const t = tenantR.data as Row;
@@ -146,7 +153,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -198,6 +205,10 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
       oldLog: h.old_log ?? undefined, newLog: h.new_log ?? undefined, source: h.source === "sync" || h.source === "calc" ? h.source : "manual",
       changedBy: h.changed_by ?? undefined, changedAt: h.changed_at,
     })),
+    commitmentEvents: (ceR.error ? [] : ceR.data ?? []).map((e: Row): CommitmentEvent => ({
+      id: e.id, commitmentId: e.commitment_id, actorId: e.actor_id ?? null, kind: e.kind === "comment" || e.kind === "link" ? e.kind : "change",
+      body: e.body ?? null, url: e.url ?? null, field: e.field ?? null, oldValue: e.old_value ?? null, newValue: e.new_value ?? null, createdAt: e.created_at,
+    })),
     results: (resR.data ?? []).map((r: Row): Result => ({
       id: r.id, elementScopeId: r.element_scope_id, year: r.year, month: r.month, value: num(r.value), log: r.log ?? undefined,
       evidenceUrl: r.evidence_url ?? undefined, loadedBy: r.loaded_by ?? undefined, loadedAt: r.loaded_at ?? undefined,
@@ -221,6 +232,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
       id: c.id, kind: c.kind === "support" ? "support" : "commitment", sessionId: c.session_id ?? null, ownerId: c.owner_id ?? "",
       requestedBy: c.requested_by ?? null, title: c.title, dueDate: c.due_date ?? null,
       status: (["open", "done", "missed", "cancelled"].includes(c.status) ? c.status : "open") as Commitment["status"],
+      ...(c.progress === "in_progress" || c.progress === "blocked" ? { progress: c.status === "open" ? c.progress : null } : c.progress === null ? { progress: null } : {}),
       elementScopeId: c.element_scope_id ?? null, approved: c.approved !== false, note: c.note ?? undefined,
       createdBy: c.created_by ?? undefined, createdAt: c.created_at, doneAt: c.done_at ?? null,
     })),

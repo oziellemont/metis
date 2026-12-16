@@ -29,7 +29,8 @@ export const isClosed = (c: Pick<Commitment, "status">) => c.status !== "open";
 export function applyBoardStatus(c: Commitment, st: BoardStatus, now = new Date()): Commitment {
   if (st === "open" || st === "in_progress" || st === "blocked") {
     const reopened = c.status === "open" ? c : withStatus(c, "open", now);
-    return { ...reopened, progress: st === "open" ? null : st };
+    if (st === "open") return reopened.progress ? { ...reopened, progress: null } : reopened;
+    return { ...reopened, progress: st };
   }
   return withStatus(c, st, now);
 }

@@ -212,7 +212,7 @@ const MONTHS_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "jul
 /** Cambio de estado de un compromiso con su fecha de cierre. */
 export function withStatus(c: Commitment, status: Commitment["status"], now = new Date()): Commitment {
   // el avance (En curso / Bloqueado) solo existe mientras está abierto
-  return { ...c, status, doneAt: status === "open" ? null : now.toISOString(), ...(status !== "open" ? { progress: null } : {}) };
+  return { ...c, status, doneAt: status === "open" ? null : now.toISOString(), ...(status !== "open" && c.progress ? { progress: null } : {}) };
 }
 
 /** Al aprobar una sesión: todos sus borradores pasan a tareas reales. */
