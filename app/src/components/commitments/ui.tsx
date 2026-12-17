@@ -5,7 +5,7 @@
  */
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { Ban, CheckCircle2, ChevronDown, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
+import { Ban, CheckCircle2, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
 import { Dropdown, MenuItem, PopMenu } from "@/components/ui/motion";
@@ -197,7 +197,7 @@ export function StrategicPicker({ value, onChange, disabled, ownerId }: { value:
     <div className="min-w-0">
       <Dropdown label="Vínculo estratégico" value={value ?? ""} onChange={(v) => onChange(v || null)} options={options} search menuMin={320}
         className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100"
-        face={<>{face}<ChevronDown size={13} className="shrink-0 text-slate-400" /></>} />
+        face={face} />
     </div>
   );
 }

@@ -248,7 +248,7 @@ export function Dropdown<T extends string | number>({
 
   useEffect(() => { if (open) setAct(q ? 0 : list.findIndex((o) => o.value === value)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [q]);
   useEffect(() => { listRef.current?.querySelector<HTMLElement>(`[data-i="${act}"]`)?.scrollIntoView({ block: "nearest" }); }, [act]);
-  useEffect(() => { if (open && !withSearch) menu.current?.focus(); }, [open, withSearch, shown]);
+  useEffect(() => { if (open && !withSearch && pos) menu.current?.focus({ preventScroll: true }); }, [open, withSearch, shown, !!pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (o: DropOption<T>) => { if (o.disabled) return; onChange(o.value); close(); };
   const step = (d: number) => {
@@ -273,7 +273,7 @@ export function Dropdown<T extends string | number>({
       {name && <input type="hidden" name={name} value={String(value ?? "")} />}
       <button ref={btn} id={id} type="button" disabled={disabled} title={title} aria-label={label} aria-haspopup="listbox" aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) { e.preventDefault(); setOpen(true); } }}
+        onKeyDown={(e) => { if (open) { if (e.key !== "Tab") onKey(e); return; } if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setOpen(true); } }}
         className={clsx(className, !/\binline-flex\b/.test(className) && "flex", "dropdown-face items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60", open && "dropdown-open")}>
         {face ?? (
           <>
