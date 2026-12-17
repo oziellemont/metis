@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import {
-  Home, CalendarClock, Gauge, Users, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu,
+  Home, CalendarClock, Gauge, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu,
   Settings, ChevronRight, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
@@ -21,7 +21,7 @@ import { CrossIcon, SelectMenu, useRubberBand } from "@/components/ui/motion";
 
 /** Ícono de cada sección del menú lateral. */
 const ICON: Record<SectionKey, React.ElementType> = {
-  inicio: Home, estrategia: Target, desempeno: Gauge, ejecucion: CalendarClock, equipo: Users, config: Settings,
+  inicio: Home, estrategia: Target, desempeno: Gauge, ejecucion: CalendarClock, config: Settings,
 };
 
 const COMPACT_KEY = "metis-nav-compact";

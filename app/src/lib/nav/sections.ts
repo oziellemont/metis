@@ -5,10 +5,10 @@
  * pestañas (tab pill). Las rutas no cambian: sólo se agrupan. Los permisos los decide quien
  * llama (ver `visibleSections`).
  */
-export type SectionKey = "inicio" | "estrategia" | "desempeno" | "ejecucion" | "equipo" | "config";
+export type SectionKey = "inicio" | "estrategia" | "desempeno" | "ejecucion" | "config";
 export type BadgeKey = "carga" | "sesiones" | "compromisos";
 
-export type NavTab = { href: string; label: string; badge?: BadgeKey; requiresCadence?: boolean };
+export type NavTab = { href: string; label: string; badge?: BadgeKey; requiresCadence?: boolean; requiresTeam?: boolean };
 export type NavSection = { key: SectionKey; label: string; tabs: NavTab[] };
 
 export const SECTIONS: NavSection[] = [
@@ -24,6 +24,7 @@ export const SECTIONS: NavSection[] = [
   {
     key: "desempeno", label: "Desempeño", tabs: [
       { href: "/scorecard", label: "Mi Scorecard" },
+      { href: "/equipo", label: "Mi equipo", requiresTeam: true },
       { href: "/carga", label: "Carga mensual", badge: "carga" },
       { href: "/reportes", label: "Reportes" },
     ],
@@ -34,7 +35,6 @@ export const SECTIONS: NavSection[] = [
       { href: "/compromisos", label: "Compromisos", badge: "compromisos" },
     ],
   },
-  { key: "equipo", label: "Mi equipo", tabs: [{ href: "/equipo", label: "Mi equipo" }] },
   {
     key: "config", label: "Configuración", tabs: [
       { href: "/config/catalogo", label: "Catálogo de elementos" },
@@ -49,11 +49,11 @@ export const SECTIONS: NavSection[] = [
 const clean = (path: string) => (path || "/").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 const matches = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
-/** Secciones y pestañas que ve una persona. Mi equipo: si tiene reportes o configura; Configuración: admin o líder. */
+/** Secciones y pestañas que ve una persona. Mi equipo (en Desempeño): sólo con reportes directos; Configuración: admin o líder. */
 export function visibleSections(o: { canConfig: boolean; hasTeam: boolean; cadence: boolean }): NavSection[] {
   return SECTIONS
-    .filter((s) => (s.key === "equipo" ? o.hasTeam || o.canConfig : s.key === "config" ? o.canConfig : true))
-    .map((s) => ({ ...s, tabs: s.tabs.filter((t) => !t.requiresCadence || o.cadence) }));
+    .filter((s) => (s.key === "config" ? o.canConfig : true))
+    .map((s) => ({ ...s, tabs: s.tabs.filter((t) => (!t.requiresCadence || o.cadence) && (!t.requiresTeam || o.hasTeam)) }));
 }
 
 /** Pestaña activa para una ruta (gana la coincidencia más larga; /sesiones/123 → Sesiones). */
