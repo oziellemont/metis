@@ -6,6 +6,8 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { Gavel, Plus, Target, Trash2 } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
+import { esOptions } from "@/components/ui/esOptions";
 import { newId, useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
 import type { Decision, Session, User } from "@/lib/domain/types";
@@ -62,7 +64,6 @@ export function DecisionCapture({ session, people, dark = false }: { session: Se
   const [ownerId, setOwnerId] = useState("");
   const [esId, setEsId] = useState("");
   const field = dark ? "rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-mint/40" : "input";
-  const opt = dark ? "text-ink" : undefined;
   const add = () => {
     const t = text.trim();
     if (!t) return;
@@ -76,14 +77,10 @@ export function DecisionCapture({ session, people, dark = false }: { session: Se
       <input value={text} onChange={(e) => setText(e.target.value)} className={clsx(field, "w-full")} placeholder="¿Qué decidimos? Ej. Pausar el piloto de Bajío y mover 2 personas al WMS" aria-label="Decisión" />
       <input value={why} onChange={(e) => setWhy(e.target.value)} className={clsx(field, "w-full")} placeholder="¿Por qué? (lo que la justifica)" aria-label="Por qué" />
       <div className="flex flex-wrap items-center gap-2">
-        <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={clsx(field, "min-w-[10rem] flex-1")} aria-label="Quién la lleva">
-          <option className={opt} value="">¿Quién la lleva? (opcional)</option>
-          {people.map((u) => <option className={opt} key={u.id} value={u.id}>{u.name}</option>)}
-        </select>
-        <select value={esId} onChange={(e) => setEsId(e.target.value)} className={clsx(field, "min-w-[10rem] flex-1")} aria-label="Indicador relacionado">
-          <option className={opt} value="">Indicador o proyecto (opcional)</option>
-          {s.elementScopes.map((es) => <option className={opt} key={es.id} value={es.id}>{s.elementOf(es.elementId).name} · {s.scopeOf(es.scopeId).name}</option>)}
-        </select>
+        <div className="min-w-[10rem] flex-1"><Dropdown label="Quién la lleva" dark={dark} className={clsx(field, "w-full")} value={ownerId} onChange={setOwnerId}
+          options={[{ value: "", label: "Nadie en particular" }, ...people.map((u) => ({ value: u.id, label: u.name }))]} placeholder="¿Quién la lleva? (opcional)" /></div>
+        <div className="min-w-[10rem] flex-1"><Dropdown label="Indicador relacionado" dark={dark} className={clsx(field, "w-full")} value={esId} onChange={setEsId} search
+          options={esOptions(s, s.elementScopes, "Sin indicador")} placeholder="Indicador o proyecto (opcional)" /></div>
         <button type="submit" disabled={!text.trim()} className={clsx("inline-flex shrink-0 items-center gap-1 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-40", dark ? "bg-mint text-white hover:bg-mint-light" : "bg-indigo text-white hover:bg-indigo-light")}>
           <Plus size={15} /> Registrar decisión
         </button>

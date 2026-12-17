@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Bell, Mail, MessageCircle, Save, Eye, CheckCircle2, Send } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
 import { buildReminders, DEFAULT_REMINDERS, MONTHS_ES } from "@/lib/domain/reminders";
@@ -61,8 +62,8 @@ export default function Notificaciones() {
                 <p className="text-[11px] text-slate-400 mt-2">Sugerido: <strong>25</strong> (preaviso "prepara tu cierre"), <strong>1</strong> y <strong>3</strong> (cierre del mes anterior). Del 1 al 15 el aviso se refiere al mes anterior; del 16 en adelante, al mes en curso.</p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                <div><label className="label">Hora local</label><select className="input" value={f.hour} onChange={(e) => setF({ ...f, hour: Number(e.target.value) })}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</select></div>
-                <div><label className="label">Zona horaria</label><select className="input" value={f.timezone} onChange={(e) => setF({ ...f, timezone: e.target.value })}>{["America/Monterrey", "America/Mexico_City", "America/Tijuana", "America/Cancun", "America/Bogota", "America/Lima", "America/Santiago"].map((z) => <option key={z}>{z}</option>)}</select></div>
+                <div><label className="label">Hora local</label><Dropdown<number> label="Hora local" value={f.hour} onChange={(v) => setF({ ...f, hour: v })} options={Array.from({ length: 24 }, (_, h) => ({ value: h, label: `${String(h).padStart(2, "0")}:00` }))} search={false} /></div>
+                <div><label className="label">Zona horaria</label><Dropdown label="Zona horaria" value={f.timezone} onChange={(v) => setF({ ...f, timezone: v })} options={["America/Monterrey", "America/Mexico_City", "America/Tijuana", "America/Cancun", "America/Bogota", "America/Lima", "America/Santiago"].map((z) => ({ value: z, label: z }))} /></div>
               </div>
               <div>
                 <label className="label">Canales</label>

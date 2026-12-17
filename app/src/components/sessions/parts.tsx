@@ -8,7 +8,8 @@ import clsx from "clsx";
 import { Check, HandHelping, MoreHorizontal, Plus, Target, Trash2, Undo2, X } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
-import { MenuItem, PopMenu, ToggleBar } from "@/components/ui/motion";
+import { Dropdown, MenuItem, PopMenu, ToggleBar } from "@/components/ui/motion";
+import { esOptions } from "@/components/ui/esOptions";
 import type { Commitment, User } from "@/lib/domain/types";
 import { commitmentState, defaultDue, dueLabel, withStatus, type CommitmentState } from "@/lib/sessions/logic";
 
@@ -142,7 +143,6 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
   };
 
   const field = dark ? "rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-mint/40" : "input";
-  const opt = dark ? "text-ink" : undefined;
 
   return (
     <div className={clsx("rounded-2xl p-3", dark ? "bg-white/5 ring-1 ring-white/10" : "bg-canvas ring-1 ring-slate-100")}>
@@ -164,18 +164,15 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
         <div className="flex flex-wrap items-center gap-2">
           {kind === "support" ? (
             <div className="flex min-w-[16rem] flex-1 items-center gap-2">
-              <select value={requestedBy} onChange={(e) => setRequestedBy(e.target.value)} className={clsx(field, "min-w-0 flex-1")} aria-label="Quién lo pide" title="Quién lo pide">
-                {people.map((u) => <option className={opt} key={u.id} value={u.id}>{u.name.split(" ")[0]}</option>)}
-              </select>
+              <div className="min-w-0 flex-1"><Dropdown label="Quién lo pide" title="Quién lo pide" dark={dark} className={clsx(field, "w-full")} value={requestedBy} onChange={setRequestedBy}
+                options={people.map((u) => ({ value: u.id, label: u.name.split(" ")[0] }))} /></div>
               <span className={clsx("shrink-0 whitespace-nowrap text-xs", dark ? "text-white/50" : "text-slate-400")}>pide a</span>
-              <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={clsx(field, "min-w-0 flex-1")} aria-label="A quién se le pide">
-                {s.users.map((u) => <option className={opt} key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
+              <div className="min-w-0 flex-1"><Dropdown label="A quién se le pide" dark={dark} className={clsx(field, "w-full")} value={ownerId} onChange={setOwnerId}
+                options={s.users.map((u) => ({ value: u.id, label: u.name }))} /></div>
             </div>
           ) : (
-            <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={clsx(field, "min-w-[10rem] flex-1")} aria-label="Responsable">
-              {people.map((u) => <option className={opt} key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
+            <div className="min-w-[10rem] flex-1"><Dropdown label="Responsable" dark={dark} className={clsx(field, "w-full")} value={ownerId} onChange={setOwnerId}
+              options={people.map((u) => ({ value: u.id, label: u.name }))} /></div>
           )}
           <div className="ml-auto flex items-center gap-2">
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={clsx(field, "!w-auto", dark && "[color-scheme:dark]")} aria-label="Fecha compromiso" />
@@ -189,10 +186,8 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
         {!showKpi ? (
           kpis.length > 0 && <button type="button" onClick={() => setShowKpi(true)} className={clsx("inline-flex items-center gap-1 text-xs", dark ? "text-white/50 hover:text-white" : "text-slate-400 hover:text-indigo")}><Target size={12} /> Ligar a un indicador (opcional)</button>
         ) : (
-          <select value={esId} onChange={(e) => setEsId(e.target.value)} className={clsx(field, "!w-auto !py-1 text-xs")} aria-label="Indicador relacionado">
-            <option className={opt} value="">Sin indicador</option>
-            {kpis.map((es) => <option className={opt} key={es.id} value={es.id}>{s.elementOf(es.elementId).name} · {s.scopeOf(es.scopeId).name}</option>)}
-          </select>
+          <div className="w-full max-w-sm"><Dropdown label="Indicador relacionado" dark={dark} className={clsx(field, "w-full !py-1 text-xs")} value={esId} onChange={setEsId} search
+            options={esOptions(s, kpis, "Sin indicador")} /></div>
         )}
       </div>
     </div>

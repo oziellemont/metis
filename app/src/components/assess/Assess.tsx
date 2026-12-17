@@ -4,6 +4,7 @@
  * Aparte de MÊTIS CEO: no usa su proveedor, ni su estado, ni sus avisos.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Dropdown } from "@/components/ui/motion";
 import Link from "next/link";
 import clsx from "clsx";
 
@@ -115,9 +116,8 @@ function NewVacancy({ meta, onDone }: { meta: Meta; onDone: () => void }) {
       <h2 className="font-semibold text-ink">Nueva vacante</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm text-slate-600">Vacante<input data-testid="vac-title" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Gerente de operaciones" /></label>
-        <label className="text-sm text-slate-600">Industria del caso<select data-testid="vac-industry" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" value={industry} onChange={(e) => setIndustry(e.target.value)}>
-          {meta.industries.map((i) => <option key={i.id} value={i.id}>{i.label} ({i.cases} casos)</option>)}
-        </select></label>
+        <div className="text-sm text-slate-600">Industria del caso<div className="mt-1"><Dropdown id="vac-industry" label="Industria del caso" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink" value={industry} onChange={setIndustry}
+          options={meta.industries.map((i) => ({ value: i.id, label: i.label, hint: `${i.cases} casos` }))} /></div></div>
       </div>
       <div>
         <div className="text-sm text-slate-600">Competencias que importan para la vacante (elige al menos dos y su peso)</div>

@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { ArrowRight, Building2, Check, Lock, Search } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { personOf } from "@/lib/ceo/cast";
 import { ARCHETYPES, INDUSTRY_PLACEHOLDER, availabilityLabel, industryOf } from "@/lib/ceo/career/taxonomy";
 import { NAME_MAX } from "@/lib/ceo/career/identity";
@@ -134,10 +135,7 @@ export function IndustryStep({ sel, setSel, onBack, onNext }: StepProps) {
         </div>
         <div>
           <label className="label" htmlFor="ind-sector">Sector</label>
-          <select id="ind-sector" className="input" value={sector ? sector.id : ""} onChange={(e) => pick(e.target.value)}>
-            <option value="" disabled>Elige un sector</option>
-            {sectors.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
+          <Dropdown id="ind-sector" label="Sector" placeholder="Elige un sector" value={sector ? sector.id : ""} onChange={(v) => pick(v)} options={sectors.map((s) => ({ value: s.id, label: s.label }))} />
         </div>
         <div>
           <label className="label" htmlFor="ind-ind">Industria</label>
@@ -159,10 +157,7 @@ export function IndustryStep({ sel, setSel, onBack, onNext }: StepProps) {
         {ind && canContinue("industria", sel) && ind.specialties.length > 0 && !isRetailTemplate(templateOfSel(sel) ?? "") && (
           <div>
             <label className="label" htmlFor="ind-spec">Especialidad (opcional)</label>
-            <select id="ind-spec" className="input" value={sel.specialty ?? ""} onChange={(e) => setSel((s) => ({ ...s, specialty: e.target.value || undefined }))}>
-              <option value="">Sin especificar</option>
-              {ind.specialties.map((x) => <option key={x} value={x}>{x}</option>)}
-            </select>
+            <Dropdown id="ind-spec" label="Especialidad" value={sel.specialty ?? ""} onChange={(v) => setSel((s) => ({ ...s, specialty: v || undefined }))} options={[{ value: "", label: "Sin especificar" }, ...ind.specialties.map((x) => ({ value: x, label: x }))]} />
           </div>
         )}
       </div>

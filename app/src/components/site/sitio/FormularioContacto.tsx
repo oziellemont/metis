@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { CONTENIDO, type InteresId } from "./contenido";
 import type { Idioma } from "./idioma";
 import { TAMANOS } from "@/lib/contacto";
@@ -37,6 +38,7 @@ export function FormularioContacto({ interesInicial, idioma = "es" }: { interesI
   const [estado, setEstado] = useState<"listo" | "enviando" | "enviado">("listo");
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState("");
+  const [tamano, setTamano] = useState("");
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -84,7 +86,7 @@ export function FormularioContacto({ interesInicial, idioma = "es" }: { interesI
         <div><label htmlFor="empresa" className={etiqueta}>{t.empresa}</label><input id="empresa" name="empresa" autoComplete="organization" required className={campo} {...aria("empresa")} />{err("empresa")}</div>
         <div><label htmlFor="puesto" className={etiqueta}>{t.puesto} <span className="font-normal text-slate-400">{t.opcional}</span></label><input id="puesto" name="puesto" autoComplete="organization-title" className={campo} /></div>
         <div className="sm:col-span-2"><label htmlFor="tamano" className={etiqueta}>{t.tamano} <span className="font-normal text-slate-400">{t.opcional}</span></label>
-          <select id="tamano" name="tamano" defaultValue="" className={campo + " cursor-pointer"}><option value="">{t.selecciona}</option>{TAMANOS.map((x, i) => <option key={x} value={x}>{idioma === "en" ? TAMANOS_EN[i] : x}</option>)}</select>
+          <Dropdown id="tamano" name="tamano" label={t.tamano} className={campo} placeholder={t.selecciona} value={tamano} onChange={setTamano} options={TAMANOS.map((x, i) => ({ value: x, label: idioma === "en" ? TAMANOS_EN[i] : x }))} />
         </div>
         <div className="sm:col-span-2"><label htmlFor="mensaje" className={etiqueta}>{t.reto}</label><textarea id="mensaje" name="mensaje" rows={4} required className={campo + " resize-y"} placeholder={t.placeholder} {...aria("mensaje")} />{err("mensaje")}</div>
       </div>

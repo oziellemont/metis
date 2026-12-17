@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, Copy, Check, LogIn, Plus, Shield, Users, ClipboardList, ArrowLeft, Link2, Trash2, Download, Receipt } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { monthlyEstimate, mxn, MIN_SEATS } from "@/lib/billing";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Logo } from "@/components/ui/Logo";
@@ -147,7 +148,7 @@ export default function Consola() {
                 <label className="label mt-4">Nombre de la empresa</label>
                 <input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Aceros del Norte" required />
                 <label className="label mt-3">Plan</label>
-                <select className="input" value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })}>{PLANS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+                <Dropdown label="Plan" value={f.plan} onChange={(v) => setF({ ...f, plan: v })} options={PLANS.map((p) => ({ value: p.id, label: p.label }))} />
                 <label className="label mt-3">Correo del responsable del cliente (opcional)</label>
                 <input type="email" className="input" value={f.ownerEmail} onChange={(e) => setF({ ...f, ownerEmail: e.target.value })} placeholder="director@cliente.com" />
                 <p className="text-[11px] text-slate-400 mt-1">Queda como Dueño del portal. Si ya tiene cuenta entra directo; si no, se le activa al iniciar sesión con ese correo.</p>

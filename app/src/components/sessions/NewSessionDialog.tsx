@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { Backdrop, Dropdown } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import type { Session, SessionKind } from "@/lib/domain/types";
 import { isoDate, suggestDate, wtmPeriod } from "@/lib/sessions/logic";
@@ -89,12 +89,8 @@ export function NewSessionDialog({ open, onClose, onCreated, leaderId, editing }
           {!editing && kind === "wtw" && (
             <div>
               <label className="label" htmlFor="ses-rep">Repetir cada semana</label>
-              <select id="ses-rep" className="input" value={repeat} onChange={(e) => setRepeat(Number(e.target.value))}>
-                <option value={1}>Solo esta sesión</option>
-                <option value={4}>Las próximas 4 semanas</option>
-                <option value={8}>Las próximas 8 semanas</option>
-                <option value={12}>Las próximas 12 semanas</option>
-              </select>
+              <Dropdown<number> id="ses-rep" label="Repetir cada semana" value={repeat} onChange={setRepeat}
+                options={[{ value: 1, label: "Solo esta sesión" }, { value: 4, label: "Las próximas 4 semanas" }, { value: 8, label: "Las próximas 8 semanas" }, { value: 12, label: "Las próximas 12 semanas" }]} />
             </div>
           )}
         </div>

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { ArrowRight, Bell, Check, Clock, Mail, Zap } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { Logo } from "@/components/ui/Logo";
 import { companyById } from "@/lib/ceo/companies";
 import { useCeo } from "./CeoProvider";
@@ -167,9 +168,9 @@ export function Onboarding() {
               <div>
                 <div className="label flex items-center gap-1.5"><Clock size={12} /> Horario en que te pueden llegar</div>
                 <div className="flex items-center gap-2">
-                  <select aria-label="Desde" className="input" value={ws} onChange={(e) => setWs(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{h}:00</option>)}</select>
+                  <Dropdown<number> label="Desde" value={ws} onChange={setWs} search={false} options={Array.from({ length: 12 }, (_, i) => i + 6).map((h) => ({ value: h, label: `${h}:00` }))} />
                   <span className="text-slate-400 text-sm">a</span>
-                  <select aria-label="Hasta" className="input" value={we} onChange={(e) => setWe(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 12).filter((h) => h > ws + 1).map((h) => <option key={h} value={h}>{h}:00</option>)}</select>
+                  <Dropdown<number> label="Hasta" value={we} onChange={setWe} search={false} options={Array.from({ length: 12 }, (_, i) => i + 12).filter((h) => h > ws + 1).map((h) => ({ value: h, label: `${h}:00` }))} />
                 </div>
               </div>
               <button type="button" aria-pressed={intensivo} onClick={() => setIntensivo((v) => !v)} className={clsx("w-full text-left rounded-xl border p-3 flex gap-3 transition-colors", intensivo ? "border-indigo bg-indigo-soft/60" : "border-slate-200 hover:bg-slate-50")}>

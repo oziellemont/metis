@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { Backdrop, Dropdown } from "@/components/ui/motion";
 import Link from "next/link";
-import { Plus, FileSpreadsheet, X, Pencil, Trash2 } from "lucide-react";
+import { Plus, FileSpreadsheet, X, Pencil, Trash2, Target, FolderKanban } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
 import { DIR, TYPE } from "@/lib/labels";
@@ -90,18 +90,12 @@ function MeasureIn({ onRemove }: { onRemove?: (elementScopeId: string) => void }
       <h3 className="font-semibold mb-1">Un elemento, muchos alcances</h3>
       <p className="text-xs text-slate-500 mb-3">“OTIF” existe una sola vez, pero se mide en cada alcance con su propio Owner, que es quien captura el dato del mes.</p>
       <div className="space-y-2 rounded-xl bg-slate-50 p-3 mb-3">
-        <select className="input" value={f.elementId} onChange={(e) => setF({ ...f, elementId: e.target.value, scopeId: "" })}>
-          <option value="">Elemento…</option>
-          {s.elements.map((e) => <option key={e.id} value={e.id}>{TYPE[e.type]} · {e.name}</option>)}
-        </select>
-        <select className="input" value={f.scopeId} onChange={(e) => setF({ ...f, scopeId: e.target.value })}>
-          <option value="">Alcance…</option>
-          {scopes.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
-        </select>
-        <select className="input" value={f.ownerUserId} onChange={(e) => setF({ ...f, ownerUserId: e.target.value })}>
-          <option value="">Owner · quién captura…</option>
-          {s.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-        </select>
+        <Dropdown label="Elemento" placeholder="Elemento…" value={f.elementId} onChange={(v) => setF({ ...f, elementId: v, scopeId: "" })}
+          options={s.elements.map((e) => ({ value: e.id, label: e.name, group: e.type === "project" ? "Proyectos" : "Indicadores", icon: e.type === "project" ? FolderKanban : Target }))} />
+        <Dropdown label="Alcance" placeholder="Alcance…" value={f.scopeId} onChange={(v) => setF({ ...f, scopeId: v })}
+          options={scopes.map((sc) => ({ value: sc.id, label: sc.name }))} />
+        <Dropdown label="Owner" placeholder="Owner · quién captura…" value={f.ownerUserId} onChange={(v) => setF({ ...f, ownerUserId: v })}
+          options={s.users.map((u) => ({ value: u.id, label: u.name }))} />
         {dup && <div className="text-xs text-coral">Ese elemento ya se mide en ese alcance.</div>}
         <button className="btn-primary w-full justify-center" disabled={!ok} onClick={() => { s.upsertElementScope({ id: newId(), ...f }); setF({ elementId: "", scopeId: "", ownerUserId: "" }); }}><Plus size={14} /> Medir aquí</button>
       </div>
@@ -112,10 +106,8 @@ function MeasureIn({ onRemove }: { onRemove?: (elementScopeId: string) => void }
           return (
             <li key={es.id} className="flex items-center gap-2 text-xs">
               <span className="font-medium truncate">{e.name}</span><span className="text-slate-400">·</span><span className="text-slate-600 truncate">{sc.name}</span>
-              <select className="ml-auto input !w-auto !py-0.5 !px-1.5 !text-xs max-w-[9rem]" value={es.ownerUserId} title="Owner · dueño del resultado, captura el dato" onChange={(ev) => s.upsertElementScope({ ...es, ownerUserId: ev.target.value })}>
-                <option value="">Sin Owner</option>
-                {s.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
+              <span className="ml-auto w-[9rem] shrink-0"><Dropdown label={`Owner de ${e.name} en ${sc.name}`} title="Owner · dueño del resultado, captura el dato" className="input !py-0.5 !px-2 !text-xs" value={es.ownerUserId} onChange={(v) => s.upsertElementScope({ ...es, ownerUserId: v })}
+                options={[{ value: "", label: "Sin Owner" }, ...s.users.map((u) => ({ value: u.id, label: u.name }))]} /></span>
               {onRemove && <button className="p-0.5 text-slate-300 hover:text-coral" title="Dejar de medir aquí" aria-label={`Quitar ${e.name} de ${sc.name}`} onClick={() => onRemove(es.id)}><X size={13} /></button>}
             </li>
           );
@@ -136,19 +128,18 @@ function ElementEditor({ el, preset, onClose }: { el?: Element; preset?: { type:
       <div className="card w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{el ? "Editar elemento" : "Nuevo elemento"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <div className="grid grid-cols-2 gap-3">
-          <div><label className="label">Tipo</label><select className="input" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as ElementType })}><option value="kpi">KPI</option><option value="project">Proyecto</option></select></div>
-          <div><label className="label">Dirección</label><select className="input" value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value as Direction })}><option value="up">↑ Incremental · más es mejor</option><option value="down">↓ Decremental · menos es mejor</option></select></div>
+          <div><label className="label">Tipo</label><Dropdown<ElementType> label="Tipo" value={f.type} onChange={(v) => setF({ ...f, type: v })} options={[{ value: "kpi", label: "KPI", icon: Target }, { value: "project", label: "Proyecto", icon: FolderKanban }]} /></div>
+          <div><label className="label">Dirección</label><Dropdown<Direction> label="Dirección" value={f.direction} onChange={(v) => setF({ ...f, direction: v })} options={[{ value: "up", label: "↑ Incremental · más es mejor" }, { value: "down", label: "↓ Decremental · menos es mejor" }]} /></div>
         </div>
         <div className="mt-3"><label className="label">Nombre</label><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Cumplimiento de entregas OTIF" /></div>
         <div className="mt-3"><label className="label">Fórmula</label><input className="input" value={f.formula} onChange={(e) => setF({ ...f, formula: e.target.value })} placeholder="Pedidos a tiempo y completos / Pedidos totales" /></div>
         <div className="grid grid-cols-2 gap-3 mt-3">
           <div>
             <label className="label">Unidad <Link href="/config/unidades" className="text-indigo hover:underline font-normal">· administrar</Link></label>
-            <select className="input" value={currentUnitId} onChange={(e) => { const u = s.units.find((x) => x.id === e.target.value); if (u) setF({ ...f, unitId: u.id, unit: u.symbol }); }}>
-              {s.units.map((u) => <option key={u.id} value={u.id}>{u.symbol} · {u.name}</option>)}
-            </select>
+            <Dropdown label="Unidad" value={currentUnitId} onChange={(v) => { const u = s.units.find((x) => x.id === v); if (u) setF({ ...f, unitId: u.id, unit: u.symbol }); }}
+              options={s.units.map((u) => ({ value: u.id, label: u.symbol, hint: u.name }))} />
           </div>
-          <div><label className="label">Línea de Acción (LAE)</label><select className="input" value={f.laeId} onChange={(e) => setF({ ...f, laeId: e.target.value })}>{s.laes.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
+          <div><label className="label">Línea de Acción (LAE)</label><Dropdown label="Línea de Acción (LAE)" value={f.laeId} onChange={(v) => setF({ ...f, laeId: v })} options={s.laes.map((l) => ({ value: l.id, label: l.name }))} /></div>
         </div>
         <div className="mt-3"><label className="label">Alcances permitidos</label><div className="flex flex-wrap gap-1.5">{s.scopeTypes.map((t) => <button key={t.id} type="button" onClick={() => toggle(t.id)} className={clsx("chip border", f.allowedScopeTypeIds.includes(t.id) ? "bg-indigo-soft text-indigo border-indigo/30" : "bg-white text-slate-500 border-slate-200")}>{t.name}</button>)}</div></div>
         <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!f.name || !f.laeId} onClick={() => { s.upsertElement(f); onClose(); }}>Guardar</button></div>

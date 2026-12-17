@@ -114,25 +114,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const activeHref = onAcademy ? "/academy" : onConsola ? "/consola" : current ? current.section.tabs[0].href : null;
 
   const nav = (rail: boolean) => (
-    <>
-      <GlideNav label="Secciones" active={activeHref}>
-        {main.map((sec) => (
-          <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
-            active={current?.section.key === sec.key} badge={sectionBadge(sec)}
-            badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
-        ))}
-        <Btn rail={rail} href="/academy" label="Academy" icon={GraduationCap} active={onAcademy} />
-      </GlideNav>
+    <GlideNav label="Menú principal" active={activeHref} rail={rail}>
+      {main.map((sec) => (
+        <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
+          active={current?.section.key === sec.key} badge={sectionBadge(sec)}
+          badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
+      ))}
+      <Btn rail={rail} href="/academy" label="Academy" icon={GraduationCap} active={onAcademy} />
       {(config || s.isPlatformAdmin) && (
         <>
-          <div className={clsx("my-5 border-t border-white/10", rail ? "mx-2" : "mx-3.5")} />
-          <GlideNav label="Administración" active={activeHref}>
-            {config && <Btn rail={rail} href={config.tabs[0].href} label={config.label} icon={Settings} active={current?.section.key === "config"} />}
-            {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={onConsola} />}
-          </GlideNav>
+          <div role="separator" className={clsx("!my-5 border-t border-white/10", rail ? "mx-2" : "mx-3.5")} />
+          {config && <Btn rail={rail} href={config.tabs[0].href} label={config.label} icon={Settings} active={current?.section.key === "config"} />}
+          {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={onConsola} />}
         </>
       )}
-    </>
+    </GlideNav>
   );
 
   const showTabs = !locked && !!current && current.section.tabs.length > 1;
@@ -224,25 +220,46 @@ export function Shell({ children }: { children: React.ReactNode }) {
  * Grupo del menú lateral con una cápsula que se desliza hasta la opción activa
  * (la misma idea que las pestañas de cada sección, en versión noche).
  */
-function GlideNav({ label, active, children }: { label: string; active: string | null; children: React.ReactNode }) {
+function GlideNav({ label, active, rail, children }: { label: string; active: string | null; rail: boolean; children: React.ReactNode }) {
   const wrap = useRef<HTMLElement>(null);
-  const [pill, setPill] = useState<{ y: number; x: number; w: number; h: number } | null>(null);
+  type Box = { y: number; x: number; w: number; h: number };
+  const [pill, setPill] = useState<Box | null>(null);
+  const [hover, setHover] = useState<Box | null>(null);
   const [ready, setReady] = useState(false);
+  // al dar clic la cápsula sale de inmediato hacia la opción, sin esperar a que cargue la página
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => { setPending(null); }, [active]);
+  const target = pending ?? active;
+  const box = (el: HTMLElement): Box => ({ y: el.offsetTop, x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight });
   useLayoutEffect(() => {
     const update = () => {
-      const el = active ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(active)}"]`) : null;
-      setPill(el ? { y: el.offsetTop, x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight } : null);
+      const el = target ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(target)}"]`) : null;
+      setPill(el ? box(el) : null);
     };
     update();
+    // la primera vez se coloca sin animación; después se desliza
     const t = requestAnimationFrame(() => setReady(true));
     const ro = new ResizeObserver(update);
     if (wrap.current) ro.observe(wrap.current);
-    return () => { cancelAnimationFrame(t); ro.disconnect(); };
-  }, [active]);
+    // al contraer o expandir el menú, la cápsula sigue al botón mientras cambia el ancho
+    const aside = wrap.current?.closest("aside");
+    const end = () => update();
+    aside?.addEventListener("transitionend", end);
+    return () => { cancelAnimationFrame(t); ro.disconnect(); aside?.removeEventListener("transitionend", end); };
+  }, [target, rail]);
+  const over = (e: React.MouseEvent) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]");
+    if (el && wrap.current?.contains(el)) setHover(box(el));
+  };
   return (
-    <nav ref={wrap} className="relative space-y-1" aria-label={label}>
+    <nav ref={wrap} className="relative space-y-1" aria-label={label} onMouseOver={over} onMouseLeave={() => setHover(null)}
+      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); if (el?.dataset.nav) setPending(el.dataset.nav); }}>
+      {hover && (
+        <span aria-hidden className="nav-glide pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.05]"
+          style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h }} />
+      )}
       {pill && (
-        <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] ring-1 ring-white/[0.06]", ready && "nav-glide")}
+        <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.08]", ready && "nav-glide")}
           style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }} />
       )}
       {children}

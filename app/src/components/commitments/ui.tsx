@@ -5,10 +5,11 @@
  */
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { Ban, CheckCircle2, ChevronDown, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
+import { Ban, CheckCircle2, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
-import { MenuItem, PopMenu } from "@/components/ui/motion";
+import { Dropdown, MenuItem, PopMenu } from "@/components/ui/motion";
+import { esOptions } from "@/components/ui/esOptions";
 import type { Commitment, User } from "@/lib/domain/types";
 import { BASE_STATUSES, BOARD_STATUSES, applyBoardStatus, boardStatus, canWrite, type BoardStatus } from "@/lib/sessions/board";
 import { commitmentState, dueLabel } from "@/lib/sessions/logic";
@@ -178,16 +179,13 @@ export function useStrategic() {
 export function StrategicPicker({ value, onChange, disabled, ownerId }: { value: string | null | undefined; onChange: (id: string | null) => void; disabled?: boolean; ownerId?: string }) {
   const s = useMetis();
   const info = useStrategic()(value);
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const btn = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => { setOpen(false); setQ(""); }, []);
   const options = useMemo(() => {
-    const all = s.elementScopes.map((es) => ({ es, el: s.elementOf(es.elementId), scope: s.scopeOf(es.scopeId) })).filter((o) => o.el.id);
-    // primero los de la persona responsable
-    return all.sort((a, b) => Number(b.es.ownerUserId === ownerId) - Number(a.es.ownerUserId === ownerId) || a.el.name.localeCompare(b.el.name, "es"));
-  }, [s, ownerId]);
-  const list = q ? options.filter((o) => `${o.el.name} ${o.scope.name}`.toLowerCase().includes(q.toLowerCase())) : options;
+    // primero los de la persona responsable, luego los demás (indicadores y proyectos)
+    const mine = s.elementScopes.filter((es) => ownerId && es.ownerUserId === ownerId);
+    const rest = s.elementScopes.filter((es) => !(ownerId && es.ownerUserId === ownerId));
+    const own = esOptions(s, mine).map((o) => ({ ...o, group: `De su responsable · ${o.group}` }));
+    return [...(value ? [{ value: "", label: "Quitar vínculo" }] : []), ...own, ...esOptions(s, rest)];
+  }, [s, ownerId, value]);
   const face: ReactNode = info ? (
     <span className="inline-flex min-w-0 items-center gap-2 text-sm">
       {info.type === "project" ? <FolderKanban size={14} className="shrink-0 text-indigo" /> : <Target size={14} className="shrink-0 text-indigo" />}
@@ -196,26 +194,10 @@ export function StrategicPicker({ value, onChange, disabled, ownerId }: { value:
   ) : <span className="text-sm text-slate-400">Sin vínculo</span>;
   if (disabled) return face as React.ReactElement;
   return (
-    <div className="relative min-w-0">
-      <button ref={btn} type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label="Vínculo estratégico"
-        className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100">
-        {face}<ChevronDown size={13} className="shrink-0 text-slate-400" />
-      </button>
-      <PopMenu open={open} onClose={close} anchor={btn} label="Vínculo estratégico" className="right-0 top-full mt-1 w-80">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-2.5 pb-2 pt-1">
-          <Search size={14} className="text-slate-400" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar indicador o proyecto" aria-label="Buscar indicador o proyecto" className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" />
-        </div>
-        <div className="max-h-72 overflow-y-auto pt-1">
-          {value && <MenuItem onClick={() => { onChange(null); close(); }}>Quitar vínculo</MenuItem>}
-          {list.slice(0, 80).map((o) => (
-            <MenuItem key={o.es.id} icon={o.el.type === "project" ? FolderKanban : Target} selected={o.es.id === value} onClick={() => { onChange(o.es.id); close(); }}>
-              {o.el.name} <span className="text-slate-400">· {o.scope.name}</span>
-            </MenuItem>
-          ))}
-          {!list.length && <div className="px-3 py-2 text-sm text-slate-400">Sin resultados</div>}
-        </div>
-      </PopMenu>
+    <div className="min-w-0">
+      <Dropdown label="Vínculo estratégico" value={value ?? ""} onChange={(v) => onChange(v || null)} options={options} search menuMin={320}
+        className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100"
+        face={face} />
     </div>
   );
 }
