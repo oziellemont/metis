@@ -61,7 +61,7 @@ export function FormularioContacto({ interesInicial, idioma = "es" }: { interesI
   if (estado === "enviado") {
     return (
       <div role="status" className="py-10">
-        <p className="text-3xl font-light tracking-tight">{t.gracias} <strong className="font-semibold">{t.recibimos}</strong></p>
+        <p className="text-3xl font-light tracking-tight text-balance">{t.gracias} <strong className="font-semibold">{t.recibimos}</strong></p>
         <p className="mt-4 text-[17px] text-slate-600 leading-relaxed">{t.respuesta}</p>
       </div>
     );
