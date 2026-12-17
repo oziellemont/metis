@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { DIMENSIONS, QUESTIONS, GAP_ADVICE, BENCHMARK, score, type Answers } from "@/lib/indice/questions";
 import { DIMENSIONS_EN, QUESTIONS_EN, LEVELS_EN, GAP_ADVICE_EN, SIZES_EN, INDUSTRIES_EN } from "@/lib/indice/questions.en";
 import { saveLead } from "@/lib/supabase/client";
@@ -249,8 +250,8 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
                       <div><label htmlFor="ix-correo" className={etiquetaCampo}>{t.correo}</label><input id="ix-correo" required type="email" autoComplete="email" className={campo} value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} /></div>
                       <div><label htmlFor="ix-empresa" className={etiquetaCampo}>{t.empresa}</label><input id="ix-empresa" required autoComplete="organization" className={campo} value={lead.company} onChange={(e) => setLead({ ...lead, company: e.target.value })} /></div>
                       <div><label htmlFor="ix-cargo" className={etiquetaCampo}>{t.cargo}</label><input id="ix-cargo" required autoComplete="organization-title" className={campo} value={lead.title} onChange={(e) => setLead({ ...lead, title: e.target.value })} placeholder={t.cargoPh} /></div>
-                      <div><label htmlFor="ix-tamano" className={etiquetaCampo}>{t.colaboradores}</label><select id="ix-tamano" className={campo + " cursor-pointer"} value={lead.size} onChange={(e) => setLead({ ...lead, size: e.target.value })}>{SIZES.map((s) => <option key={s} value={s}>{en ? SIZES_EN[s] : s}</option>)}</select></div>
-                      <div><label htmlFor="ix-industria" className={etiquetaCampo}>{t.industria}</label><select id="ix-industria" className={campo + " cursor-pointer"} value={lead.industry} onChange={(e) => setLead({ ...lead, industry: e.target.value })}>{INDUSTRIES.map((s) => <option key={s} value={s}>{en ? INDUSTRIES_EN[s] : s}</option>)}</select></div>
+                      <div><label htmlFor="ix-tamano" className={etiquetaCampo}>{t.colaboradores}</label><Dropdown id="ix-tamano" label={t.colaboradores} className={campo} value={lead.size} onChange={(v) => setLead({ ...lead, size: v })} options={SIZES.map((s) => ({ value: s, label: en ? SIZES_EN[s] : s }))} /></div>
+                      <div><label htmlFor="ix-industria" className={etiquetaCampo}>{t.industria}</label><Dropdown id="ix-industria" label={t.industria} className={campo} value={lead.industry} onChange={(v) => setLead({ ...lead, industry: v })} search={false} options={INDUSTRIES.map((s) => ({ value: s, label: en ? INDUSTRIES_EN[s] : s }))} /></div>
                       <div className="sm:col-span-2"><label htmlFor="ix-ciudad" className={etiquetaCampo}>{t.ciudad} <span className="font-normal text-slate-400">{t.opcional}</span></label><input id="ix-ciudad" autoComplete="address-level2" className={campo} value={lead.city} onChange={(e) => setLead({ ...lead, city: e.target.value })} placeholder={t.ciudadPh} /></div>
                     </div>
                     <label className="flex items-start gap-3 text-sm text-slate-500 leading-relaxed"><input id="ix-acepto" type="checkbox" required checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} className="mt-1 h-4 w-4 rounded border-slate-300 text-ink focus:ring-indigo/30" /> {t.acepto}</label>

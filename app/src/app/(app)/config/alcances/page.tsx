@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
 import type { Scope } from "@/lib/domain/types";
@@ -59,8 +60,8 @@ export default function Alcances() {
             <div className="text-xs font-medium text-slate-500 mb-2">Agregar alcance</div>
             <div className="grid sm:grid-cols-4 gap-2">
               <input className="input" placeholder="Nombre" value={newScope.name} onChange={(e) => setNewScope({ ...newScope, name: e.target.value })} />
-              <select className="input" value={newScope.typeId} onChange={(e) => setNewScope({ ...newScope, typeId: e.target.value })}>{s.scopeTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-              <select className="input" value={newScope.parentId} onChange={(e) => setNewScope({ ...newScope, parentId: e.target.value })}><option value="">Sin padre</option>{s.scopes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+              <Dropdown label="Tipo de alcance" value={newScope.typeId || s.scopeTypes[0]?.id || ""} onChange={(v) => setNewScope({ ...newScope, typeId: v })} options={s.scopeTypes.map((t) => ({ value: t.id, label: t.name }))} />
+              <Dropdown label="Alcance padre" value={newScope.parentId} onChange={(v) => setNewScope({ ...newScope, parentId: v })} options={[{ value: "", label: "Sin padre" }, ...s.scopes.map((x) => ({ value: x.id, label: x.name }))]} />
               <button className="btn-primary" disabled={!newScope.name || !(newScope.typeId || s.scopeTypes[0]) } onClick={() => { const sc: Scope = { id: newId(), name: newScope.name, typeId: newScope.typeId || s.scopeTypes[0].id, parentId: newScope.parentId || null }; s.addScope(sc); setNewScope({ ...newScope, name: "" }); }}><Plus size={14} /> Agregar</button>
             </div>
           </div>

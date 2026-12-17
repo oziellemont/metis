@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { Backdrop, Dropdown } from "@/components/ui/motion";
 import { FileSpreadsheet, Plus, KeyRound, Copy, RefreshCw, RotateCw, X, Mail, Send, Ban, Check, Link2, Loader2, AlertTriangle } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
@@ -89,18 +89,15 @@ export default function Usuarios() {
                   <td className="td text-slate-600"><div>{u.area ?? u.teamName ?? <span className="text-slate-300">—</span>}</div>{u.employeeNumber && <div className="text-[11px] text-slate-400">#{u.employeeNumber}</div>}</td>
                   <td className="td text-slate-600">
                     {isAdmin ? (
-                      <select className="input !py-1 !text-xs max-w-[12rem]" value={u.managerId ?? ""} onChange={(e) => s.updateMember(u.id, { managerId: e.target.value || null })} aria-label={`Jefe de ${u.name}`}>
-                        <option value="">— Nadie (máximo nivel)</option>
-                        {s.users.filter((x) => x.id !== u.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-                      </select>
+                      <div className="w-[12rem]"><Dropdown label={`Jefe de ${u.name}`} className="input !py-1 !text-xs" value={u.managerId ?? ""} onChange={(v) => s.updateMember(u.id, { managerId: v || null })}
+                        options={[{ value: "", label: "— Nadie (máximo nivel)" }, ...s.users.filter((x) => x.id !== u.id).map((x) => ({ value: x.id, label: x.name }))]} /></div>
                     ) : (m?.name ?? <span className="text-slate-400">—</span>)}
                     {!u.managerId && u.pendingManagerEmail && <div className="mt-1 text-[11px] text-amber" title="Viene del organigrama: se liga solo cuando su jefe entre a mêtis">Esperando a {u.pendingManagerEmail}</div>}
                   </td>
                   <td className="td">
                     {isAdmin && u.id !== s.currentUserId && u.dbRole !== "owner" ? (
-                      <select className="input !py-1 !text-xs !w-auto" value={u.role} onChange={(e) => s.updateMember(u.id, { role: e.target.value as User["role"] })} aria-label={`Rol de ${u.name}`}>
-                        <option value="collaborator">Colaborador</option><option value="manager">Jefe</option><option value="admin">Administrador</option>
-                      </select>
+                      <div className="w-[9.5rem]"><Dropdown<User["role"]> label={`Rol de ${u.name}`} className="input !py-1 !text-xs" value={u.role} onChange={(v) => s.updateMember(u.id, { role: v })}
+                        options={[{ value: "collaborator", label: "Colaborador" }, { value: "manager", label: "Jefe" }, { value: "admin", label: "Administrador" }]} /></div>
                     ) : <span className="chip bg-slate-100 text-slate-600">{u.dbRole === "owner" ? "Dueño" : ROLE[u.role]}</span>}
                   </td>
                   <td className="td">{(() => {
@@ -161,8 +158,8 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
           <>
             <div><label className="label">Correo de trabajo</label><input type="email" className="input" placeholder="nombre@empresa.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoFocus /></div>
             <div className="grid grid-cols-2 gap-3 mt-3">
-              <div><label className="label">Rol</label><select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as User["role"] })}><option value="collaborator">Colaborador</option><option value="manager">Jefe</option><option value="admin">Administrador</option></select></div>
-              <div><label className="label">Reporta a</label><select className="input" value={f.managerId} onChange={(e) => setF({ ...f, managerId: e.target.value })}>{s.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
+              <div><label className="label">Rol</label><Dropdown<User["role"]> label="Rol" value={f.role} onChange={(v) => setF({ ...f, role: v })} options={[{ value: "collaborator", label: "Colaborador" }, { value: "manager", label: "Jefe" }, { value: "admin", label: "Administrador" }]} /></div>
+              <div><label className="label">Reporta a</label><Dropdown label="Reporta a" value={f.managerId} onChange={(v) => setF({ ...f, managerId: v })} options={s.users.map((u) => ({ value: u.id, label: u.name }))} /></div>
             </div>
             <div className="mt-3"><label className="label">Cargo (opcional)</label><input className="input" placeholder="Gerente de Ventas · Región Norte" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
             <p className="mt-3 text-[11px] text-slate-400">Recibe un correo con un enlace. Si inicia sesión con ese mismo correo, la invitación se aplica sola; también puede entrar con el código de empresa.</p>

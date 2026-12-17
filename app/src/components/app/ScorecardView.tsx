@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { AvatarGroup, Backdrop, type Person } from "@/components/ui/motion";
+import { AvatarGroup, Backdrop, Dropdown, type Person } from "@/components/ui/motion";
+import { esOptions } from "@/components/ui/esOptions";
 import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
@@ -270,10 +271,9 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
       <div className="card w-full max-w-lg p-6">
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{item ? "Editar elemento" : "Agregar elemento"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <label className="label">Elemento y alcance (del catálogo)</label>
-        <select className="input" value={esId} onChange={(e) => { setEsId(e.target.value); const oi = s.scorecardItems.find((i) => i.elementScopeId === e.target.value && i.responsibility === "owner"); if (oi) setT(oi.targets); }} disabled={!!item}>
-          <option value="">Selecciona…</option>
-          {s.elementScopes.map((x) => { const e = s.elementOf(x.elementId); const sc = s.scopeOf(x.scopeId); return <option key={x.id} value={x.id}>{TYPE[e.type]} · {e.name} · {sc.name}</option>; })}
-        </select>
+        <Dropdown label="Elemento y alcance" placeholder="Selecciona…" value={esId} disabled={!!item} search
+          onChange={(v) => { setEsId(v); const oi = s.scorecardItems.find((i) => i.elementScopeId === v && i.responsibility === "owner"); if (oi) setT(oi.targets); }}
+          options={esOptions(s, s.elementScopes)} />
         {es && el && owner && (
           <div className="mt-3 rounded-xl bg-slate-50 p-3 text-sm">
             <div className="flex items-center gap-2"><RespChip r={resp} /><span>{resp === "owner" ? `Eres ${RESP.owner.name}: tú cargas el dato.` : <>Eres {RESP.contributor.name}. Vinculado a <strong>{owner.name}</strong> ({RESP.owner.code}); tu scorecard se actualiza cuando cargue.</>}</span></div>
@@ -282,7 +282,7 @@ function ItemEditor({ scorecardId, userId, item, onClose }: { scorecardId: strin
         )}
         <div className="grid grid-cols-2 gap-3 mt-3">
           <div><label className="label">Ponderación base (%)</label><input type="number" className="input" value={weight} onChange={(e) => setWeight(Number(e.target.value))} /></div>
-          <div><label className="label">Periodo</label><select className="input" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>{Object.entries(PERIOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+          <div><label className="label">Periodo</label><Dropdown<Period> label="Periodo" value={period} onChange={setPeriod} options={(Object.entries(PERIOD) as [Period, string][]).map(([k, v]) => ({ value: k, label: v }))} /></div>
         </div>
         <div className="grid grid-cols-3 gap-3 mt-3">
           {(["min", "sat", "out"] as const).map((k) => (

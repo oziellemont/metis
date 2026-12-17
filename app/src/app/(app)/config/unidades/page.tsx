@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { Backdrop, Dropdown } from "@/components/ui/motion";
 import { Plus, Pencil, Trash2, X, Lock } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
@@ -79,7 +79,7 @@ function UnitEditor({ u, onClose }: { u?: Unit; onClose: () => void }) {
         <div className="flex items-center justify-between mb-4"><h3 className="font-semibold">{u ? "Editar unidad" : "Nueva unidad"}</h3><button onClick={onClose} className="text-slate-400 hover:text-ink"><X size={18} /></button></div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">Símbolo</label><input className="input" value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} placeholder="ton" maxLength={12} /></div>
-          <div><label className="label">Decimales</label><select className="input" value={f.decimals} onChange={(e) => setF({ ...f, decimals: Number(e.target.value) })}>{[0, 1, 2, 3].map((d) => <option key={d} value={d}>{d}</option>)}</select></div>
+          <div><label className="label">Decimales</label><Dropdown<number> label="Decimales" value={f.decimals} onChange={(v) => setF({ ...f, decimals: v })} options={[0, 1, 2, 3].map((d) => ({ value: d, label: String(d) }))} /></div>
         </div>
         <div className="mt-3"><label className="label">Nombre</label><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Toneladas" /></div>
         <div className="mt-3"><label className="label">Posición del símbolo</label>

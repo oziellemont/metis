@@ -15,7 +15,7 @@ import clsx from "clsx";
 import { ArrowRight, ArrowUpRight, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { Avatar, Eyebrow } from "@/components/ui/primitives";
-import { AvatarGroup, ExpandFrame, Reveal, SelectMenu, type Person } from "@/components/ui/motion";
+import { AvatarGroup, Dropdown, ExpandFrame, Reveal, SelectMenu, type Person } from "@/components/ui/motion";
 import { RESP } from "@/lib/labels";
 import { MONTHS, TRAFFIC, TYPE } from "@/lib/labels";
 import { traffic as trafficOf } from "@/lib/domain/scoring";
@@ -528,9 +528,7 @@ function AddLink({ from, links, onCancel, onSave }: { from: Element; links: Caus
   return (
     <div className="mt-4 rounded-2xl border border-slate-200 p-4">
       <label className="block text-[12px] font-medium text-slate-600" htmlFor="mapa-to">Cuando mejora «{from.name}», también mejora…</label>
-      <select id="mapa-to" className="input mt-2" value={to} onChange={(e) => setTo(e.target.value)}>
-        {options.map((e) => <option key={e.id} value={e.id}>{e.name} · {s.laeOf(e.laeId).name}</option>)}
-      </select>
+      <div className="mt-2"><Dropdown id="mapa-to" label="Elemento que también mejora" value={to} onChange={setTo} options={options.map((e) => ({ value: e.id, label: e.name, hint: s.laeOf(e.laeId).name }))} /></div>
       <label className="mt-4 block text-[12px] font-medium text-slate-600" htmlFor="mapa-why">¿Por qué? En una frase de negocio.</label>
       <textarea id="mapa-why" rows={2} className="input mt-2 resize-none" placeholder={`Si ${verb(from)} ${from.name}, ${target.name} ${verb(target)} porque…`} value={why} onChange={(e) => setWhy(e.target.value)} />
       <div className="mt-4 flex justify-end gap-2">

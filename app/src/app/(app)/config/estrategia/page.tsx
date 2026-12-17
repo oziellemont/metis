@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { Backdrop } from "@/components/ui/motion";
+import { Backdrop, Dropdown } from "@/components/ui/motion";
 import { Plus, Pencil, Trash2, Check, X, Mountain, Gauge, FolderKanban, AlertTriangle, Lightbulb, GitFork } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
@@ -164,9 +164,7 @@ export default function Estrategia() {
           {s.objectives.length > 1 && (
             <>
               <label className="label mt-3">MEGA</label>
-              <select className="input" value={lae.objectiveId} onChange={(e) => setLae({ ...lae, objectiveId: e.target.value })}>
-                {s.objectives.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
+              <Dropdown label="MEGA" value={lae.objectiveId} onChange={(v) => setLae({ ...lae, objectiveId: v })} options={s.objectives.map((o) => ({ value: o.id, label: o.name }))} />
             </>
           )}
           {s.laes.some((x) => x.id === lae.id) && (
@@ -373,9 +371,7 @@ function DeleteLaeDialog({ lae, onClose }: { lae: LAE; onClose: () => void }) {
             {els.map((e) => <li key={e.id} className="truncate">· {e.name}</li>)}
           </ul>
           <label className="label mt-3">Pasarlos a</label>
-          <select className="input" value={to} onChange={(e) => setTo(e.target.value)}>
-            {others.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
+          <Dropdown label="Pasarlos a" value={to} onChange={setTo} options={others.map((l) => ({ value: l.id, label: l.name }))} />
         </>
       )}
       {err && <p className="mt-2 text-xs text-coral">{err}</p>}

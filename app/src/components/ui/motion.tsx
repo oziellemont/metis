@@ -6,6 +6,7 @@
  *  ToggleBar     · barra de opciones con la cápsula deslizante de las pestañas (pill glide)
  *  PopMenu       · menú que nace de su botón (origin aware)
  *  SelectMenu    · selector con PopMenu en lugar del <select> del navegador
+ *  Dropdown      · lista desplegable de formulario con el mismo efecto (flechas, Enter, buscador)
  *  CrossIcon     · cambio de ícono con desenfoque cruzado
  *  AvatarGroup   · personas encimadas que se abren al pasar el cursor
  *  Layer/Modal   · ventanas emergentes que ponen el foco al frente (stage the focus)
@@ -18,7 +19,7 @@ import { Children, Fragment, cloneElement, isValidElement, useCallback, useEffec
 import type { ReactElement, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -162,6 +163,169 @@ export function SelectMenu<T extends string | number>({ value, options, onChange
         ))}
       </PopMenu>
     </div>
+  );
+}
+
+/* ───────────────────────────── Dropdown ───────────────────────────── */
+
+export type DropOption<T extends string | number> = { value: T; label: string; hint?: string; group?: string; icon?: React.ElementType; disabled?: boolean };
+
+/**
+ * Lista desplegable de formulario con el mismo efecto que los menús de la plataforma: la lista nace
+ * de su botón (origin aware), se cierra con clic afuera o Esc y se maneja con flechas y Enter.
+ * Se monta flotando sobre la página, así que nunca la recorta una tarjeta o una ventana.
+ * Reemplaza al <select> del navegador. Con muchas opciones muestra un buscador.
+ */
+export function Dropdown<T extends string | number>({
+  value, options, onChange, label, placeholder = "Selecciona…", className = "input", menuClassName, id, name, disabled, search, dark, title, menuMin = 224, face,
+}: {
+  value: T; options: DropOption<T>[]; onChange: (v: T) => void; label: string; placeholder?: string; className?: string; menuClassName?: string;
+  id?: string; name?: string; disabled?: boolean; search?: boolean; dark?: boolean; title?: string;
+  /** ancho mínimo de la lista */ menuMin?: number;
+  /** contenido propio del botón (en lugar de la opción elegida) */ face?: ReactNode;
+}) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [q, setQ] = useState("");
+  const [act, setAct] = useState(-1);
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; up: boolean; max: number; origin: string } | null>(null);
+  const withSearch = search ?? options.length > 8;
+  const cur = options.find((o) => o.value === value);
+  const list = q ? options.filter((o) => `${o.label} ${o.hint ?? ""} ${o.group ?? ""}`.toLowerCase().includes(q.toLowerCase())) : options;
+
+  const close = useCallback((focus = true) => { setOpen(false); if (focus) btn.current?.focus(); }, []);
+
+  useEffect(() => {
+    if (open) { setShown(true); setLeaving(false); return; }
+    if (!shown) return;
+    setLeaving(true);
+    const t = setTimeout(() => { setShown(false); setLeaving(false); setQ(""); }, 120);
+    return () => clearTimeout(t);
+  }, [open, shown]);
+
+  // posición: debajo del botón, o arriba si no cabe
+  const place = useCallback(() => {
+    const b = btn.current?.getBoundingClientRect();
+    if (!b) return;
+    const vh = window.innerHeight, vw = window.innerWidth;
+    const below = vh - b.bottom - 12, above = b.top - 12;
+    const up = below < 240 && above > below;
+    const width = Math.min(Math.max(b.width, menuMin), vw - 16);
+    const left = Math.max(8, Math.min(b.left, vw - width - 8));
+    const max = Math.max(160, Math.min(360, up ? above : below));
+    setPos({ left, top: up ? b.top - 6 : b.bottom + 6, width, up, max, origin: `${Math.round(b.left + b.width / 2 - left)}px ${up ? "100%" : "0%"}` });
+  }, [menuMin]);
+
+  useIso(() => { if (shown) place(); }, [shown, place]);
+
+  useEffect(() => {
+    if (!open) return;
+    const i = list.findIndex((o) => o.value === value);
+    setAct(i);
+    const down = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (menu.current?.contains(t) || btn.current?.contains(t)) return;
+      close(false);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); } };
+    const move = (e: Event) => { if (menu.current && e.target instanceof Node && menu.current.contains(e.target)) return; place(); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key, true);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", move, true);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key, true);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", move, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => { if (open) setAct(q ? 0 : list.findIndex((o) => o.value === value)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [q]);
+  useEffect(() => { listRef.current?.querySelector<HTMLElement>(`[data-i="${act}"]`)?.scrollIntoView({ block: "nearest" }); }, [act]);
+  useEffect(() => { if (open && !withSearch) menu.current?.focus(); }, [open, withSearch, shown]);
+
+  const pick = (o: DropOption<T>) => { if (o.disabled) return; onChange(o.value); close(); };
+  const step = (d: number) => {
+    if (!list.length) return;
+    let i = act;
+    for (let n = 0; n < list.length; n++) { i = (i + d + list.length) % list.length; if (!list[i].disabled) break; }
+    setAct(i);
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+    else if (e.key === "Home" && !withSearch) { e.preventDefault(); setAct(0); }
+    else if (e.key === "End" && !withSearch) { e.preventDefault(); setAct(list.length - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); if (list[act]) pick(list[act]); }
+    else if (e.key === "Tab") close(false);
+  };
+
+  let lastGroup: string | undefined;
+  const CurIcon = cur?.icon;
+  return (
+    <>
+      {name && <input type="hidden" name={name} value={String(value ?? "")} />}
+      <button ref={btn} id={id} type="button" disabled={disabled} title={title} aria-label={label} aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) { e.preventDefault(); setOpen(true); } }}
+        className={clsx(className, !/\binline-flex\b/.test(className) && "flex", "dropdown-face items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60", open && "dropdown-open")}>
+        {face ?? (
+          <>
+            {CurIcon && <CurIcon size={14} className={clsx("shrink-0", dark ? "text-white/60" : "text-indigo")} />}
+            <span className={clsx("min-w-0 flex-1 truncate", !cur && (dark ? "text-white/45" : "text-slate-400"))}>
+              {cur ? cur.label : placeholder}
+              {cur?.hint && <span className={dark ? "text-white/45" : "text-slate-400"}> · {cur.hint}</span>}
+            </span>
+          </>
+        )}
+        <ChevronDown size={14} className={clsx("shrink-0 transition-transform duration-300", dark ? "text-white/50" : "text-slate-400", open && "rotate-180")} />
+      </button>
+      {shown && pos && (
+        <Layer stage={false}>
+          <div ref={menu} tabIndex={-1} onKeyDown={onKey} aria-label={label}
+            style={{ position: "fixed", left: pos.left, top: pos.top, width: pos.width, transform: pos.up ? "translateY(-100%)" : undefined, ["--origin" as string]: pos.origin }}
+            className={clsx("z-[95] outline-none", menuClassName)}>
+            <div className={clsx("rounded-2xl border border-slate-200/80 bg-white p-1.5 text-ink shadow-[0_12px_40px_-12px_rgba(23,26,58,0.28)]", leaving ? "menu-out" : "menu-pop")}>
+              {withSearch && (
+                <div className="mb-1 flex items-center gap-2 border-b border-slate-100 px-2.5 pb-2 pt-1">
+                  <Search size={14} className="shrink-0 text-slate-400" />
+                  <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…" aria-label={`Buscar en ${label}`}
+                    className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" />
+                </div>
+              )}
+              <div ref={listRef} role="listbox" aria-label={label} className="overflow-y-auto overscroll-contain" style={{ maxHeight: pos.max - (withSearch ? 52 : 12) }}>
+                {list.map((o, i) => {
+                  const head = o.group && o.group !== lastGroup ? o.group : null;
+                  lastGroup = o.group;
+                  const sel = o.value === value;
+                  const Icon = o.icon;
+                  return (
+                    <Fragment key={String(o.value)}>
+                      {head && <div className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{head}</div>}
+                      <div role="option" aria-selected={sel} aria-disabled={o.disabled || undefined} data-i={i}
+                        onMouseEnter={() => setAct(i)} onClick={() => pick(o)}
+                        className={clsx("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
+                          o.disabled ? "cursor-default text-slate-300" : i === act ? "bg-slate-100" : "", sel && "font-medium")}>
+                        {Icon && <Icon size={15} className="shrink-0 text-slate-400" />}
+                        <span className="min-w-0 flex-1 truncate">{o.label}{o.hint && <span className="font-normal text-slate-400"> · {o.hint}</span>}</span>
+                        {sel && <Check size={14} className="shrink-0 text-ink" />}
+                      </div>
+                    </Fragment>
+                  );
+                })}
+                {!list.length && <div className="px-3 py-2 text-sm text-slate-400">Sin resultados</div>}
+              </div>
+            </div>
+          </div>
+        </Layer>
+      )}
+    </>
   );
 }
 

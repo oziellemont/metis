@@ -6,6 +6,7 @@
 import { useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { ArrowLeft, ArrowRight, Briefcase, Check, ChevronDown, Info, Pencil, ShieldCheck, Target } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import {
   DIAGNOSTIC, EXP_AREAS, GOALS, INDUSTRIES, QUESTIONS, ROLES, SIGNAL_LABEL, YEARS, initialReading, labelOf, recommendOrder, finalizeProfile, helpBand, suggestTier,
   type ExpAreaId, type InitialDiagnostic, type ProfessionalProfile, type QuestionId, type Signal,
@@ -298,8 +299,8 @@ export function ProfileEditor({ initial, onSave, onCancel }: { initial?: Profess
         <div className="inline-grid grid-cols-5 rounded-xl border border-slate-200 overflow-hidden">{YEARS.map((y, i) => <button key={y.id} type="button" aria-pressed={p.years === y.id} onClick={() => set("years", p.years === y.id ? undefined : y.id)} className={clsx("px-3 py-2 text-[12.5px]", i && "border-l border-slate-200", p.years === y.id ? "bg-indigo text-white font-medium" : "text-slate-600 hover:bg-slate-50")}>{y.label}</button>)}</div>
       </Row>
       <div className="grid gap-x-4 sm:grid-cols-2">
-        <Row label="Industria principal"><select aria-label="Industria principal" className="input" value={p.industry ?? ""} onChange={(e) => set("industry", (e.target.value || undefined) as ProfessionalProfile["industry"])}><option value="">Sin responder</option>{INDUSTRIES.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}</select></Row>
-        <Row label="Objetivo con mêtis"><select aria-label="Objetivo" className="input" value={p.goal ?? ""} onChange={(e) => set("goal", (e.target.value || undefined) as ProfessionalProfile["goal"])}><option value="">Sin responder</option>{GOALS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select></Row>
+        <Row label="Industria principal"><Dropdown label="Industria principal" value={p.industry ?? ""} onChange={(v) => set("industry", (v || undefined) as ProfessionalProfile["industry"])} options={[{ value: "", label: "Sin responder" }, ...INDUSTRIES.map((i) => ({ value: i.id as string, label: i.label }))]} /></Row>
+        <Row label="Objetivo con mêtis"><Dropdown label="Objetivo" value={p.goal ?? ""} onChange={(v) => set("goal", (v || undefined) as ProfessionalProfile["goal"])} options={[{ value: "", label: "Sin responder" }, ...GOALS.map((g) => ({ value: g.id as string, label: g.label }))]} /></Row>
       </div>
       <div className="mt-2 grid gap-3 sm:grid-cols-2 text-[12px] leading-relaxed">
         <div className="rounded-xl bg-indigo-soft/60 px-3.5 py-3"><b className="block text-indigo font-semibold mb-0.5">Qué cambia</b><span className="text-slate-600">El orden de lecciones recomendadas, cuánta explicación ves dentro de cada caso y el tono del coach.</span></div>

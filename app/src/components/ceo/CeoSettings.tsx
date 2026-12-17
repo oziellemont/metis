@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Target, Bell, Building2, Cloud, Globe2, LogOut, Clock, FastForward, Mail, RotateCcw, Save, Volume2, Zap } from "lucide-react";
+import { Dropdown } from "@/components/ui/motion";
 import { FAMILIES, FAMILY_LABEL, type Family } from "@/lib/ceo/world/types";
 import { playChime, setSoundOn, soundOn } from "@/lib/ceo/celebrate";
 import { ceoSignOut } from "@/lib/ceo/auth-client";
@@ -65,11 +66,11 @@ export function CeoSettings() {
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="text-sm text-slate-600"><span className="inline-flex items-center gap-1"><Clock size={14} /> Desde</span>
-            <select className={input} value={f.windowStart} onChange={(e) => set("windowStart", Number(e.target.value))}>{hours.map((h) => <option key={h} value={h}>{h}:00</option>)}</select></label>
+            <Dropdown<number> label="Desde" className={input} value={f.windowStart} onChange={(v) => set("windowStart", v)} search={false} options={hours.map((h) => ({ value: h, label: `${h}:00` }))} /></label>
           <label className="text-sm text-slate-600">Hasta
-            <select className={input} value={f.windowEnd} onChange={(e) => set("windowEnd", Number(e.target.value))}>{hours.filter((h) => h > f.windowStart).map((h) => <option key={h} value={h}>{h}:00</option>)}</select></label>
+            <Dropdown<number> label="Hasta" className={input} value={f.windowEnd} onChange={(v) => set("windowEnd", v)} search={false} options={hours.filter((h) => h > f.windowStart).map((h) => ({ value: h, label: `${h}:00` }))} /></label>
           <label className="text-sm text-slate-600">Zona horaria
-            <select className={input} value={f.tz} onChange={(e) => set("tz", e.target.value)}>{TZS.map((t) => <option key={t} value={t}>{t.split("/").pop()!.replace(/_/g, " ")}</option>)}</select></label>
+            <Dropdown label="Zona horaria" className={input} value={f.tz} onChange={(v) => set("tz", v)} options={TZS.map((t) => ({ value: t, label: t.split("/").pop()!.replace(/_/g, " ") }))} /></label>
         </div>
         <label className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm">
           <input type="checkbox" checked={f.intensivo} onChange={(e) => set("intensivo", e.target.checked)} className="accent-indigo h-4 w-4 mt-0.5" />
