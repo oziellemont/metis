@@ -222,7 +222,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
  */
 function GlideNav({ label, active, rail, children }: { label: string; active: string | null; rail: boolean; children: React.ReactNode }) {
   const wrap = useRef<HTMLElement>(null);
-  type Box = { y: number; x: number; w: number; h: number };
+  type Box = { y: number; x: number; w: number; h: number; key?: string };
   const [pill, setPill] = useState<Box | null>(null);
   const [hover, setHover] = useState<Box | null>(null);
   const [ready, setReady] = useState(false);
@@ -249,14 +249,16 @@ function GlideNav({ label, active, rail, children }: { label: string; active: st
   }, [target, rail]);
   const over = (e: React.MouseEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]");
-    if (el && wrap.current?.contains(el)) setHover(box(el));
+    if (el && wrap.current?.contains(el)) setHover({ ...box(el), key: el.dataset.nav });
   };
+  // sobre la opción ya seleccionada no se dibuja sombra (igual que en las pestañas)
+  const onActive = !!hover && hover.key === target;
   return (
     <nav ref={wrap} className="relative space-y-1" aria-label={label} onMouseOver={over} onMouseLeave={() => setHover(null)}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); if (el?.dataset.nav) setPending(el.dataset.nav); }}>
       {hover && (
         <span aria-hidden className="nav-glide pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.05]"
-          style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h }} />
+          style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h, opacity: onActive ? 0 : 1, transition: "transform .42s cubic-bezier(.34,1.32,.5,1), width .42s cubic-bezier(.34,1.32,.5,1), height .42s cubic-bezier(.34,1.32,.5,1), opacity .2s ease" }} />
       )}
       {pill && (
         <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.08]", ready && "nav-glide")}
