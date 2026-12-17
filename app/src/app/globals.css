@@ -225,3 +225,25 @@ p, li, dd, blockquote, figcaption, label { text-wrap: pretty; }
 .plataforma .chip.bg-sky-soft { --chip-dot: #64748B; }
 .plataforma .chip.bg-indigo-soft { --chip-dot: #4F3FE0; }
 .plataforma .chip:is(.bg-mint-soft, .bg-amber-soft, .bg-coral-soft, .bg-sky-soft, .bg-indigo-soft):not(:has(svg))::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: var(--chip-dot); flex-shrink: 0; }
+
+/* Retroalimentación al picar: todo lo que se marca se hunde y rebota al soltar (overall appeal). */
+.tap { transition: transform .18s cubic-bezier(.3,1.6,.5,1), background-color .2s, border-color .2s, color .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.tap:active:not(:disabled) { transform: scale(.86); transition-duration: .08s; }
+@keyframes check-pop { 0% { transform: scale(.6); } 55% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.check-pop { animation: check-pop .38s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.check-pop svg path, .check-pop svg polyline { stroke-dasharray: 24; animation: check-draw .32s .06s ease-out both; }
+@keyframes row-done { 0% { background-color: rgb(20 201 142 / 0); } 30% { background-color: rgb(20 201 142 / .10); } 100% { background-color: rgb(20 201 142 / 0); } }
+.row-done { animation: row-done 1s ease-out; }
+
+/* Estados vacíos: aparecen con calma y el ícono flota apenas */
+@keyframes empty-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.empty-in { animation: empty-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes empty-halo { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.08); opacity: .6; } }
+.empty-halo { animation: empty-halo 3.2s ease-in-out infinite; }
+@keyframes empty-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.empty-float { animation: empty-float 3.2s ease-in-out infinite; }
+
+/* Carrusel de tipos de sesión */
+.kind-track { transition: transform .5s cubic-bezier(.22,.9,.24,1); }
+@media (prefers-reduced-motion: reduce) { .tap, .kind-track { transition: none; } .check-pop, .check-pop svg path, .check-pop svg polyline, .row-done, .empty-in, .empty-halo, .empty-float { animation: none; } }

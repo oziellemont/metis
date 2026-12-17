@@ -139,7 +139,8 @@ export default function CompromisosPage() {
         <div className="page-in">
           {view === "table" && (
             <BoardTable groups={groups} visible={visibleGroups} onOpen={setOpenId} onQuickAdd={quickAdd} onError={onError}
-              defaultOwner={defaultOwner} showQuick={type === "all" || type === "commitments"} />
+              defaultOwner={defaultOwner} showQuick={type === "all" || type === "commitments"}
+              filtered={filtersOn && focus !== "history"} onNew={() => setAdding(true)} onClear={clear} />
           )}
           {view === "kanban" && <BoardKanban list={focused} onOpen={setOpenId} onError={onError} />}
           {view === "calendar" && <BoardCalendar list={focused} onOpen={setOpenId} onError={onError} />}

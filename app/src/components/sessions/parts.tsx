@@ -10,6 +10,7 @@ import { newId, useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
 import { Dropdown, MenuItem, PopMenu, ToggleBar } from "@/components/ui/motion";
 import { esOptions } from "@/components/ui/esOptions";
+import { burst } from "@/components/ui/feedback";
 import type { Commitment, User } from "@/lib/domain/types";
 import { commitmentState, defaultDue, dueLabel, withStatus, type CommitmentState } from "@/lib/sessions/logic";
 
@@ -53,23 +54,29 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
   const closed = c.status !== "open";
   const owner = s.userOf(c.ownerId);
   const kpi = c.elementScopeId ? s.elementOf(s.esOf(c.elementScopeId).elementId) : null;
-  const set = (status: Commitment["status"]) => { s.upsertCommitment(withStatus(c, status)); setMenu(false); };
+  const checkBtn = useRef<HTMLButtonElement>(null);
+  const [cheer, setCheer] = useState(0);
+  const set = (status: Commitment["status"]) => {
+    if (status === "done" && c.status !== "done") { burst(checkBtn.current); setCheer((n) => n + 1); }
+    s.upsertCommitment(withStatus(c, status)); setMenu(false);
+  };
 
   return (
-    <div className={clsx("group flex items-start gap-3", compact ? "py-2" : "py-2.5")}>
+    <div key={cheer ? "c" + cheer : undefined} className={clsx("group flex items-start gap-3 rounded-lg", compact ? "py-2" : "py-2.5", cheer > 0 && done && !dark && "row-done")}>
       <button
+        ref={checkBtn}
         type="button"
         disabled={!canEdit}
         onClick={() => set(done ? "open" : "done")}
         title={done ? "Reabrir" : "Marcar como cumplido"}
         aria-label={done ? "Reabrir compromiso" : "Marcar como cumplido"}
         className={clsx(
-          "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition",
+          "tap mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border-2",
           done ? (dark ? "border-white bg-white text-ink" : "border-ink bg-ink text-white") : st === "missed" ? "border-amber bg-amber/10 text-amber" : dark ? "border-white/40 hover:border-white" : "border-slate-300 hover:border-ink",
           !canEdit && "cursor-default opacity-60",
         )}
       >
-        {done ? <Check size={13} strokeWidth={3} /> : st === "missed" ? <X size={12} strokeWidth={3} /> : null}
+        {done ? <span key={cheer} className={clsx("grid place-items-center", cheer > 0 && "check-pop")}><Check size={13} strokeWidth={3} /></span> : st === "missed" ? <X size={12} strokeWidth={3} /> : null}
       </button>
       <div className="min-w-0 flex-1">
         <div className={clsx("text-sm leading-snug", closed && "line-through decoration-1", closed ? (dark ? "text-white/50" : "text-slate-400") : dark ? "text-white" : "text-ink")}>
