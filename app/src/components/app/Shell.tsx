@@ -258,7 +258,7 @@ function GlideNav({ label, active, rail, children }: { label: string; active: st
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); if (el?.dataset.nav) setPending(el.dataset.nav); }}>
       {hover && (
         <span aria-hidden className="nav-glide pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.05]"
-          style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h, opacity: onActive ? 0 : 1, transition: "transform .42s cubic-bezier(.34,1.32,.5,1), width .42s cubic-bezier(.34,1.32,.5,1), height .42s cubic-bezier(.34,1.32,.5,1), opacity .2s ease" }} />
+          style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h, opacity: onActive ? 0 : 1 }} />
       )}
       {pill && (
         <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.08]", ready && "nav-glide")}

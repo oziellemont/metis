@@ -169,7 +169,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean };
 }
 
 export interface RvSettings {
@@ -275,6 +275,24 @@ export type CommitmentStatus = "open" | "done" | "missed" | "cancelled";
 export type CommitmentProgress = "in_progress" | "blocked";
 
 /** Comentario, enlace (adjunto por liga) o cambio registrado de un compromiso (migración 0027). */
+/**
+ * Revisión de un indicador/proyecto en una sesión WTM, Strategic o Strategy Review (migración 0028).
+ * La escribe el Owner del elemento (o el líder de la sesión mientras presenta).
+ *  - takeaways: lo que sucedió (máximo 5).
+ *  - actions: lo que se hará diferente el siguiente periodo (máximo 5).
+ */
+export interface ElementReview {
+  id: string;
+  sessionId: string;
+  elementScopeId: string;
+  takeaways: string[];
+  actions: string[];
+  updatedBy?: string | null;
+  updatedAt?: string;
+}
+export const REVIEW_MAX_TAKEAWAYS = 5;
+export const REVIEW_MAX_ACTIONS = 5;
+
 export interface CommitmentEvent {
   id: string;
   commitmentId: string;

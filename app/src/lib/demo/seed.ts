@@ -3,7 +3,7 @@
  * Sirven para el modo demo sin Supabase y como base del seed SQL.
  */
 import type {
-  Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
+  Commitment, CommitmentEvent, ElementReview, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
 } from "../domain/types";
 import { demoCommitmentEvents, demoCommitments, demoSessions } from "../sessions/demo";
 import { DEMO_LINKS } from "../strategy/causal";
@@ -17,7 +17,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true, periods: true, commitmentBoard: true },
+  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -203,5 +203,15 @@ export const resultHistory: ResultChange[] = [
 /** Comentarios, enlaces e historial de compromisos (tablero · migración 0027). */
 export const commitmentEvents: CommitmentEvent[] = demoCommitmentEvents();
 
-export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents };
+/** Key Takeaways / Key Actions de la WTM ya cerrada (migración 0028). */
+export const elementReviews: ElementReview[] = [
+  { id: "er-1", sessionId: "ses-mt-wtm", elementScopeId: "es-otif-norte", updatedBy: "u-mt", updatedAt: ts("2026-10-06T10:00:00"),
+    takeaways: ["OTIF regional cerró arriba de la meta por tercer mes seguido.", "Saltillo jaló el promedio hacia abajo por dos unidades en taller.", "El nuevo ruteo de la zona sur redujo entregas tardías."],
+    actions: ["Rentar unidad de respaldo cuando haya más de una en taller.", "Revisión diaria de flota disponible en Saltillo."] },
+  { id: "er-2", sessionId: "ses-mt-wtm", elementScopeId: "es-wms-mty", updatedBy: "u-mt", updatedAt: ts("2026-10-06T10:05:00"),
+    takeaways: ["La integración WMS–ERP sigue bloqueada por permisos del ERP.", "El avance físico del almacén va en tiempo."],
+    actions: ["Escalar con TI corporativo la cuenta de servicio.", "Pruebas de interfaz en paralelo con datos de octubre."] },
+];
+
+export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents, elementReviews };
 export type DemoData = typeof demoData;
