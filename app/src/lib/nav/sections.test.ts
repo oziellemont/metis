@@ -10,7 +10,8 @@ describe("navegación por secciones", () => {
     expect(sectionOf("/sesiones/abc-123")?.key).toBe("ejecucion");
     expect(sectionOf("/proyectos")?.key).toBe("estrategia");
     expect(sectionOf("/decisiones")).toBeNull();
-    expect(sectionOf("/equipo/u-1")?.key).toBe("equipo");
+    expect(sectionOf("/equipo/u-1")?.key).toBe("desempeno");
+    expect(activeTab("/equipo/u-1")?.tab.href).toBe("/equipo");
     expect(sectionOf("/config/usuarios")?.key).toBe("config");
   });
 
@@ -27,13 +28,17 @@ describe("navegación por secciones", () => {
   });
 
   it("un colaborador sin equipo no ve Mi equipo ni Configuración", () => {
-    const keys = visibleSections({ canConfig: false, hasTeam: false, cadence: true }).map((s) => s.key);
-    expect(keys).toEqual(["inicio", "estrategia", "desempeno", "ejecucion"]);
+    const secs = visibleSections({ canConfig: false, hasTeam: false, cadence: true });
+    expect(secs.map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion"]);
+    expect(secs.find((s) => s.key === "desempeno")!.tabs.map((t) => t.href)).toEqual(["/scorecard", "/carga", "/reportes"]);
   });
 
-  it("quien tiene reportes ve Mi equipo; admin o líder ve Configuración", () => {
-    expect(visibleSections({ canConfig: false, hasTeam: true, cadence: false }).map((s) => s.key)).toContain("equipo");
-    expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "equipo", "config"]);
+  it("quien tiene reportes ve Mi equipo junto a Mi Scorecard; admin o líder ve Configuración", () => {
+    const desempeno = (o: { canConfig: boolean; hasTeam: boolean }) =>
+      visibleSections({ ...o, cadence: false }).find((s) => s.key === "desempeno")!.tabs.map((t) => t.href);
+    expect(desempeno({ canConfig: false, hasTeam: true })).toEqual(["/scorecard", "/equipo", "/carga", "/reportes"]);
+    expect(desempeno({ canConfig: true, hasTeam: false })).not.toContain("/equipo");
+    expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "config"]);
   });
 
   it("Ejecución tiene Sesiones y Compromisos; Proyectos vive en Estrategia junto a Indicadores", () => {
