@@ -6,11 +6,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ChevronDown, ClipboardCheck, MapPin, Play, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ChevronDown, ClipboardCheck, Play, Sparkles } from "lucide-react";
 import { AvatarGroup, ToggleBar } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
+import { KindCarousel, NextSessionCard } from "@/components/sessions/SessionsHero";
+import { EmptyState } from "@/components/ui/feedback";
 import { Pct, SESSION_STATUS_UI } from "@/components/sessions/parts";
 import type { Session, SessionKind, User } from "@/lib/domain/types";
 import { cadenceOf, cadenceStatus, isStrategic, planCadence, type CadenceStatus } from "@/lib/sessions/cadence";
@@ -42,6 +44,8 @@ export default function SesionesPage() {
   // quien dirige a otros líderes o quien ya tiene una agendada.
   const direction = me.role === "admin" || !me.managerId || team.some((t) => teamOf(s.users, t.id).length > 0) || s.sessions.some((x) => x.leaderId === me.id && isStrategic(x.kind));
   const myKinds: SessionKind[] = cadenceOn && direction ? ["wtw", "wtm", "qsr", "asp"] : ["wtw", "wtm"];
+  // El carrusel explica los tipos que esta persona vive: los de su equipo, la 1 a 1 y, si aplica, las estratégicas.
+  const carouselKinds: SessionKind[] = cadenceOn && direction ? ["wtw", "wtm", "rv", "qsr", "asp"] : ["wtw", "wtm", "rv"];
 
   const now = new Date();
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
@@ -131,40 +135,15 @@ export default function SesionesPage() {
             </section>
           )}
 
-          {next ? (
-            <section className="card flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-4" aria-label="Próxima sesión">
-              <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                <KindBadge kind={next.kind} large />
-                <div className="min-w-0">
-                  <div className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-indigo">Próxima sesión</div>
-                  <div className="truncate text-lg font-semibold leading-tight">{sessionTitle(next)}</div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1"><CalendarClock size={12} /> {sessionDateLabel(next.scheduledAt)}</span>
-                    {next.location && <span className="inline-flex items-center gap-1"><MapPin size={12} /> {next.location}</span>}
-                  </div>
-                </div>
-              </div>
-              <AvatarGroup people={people.map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} max={6} />
-              <dl className="flex items-center gap-5 text-center">
-                <Metric label="Compromisos" value={openCommitments} />
-                <Metric label="Apoyos" value={openSupports} />
-                <Metric label="Cumplimiento" value={<Pct value={comp.pct} />} />
-              </dl>
-              <div className="flex gap-2">
-                <Link href={`/sesiones/${next.id}`} className={clsx(tab === "mine" ? "btn-ghost" : "btn-primary", "!py-2")}><ClipboardCheck size={15} /> {tab === "mine" ? "Preparar" : "Ver"}</Link>
-                {tab === "mine" && <Link href={`/sesiones/${next.id}?presentar=1`} className="btn-primary !py-2"><Play size={15} /> Presentar</Link>}
-              </div>
-            </section>
-          ) : (
-            <section className="card flex flex-wrap items-center gap-4 px-5 py-4">
-              <CalendarClock className="text-slate-300" />
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">No hay sesiones de equipo agendadas</div>
-                <p className="text-sm text-slate-500">{tab === "mine" ? "Agenda tu WTW semanal: mismo día, misma hora, 20–30 minutos." : `${boss?.name.split(" ")[0]} aún no agenda la próxima sesión.`}</p>
-              </div>
-              {tab === "mine" && <button className="btn-primary" onClick={() => setDialog(true)}><CalendarPlus size={16} /> Agendar sesión</button>}
-            </section>
-          )}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+            <NextSessionCard next={next} people={people} lead={tab === "mine"} bossName={boss?.name.split(" ")[0]} onSchedule={() => setDialog(true)}
+              metrics={[
+                { label: "Compromisos", value: openCommitments },
+                { label: "Apoyos", value: openSupports },
+                { label: "Cumplimiento", value: <Pct value={comp.pct} /> },
+              ]} />
+            <KindCarousel kinds={carouselKinds} />
+          </div>
 
           {rhythm.length > 0 && <Rhythm rhythm={rhythm} onGenerate={generate} msg={planMsg} />}
 
@@ -178,7 +157,11 @@ export default function SesionesPage() {
                 </span>
               )}
             </div>
-            {agenda.length === 0 ? <p className="px-5 py-6 text-sm text-slate-400">{next ? "Después de la próxima sesión no hay nada más agendado." : "Sin sesiones próximas."}</p> : (
+            {agenda.length === 0 ? (
+              <EmptyState className="!py-9" icon={<CalendarClock size={24} />} title={next ? "Nada más en la agenda" : "Sin sesiones próximas"}
+                text={next ? "Después de la próxima sesión no hay nada agendado. Genera el calendario para no perder el ritmo." : "Cuando agendes sesiones, aparecerán aquí en orden."}
+                action={tab === "mine" && isLeader && <button type="button" className="btn-ghost !py-1.5 text-sm" onClick={() => setDialog(true)}><CalendarPlus size={15} /> Agendar sesión</button>} />
+            ) : (
               <>
                 <div className="hidden grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px] items-center gap-3 border-b border-slate-100 px-5 py-2 lg:grid">
                   <span /><span className="th !p-0">Sesión</span><span className="th !p-0">Fecha</span><span className="th !p-0">Hora</span><span className="th !p-0">Participantes</span><span className="th !p-0">Estado</span><span />
@@ -212,7 +195,9 @@ export default function SesionesPage() {
               <h2 className="text-sm font-semibold">Historial</h2>
               <span className="text-xs text-slate-400">{history.length} cerrada{history.length === 1 ? "" : "s"}</span>
             </div>
-            {history.length === 0 ? <p className="px-5 py-6 text-sm text-slate-400">Aquí quedan las sesiones cerradas con su resumen y compromisos.</p> : (
+            {history.length === 0 ? (
+              <EmptyState className="!py-9" icon={<ClipboardCheck size={24} />} title="Aún no hay sesiones cerradas" text="Aquí quedan las sesiones cerradas con su resumen, decisiones y compromisos." />
+            ) : (
               <>
                 <ul className="divide-y divide-slate-100">{(allHistory ? history : history.slice(0, 5)).map((x) => <HistoryRow key={x.id} x={x} title={titleOf(x)} />)}</ul>
                 {history.length > 5 && (
@@ -277,15 +262,6 @@ function Rhythm({ rhythm, onGenerate, msg }: { rhythm: CadenceStatus[]; onGenera
       </div>
       {msg && <p className="border-t border-slate-100 px-5 py-2 text-xs text-slate-500">{msg}</p>}
     </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dd className="text-lg font-light leading-none tabular-nums">{value}</dd>
-      <dt className="mt-1 text-[10.5px] text-slate-400">{label}</dt>
-    </div>
   );
 }
 

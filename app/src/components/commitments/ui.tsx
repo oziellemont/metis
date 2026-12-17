@@ -5,11 +5,12 @@
  */
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { Ban, CheckCircle2, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
+import { Ban, Check, CheckCircle2, Circle, CircleDashed, MinusCircle, Search, Target, XCircle, FolderKanban } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar } from "@/components/ui/primitives";
 import { Dropdown, MenuItem, PopMenu } from "@/components/ui/motion";
 import { esOptions } from "@/components/ui/esOptions";
+import { burst } from "@/components/ui/feedback";
 import type { Commitment, User } from "@/lib/domain/types";
 import { BASE_STATUSES, BOARD_STATUSES, applyBoardStatus, boardStatus, canWrite, type BoardStatus } from "@/lib/sessions/board";
 import { commitmentState, dueLabel } from "@/lib/sessions/logic";
@@ -65,14 +66,14 @@ export function StatusPicker({ c, onError, full = false }: { c: Commitment; onEr
   return (
     <div className={clsx("relative", full && "w-full")}>
       <button ref={btn} type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={`Estado: ${BOARD_STATUS_UI[st].label}. Cambiar`}
-        className={clsx("group/st inline-flex items-center rounded-full transition hover:brightness-[.97]", full && "w-full")}>
+        className={clsx("tap group/st inline-flex items-center rounded-full hover:brightness-[.97]", full && "w-full")}>
         <StatusPill st={st} className={clsx(full && "w-full justify-center")} />
       </button>
       <PopMenu open={open} onClose={close} anchor={btn} label="Cambiar estado" className="left-0 top-full mt-1.5 w-48">
         {statuses.map((k) => {
           const ui = BOARD_STATUS_UI[k];
           return (
-            <button key={k} type="button" role="menuitem" onClick={() => { const err = save(applyBoardStatus(c, k)); if (err) onError?.(err); setOpen(false); }}
+            <button key={k} type="button" role="menuitem" onClick={() => { const err = save(applyBoardStatus(c, k)); if (err) onError?.(err); else if (k === "done" && st !== "done") burst(btn.current); setOpen(false); }}
               className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-slate-100", k === st && "font-medium")}>
               <span className={clsx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
               <span className="flex-1">{ui.label}</span>
@@ -199,5 +200,35 @@ export function StrategicPicker({ value, onChange, disabled, ownerId }: { value:
         className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100"
         face={face} />
     </div>
+  );
+}
+
+/** Check de un clic: marca el compromiso como cumplido (con festejo) o lo reabre. */
+export function DoneCheck({ c, onError, size = "md" }: { c: Commitment; onError?: (m: string) => void; size?: "sm" | "md" }) {
+  const { can, save } = useBoard();
+  const btn = useRef<HTMLButtonElement>(null);
+  const [cheer, setCheer] = useState(0);
+  const st = boardStatus(c);
+  const done = st === "done";
+  const other = c.status !== "open" && !done; // no cumplido / cancelado: el check no aplica
+  const editable = can(c) && !other;
+  const toggle = () => {
+    const err = save(applyBoardStatus(c, done ? "open" : "done"));
+    if (err) { onError?.(err); return; }
+    if (!done) { burst(btn.current); setCheer((n) => n + 1); }
+  };
+  const dim = size === "sm" ? "h-[18px] w-[18px]" : "h-5 w-5";
+  return (
+    <button ref={btn} type="button" disabled={!editable} onClick={toggle}
+      title={other ? BOARD_STATUS_UI[st].label : done ? "Reabrir" : "Marcar como cumplido"}
+      aria-label={done ? `Reabrir: ${c.title}` : `Marcar como cumplido: ${c.title}`} aria-pressed={done}
+      className={clsx("tap grid shrink-0 place-items-center rounded-full border-2", dim,
+        done ? "border-mint bg-mint text-white shadow-[0_0_0_3px_rgb(20_201_142/0.15)]"
+          : other ? "border-slate-200 bg-slate-100 text-slate-400"
+          : "border-slate-300 bg-white text-transparent hover:border-mint hover:text-mint/60",
+        !editable && "cursor-default")}>
+      {other ? <MinusCircle size={12} strokeWidth={2.6} />
+        : <span key={cheer} className={clsx("grid place-items-center", cheer > 0 && done && "check-pop")}><Check size={size === "sm" ? 11 : 12} strokeWidth={3.4} /></span>}
+    </button>
   );
 }
