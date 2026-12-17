@@ -14,7 +14,7 @@ export function Portada({ foto, alt, etiqueta, titulo, texto, acciones, posicion
       <Image src={foto} alt={alt} fill priority sizes="100vw" className="-z-20 object-cover sitio-zoom" style={{ objectPosition: posicion }} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/90 via-[#0E1030]/45 to-[#0E1030]/30" />
       <div className="mx-auto w-full max-w-7xl px-6 lg:px-10 pt-36 pb-16 lg:pb-24">
-        <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70">{etiqueta}</div></Aparece>
+        <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70 sin-huerfanos">{etiqueta}</div></Aparece>
         <Aparece retraso={80}><h1 className="mt-5 max-w-4xl text-[2.6rem] leading-[1.08] sm:text-6xl lg:text-[4.4rem] font-light tracking-tight">{titulo}</h1></Aparece>
         <Aparece retraso={160}><p className="mt-6 max-w-2xl text-lg text-white/80 leading-relaxed">{texto}</p></Aparece>
         {acciones && <Aparece retraso={240}><div className="mt-9 flex flex-wrap items-center gap-4">{acciones}</div></Aparece>}
@@ -24,7 +24,7 @@ export function Portada({ foto, alt, etiqueta, titulo, texto, acciones, posicion
 }
 
 export function Etiqueta({ children, claro = false }: { children: ReactNode; claro?: boolean }) {
-  return <div className={"text-[12px] font-medium uppercase tracking-[0.22em] " + (claro ? "text-white/60" : "text-indigo")}>{children}</div>;
+  return <div className={"sin-huerfanos text-[12px] font-medium uppercase tracking-[0.22em] " + (claro ? "text-white/60" : "text-indigo")}>{children}</div>;
 }
 
 export function Titulo({ children, como: Tag = "h2", className = "" }: { children: ReactNode; como?: "h2" | "h3"; className?: string }) {
