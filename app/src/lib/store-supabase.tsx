@@ -13,8 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "./supabase/client";
-import type { CommitmentEvent, Invitation, Result, Scorecard, ScorecardItem } from "./domain/types";
-import { MetisCtx, deriveHelpers, newId, type MetisStore, type StoreData, type TenantOption } from "./store-core";
+import type { CommitmentEvent, ElementReview, Invitation, Result, Scorecard, ScorecardItem } from "./domain/types";
+import { MetisCtx, cleanReview, deriveHelpers, newId, type MetisStore, type StoreData, type TenantOption } from "./store-core";
 import { EMPTY, REALTIME_TABLES, dbRoleFor, friendlyDbError, loadTenant, loadTenantList, randomToken, toDb } from "./portal-data";
 import { ACTIVE_TENANT_KEY as ACTIVE_KEY } from "./auth";
 import { approveDrafts } from "./sessions/logic";
@@ -430,6 +430,13 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, commitmentEvents: [e, ...d.commitmentEvents] }));
     run(note.kind === "link" ? "No se guardó el enlace" : "No se guardó el comentario", () => db.from("commitment_events").insert(toDb.commitmentEvent(T, e)));
   }, [db, T, run, me]);
+  const saveElementReview: MetisStore["saveElementReview"] = useCallback((sessionId, elementScopeId, patch) => {
+    if (!dataRef.current.tenant.features?.elementReviews) { setSyncError("Key Takeaways y Key Actions se activan cuando tu administrador aplique la actualización 0028."); return; }
+    const prev = dataRef.current.elementReviews.find((r) => r.sessionId === sessionId && r.elementScopeId === elementScopeId);
+    const x: ElementReview = { id: prev?.id ?? newId(), sessionId, elementScopeId, ...cleanReview(patch), updatedBy: me, updatedAt: new Date().toISOString() };
+    setData((d) => ({ ...d, elementReviews: prev ? d.elementReviews.map((r) => (r.id === prev.id ? x : r)) : [...d.elementReviews, x] }));
+    run("No se guardaron los Key Takeaways", () => db.from("session_element_reviews").upsert(toDb.elementReview(T, x), { onConflict: "session_id,element_scope_id" }));
+  }, [db, T, run, me]);
   const removeCommitmentNote: MetisStore["removeCommitmentNote"] = useCallback((id) => {
     setData((d) => ({ ...d, commitmentEvents: d.commitmentEvents.filter((e) => e.id !== id) }));
     run("No se borró", () => db.from("commitment_events").delete().eq("id", id));
@@ -459,11 +466,11 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
     saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, approveSession,
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession,
   }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
     invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, approveSession]);
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession]);
 
   if (status === "no-tenant") {
     return <Gate title="Aún no perteneces a ninguna empresa" body="Captura el código de tu empresa o abre la invitación que te enviaron." href="/unirme" cta="Unirme a mi empresa" extra={isPlatformAdmin ? { href: "/consola", cta: "Ir a la consola mêtis" } : undefined} />;

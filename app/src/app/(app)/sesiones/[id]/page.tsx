@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CommitmentRow, Pct, QuickCapture, SESSION_STATUS_UI } from "@/components/sessions/parts";
 import { Scoreboard } from "@/components/sessions/Scoreboard";
-import { PresentMode } from "@/components/sessions/PresentMode";
+import { ReviewDeck } from "@/components/sessions/ReviewDeck";
 import { WtwDeck } from "@/components/sessions/WtwDeck";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
 import { useDeck } from "@/components/sessions/useDeck";
@@ -231,7 +231,7 @@ function SessionView() {
       )}
 
       {presenting && session.kind === "wtw" && <WtwDeck session={session} onExit={(finished) => { setPresenting(false); if (search.get("presentar")) router.replace(`/sesiones/${session.id}`); if (finished) window.scrollTo({ top: 0 }); }} />}
-      {presenting && session.kind !== "wtw" && <PresentMode session={session} onExit={(finished) => { setPresenting(false); if (search.get("presentar")) router.replace(`/sesiones/${session.id}`); if (finished) window.scrollTo({ top: 0 }); }} />}
+      {presenting && session.kind !== "wtw" && <ReviewDeck session={session} onExit={(finished) => { setPresenting(false); if (search.get("presentar")) router.replace(`/sesiones/${session.id}`); if (finished) window.scrollTo({ top: 0 }); }} />}
       <NewSessionDialog open={editing} onClose={() => setEditing(false)} leaderId={session.leaderId} editing={session} />
       <ConfirmDialog open={confirmDel} title="¿Borrar esta sesión?" message="Se quita de la agenda. Los compromisos ya aprobados se conservan." confirmLabel="Borrar" destructive
         onConfirm={() => { s.removeSession(session.id); setConfirmDel(false); router.push("/sesiones"); }} onCancel={() => setConfirmDel(false)} />

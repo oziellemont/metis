@@ -12,6 +12,7 @@ import type {
   Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
+import { REVIEW_MAX_ACTIONS, REVIEW_MAX_TAKEAWAYS } from "./domain/types";
 import { attainment, findResult, traffic, weightFor, weightedAttainment, type ItemEvaluation } from "./domain/scoring";
 import { fmtWithUnit } from "./labels";
 import type { CausalLink } from "./strategy/causal";
@@ -102,6 +103,8 @@ export interface MetisStore extends StoreData {
   /** Comentario o enlace (adjunto por liga) en un compromiso. Requiere la migración 0027. */
   addCommitmentNote: (commitmentId: string, note: { kind: "comment" | "link"; body?: string; url?: string }) => void;
   removeCommitmentNote: (eventId: string) => void;
+  /** Key Takeaways / Key Actions de un indicador o proyecto en una sesión (migración 0028). */
+  saveElementReview: (sessionId: string, elementScopeId: string, patch: { takeaways: string[]; actions: string[] }) => void;
   /** El líder aprueba la sesión: queda cerrada y sus borradores se vuelven tareas. */
   approveSession: (sessionId: string, summary?: string) => void;
   reset: () => void;
@@ -125,6 +128,12 @@ export function newId(): string {
     const r = (Math.random() * 16) | 0;
     return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
   });
+}
+
+/** Limpia una revisión: quita renglones vacíos y respeta los máximos (5 takeaways, 5 acciones). */
+export function cleanReview(p: { takeaways: string[]; actions: string[] }): { takeaways: string[]; actions: string[] } {
+  const tidy = (a: string[], max: number) => a.map((x) => x.trim()).filter(Boolean).slice(0, max).map((x) => x.slice(0, 400));
+  return { takeaways: tidy(p.takeaways, REVIEW_MAX_TAKEAWAYS), actions: tidy(p.actions, REVIEW_MAX_ACTIONS) };
 }
 
 export function initialsOf(name: string): string {

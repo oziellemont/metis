@@ -108,8 +108,8 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
  * Captura rápida: «Qué · Quién · Para cuándo». Enter guarda y deja el cursor listo para el siguiente.
  * En modo apoyo se elige a quién se le pide y quién lo pide.
  */
-export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark = false, onAdded, autoFocus = false }: {
-  people: User[]; defaultOwnerId?: string; sessionId?: string | null; approved: boolean; dark?: boolean; onAdded?: (c: Commitment) => void; autoFocus?: boolean;
+export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, approved, dark = false, onAdded, autoFocus = false }: {
+  people: User[]; defaultOwnerId?: string; defaultEsId?: string; sessionId?: string | null; approved: boolean; dark?: boolean; onAdded?: (c: Commitment) => void; autoFocus?: boolean;
 }) {
   const s = useMetis();
   const [kind, setKind] = useState<Commitment["kind"]>("commitment");
@@ -117,7 +117,7 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
   const [ownerId, setOwnerId] = useState(defaultOwnerId ?? people[0]?.id ?? s.currentUserId);
   const [requestedBy, setRequestedBy] = useState(defaultOwnerId ?? s.currentUserId);
   const [due, setDue] = useState(defaultDue(new Date()));
-  const [esId, setEsId] = useState("");
+  const [esId, setEsId] = useState(defaultEsId ?? "");
   const [showKpi, setShowKpi] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -138,7 +138,7 @@ export function QuickCapture({ people, defaultOwnerId, sessionId, approved, dark
     };
     s.upsertCommitment(c);
     onAdded?.(c);
-    setTitle(""); setEsId(""); setShowKpi(false);
+    setTitle(""); setEsId(defaultEsId ?? ""); setShowKpi(false);
     input.current?.focus();
   };
 

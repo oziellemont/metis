@@ -2,10 +2,10 @@
 /** Arma todo lo que se presenta en una sesión a partir de los datos vivos del portal. */
 import { useMemo } from "react";
 import { useMetis } from "@/lib/store";
-import type { Session, Traffic, User } from "@/lib/domain/types";
+import type { ElementType, Session, Traffic, User } from "@/lib/domain/types";
 import { commitmentsOfSession, commitmentsToReview, compliance, previousSession, teamOf, wtmPeriod } from "@/lib/sessions/logic";
 
-export interface PersonKpi { id: string; name: string; scope: string; value: string; target: string; traffic: Traffic; log?: string; weight: number }
+export interface PersonKpi { id: string; name: string; scope: string; value: string; target: string; traffic: Traffic; log?: string; weight: number; esId: string; type: ElementType; ownerId: string; attainment: number | null }
 export interface PersonSlide {
   user: User;
   attainment: number | null;
@@ -34,7 +34,7 @@ export function useDeck(session: Session | undefined) {
         const es = s.esOf(i.elementScopeId);
         const el = s.elementOf(es.elementId);
         const r = s.results.find((x) => x.elementScopeId === i.elementScopeId && x.year === s.year && x.month === month);
-        return { id: i.id, name: el.name, scope: s.scopeOf(es.scopeId).name, value: s.fmt(ev.value, el), target: s.fmt(i.targets.sat, el), traffic: ev.traffic, log: r?.log, weight: ev.weight };
+        return { id: i.id, name: el.name, scope: s.scopeOf(es.scopeId).name, value: s.fmt(ev.value, el), target: s.fmt(i.targets.sat, el), traffic: ev.traffic, log: r?.log, weight: ev.weight, esId: i.elementScopeId, type: el.type, ownerId: es.ownerUserId, attainment: ev.attainment };
       });
       const att = sc ? s.scorecardAttainment(sc.id, month).value : null;
       return { user: u, attainment: att, kpis, reds: kpis.filter((k) => k.traffic === "minimum").length };

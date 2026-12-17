@@ -300,14 +300,14 @@ function PersonSlide({ p, session, people, fresh }: {
   );
 }
 
-function Kicker({ n, text, light = false }: { n: string; text: string; light?: boolean }) {
+export function Kicker({ n, text, light = false }: { n: string; text: string; light?: boolean }) {
   return (
     <div className={clsx("flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.24em]", light ? "text-white/65" : "text-indigo")}>
       <span className="tabular-nums">{n}</span><span className={clsx("h-px w-8", light ? "bg-white/40" : "bg-indigo/40")} /><span>{text}</span>
     </div>
   );
 }
-function Stat({ value, label, sub, accent = false }: { value: number; label: string; sub?: string; accent?: boolean }) {
+export function Stat({ value, label, sub, accent = false }: { value: number | string; label: string; sub?: string; accent?: boolean }) {
   return (
     <div className="bg-white p-6">
       <div className={clsx("text-5xl font-light tabular-nums tracking-tight", accent ? "text-coral" : "text-ink")}>{value}</div>
@@ -316,7 +316,7 @@ function Stat({ value, label, sub, accent = false }: { value: number; label: str
     </div>
   );
 }
-function Row({ label, value, strong = false }: { label: string; value: number; strong?: boolean }) {
+export function Row({ label, value, strong = false }: { label: string; value: number; strong?: boolean }) {
   return <div className="flex items-baseline justify-between gap-3"><dt className="text-white/65">{label}</dt><dd className={clsx("text-lg tabular-nums", strong ? "font-semibold text-[#FFB3B7]" : "text-white")}>{value}</dd></div>;
 }
 function Column({ title, count, empty, children }: { title: string; count: number; empty: string; children: React.ReactNode }) {
