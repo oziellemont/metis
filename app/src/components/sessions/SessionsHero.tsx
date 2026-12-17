@@ -128,7 +128,7 @@ export function KindCarousel({ kinds }: { kinds: SessionKind[] }) {
       <div className="flex items-center justify-between px-5 pb-2 pt-4">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Tipos de sesión</div>
-          <div className="text-xs text-slate-400">Pica una tarjeta para ver de qué trata</div>
+          <div className="text-xs text-slate-400">Pica para ver de qué trata</div>
         </div>
         <div className="flex gap-1">
           <button type="button" onClick={() => go(-1)} aria-label="Anterior" className="tap grid h-7 w-7 place-items-center rounded-full text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-ink"><ChevronLeft size={15} /></button>
@@ -136,29 +136,31 @@ export function KindCarousel({ kinds }: { kinds: SessionKind[] }) {
         </div>
       </div>
 
-      <div className="relative flex-1 overflow-hidden px-5"
+      <div className="relative flex flex-1 px-5"
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
+        <div className="relative w-full overflow-hidden rounded-xl">
         <div className="kind-track flex h-full" style={{ transform: `translateX(-${i * 100}%)` }}>
           {kinds.map((k, idx) => {
             const c = cadenceOf(k);
             return (
-              <div key={k} className="h-full w-full shrink-0 pr-0" aria-hidden={idx !== i} role="group" aria-roledescription="diapositiva" aria-label={`${idx + 1} de ${n}`}>
+              <div key={k} className="h-full w-full shrink-0" aria-hidden={idx !== i} role="group" aria-roledescription="diapositiva" aria-label={`${idx + 1} de ${n}`}>
                 <button type="button" tabIndex={idx === i ? 0 : -1} ref={(el) => { if (el) refs.current.set(k, el); else refs.current.delete(k); }}
                   onClick={() => setOpened(k)} aria-label={`Ver de qué trata ${c.name}`}
                   className="group relative isolate flex h-full min-h-[150px] w-full flex-col justify-end overflow-hidden rounded-xl p-4 text-left text-white transition-transform duration-300 hover:-translate-y-0.5 active:scale-[.98]">
                   <Image src={KIND_PHOTO[k]} alt="" fill sizes="(min-width: 1024px) 28vw, 100vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
                   <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/70 to-[#0E1030]/10" />
                   <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-white group-hover:text-ink"><ArrowUpRight size={16} /></span>
-                  <span className="absolute left-4 top-3.5 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-medium backdrop-blur">{c.frequency}</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">{k === "rv" ? "1 a 1" : c.short === c.name ? c.long : c.name}</span>
-                  <span className="text-xl font-semibold leading-tight">{k === "wtw" || k === "wtm" ? `${c.name} · ${c.long}` : c.name}</span>
+                  <span className="absolute left-4 top-3.5 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-medium backdrop-blur">{c.frequency} · {c.duration}</span>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">{k === "rv" ? "1 a 1" : k === "wtw" || k === "wtm" ? c.name : c.short}</span>
+                  <span className="text-xl font-semibold leading-tight">{k === "wtw" || k === "wtm" ? c.long : c.name}</span>
                   <span className="mt-1 line-clamp-2 text-[13px] text-white/75">{c.purpose}</span>
                 </button>
               </div>
             );
           })}
+        </div>
         </div>
       </div>
 

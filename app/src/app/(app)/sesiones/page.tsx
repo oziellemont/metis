@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ChevronDown, ClipboardCheck, MapPin, Play, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ChevronDown, ClipboardCheck, Play, Sparkles } from "lucide-react";
 import { AvatarGroup, ToggleBar } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
@@ -262,15 +262,6 @@ function Rhythm({ rhythm, onGenerate, msg }: { rhythm: CadenceStatus[]; onGenera
       </div>
       {msg && <p className="border-t border-slate-100 px-5 py-2 text-xs text-slate-500">{msg}</p>}
     </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dd className="text-lg font-light leading-none tabular-nums">{value}</dd>
-      <dt className="mt-1 text-[10.5px] text-slate-400">{label}</dt>
-    </div>
   );
 }
 
