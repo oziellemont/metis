@@ -271,7 +271,7 @@ Cada herramienta tiene: qué es, cuándo se usa, instrucciones, ejemplo, plantil
 
 ### 5.1 Alignment Index
 
-**Qué es.** Cuestionario de 20 preguntas en 5 dimensiones (Claridad estratégica, Cascada y responsables, Un dato una fuente, Ritmo de gestión, Desempeño y consecuencias), escala 0–4, resultado 0–100 y cuatro niveles (Desconectada, En construcción, Alineada con esfuerzo, Alineada y en ritmo).
+**Qué es.** Cuestionario de 21 preguntas en 5 dimensiones (Claridad estratégica, Cascada y responsables, Un dato una fuente, Ritmo de gestión, Desempeño y consecuencias), escala 0–4, resultado 0–100 y cuatro niveles (Desconectada, En construcción, Alineada con esfuerzo, Alineada y en ritmo).
 
 **Cuándo.** Discover, y se repite cada 12 meses para medir avance.
 

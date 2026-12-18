@@ -10,11 +10,11 @@ version: Version 1.0 · December 2026
 
 This document reviews the mêtis Alignment Index currently published on the website. It replaces nothing: every adjustment is proposed here and approved before the questionnaire or the website is changed.
 
-<div class="nota">Status: review only, no changes applied.</div>
+<div class="nota">Status: gaps 1 and 5 applied (text). Version 2 of the Index built: gap 3 (question 21 on 1:1 conversations) and gap 7 (version stored with each response, migration 0031). Gaps 2, 4 and 6 are handled as described in the table.</div>
 
 ## 1. What exists today
 
-<strong>Structure.</strong> 5 dimensions with 4 questions each, on a 0 to 4 scale with written options for every question.
+<strong>Structure.</strong> 5 dimensions and 21 questions: 4 per dimension and 5 in Management cadence (version 2). 0 to 4 scale with written options for every question. Each dimension is scored against its own maximum, so the extra question does not give it more weight.
 
 <strong>Score.</strong> 0 to 100, the simple average of the dimensions.
 
@@ -51,4 +51,4 @@ The Index is a practical assessment tool based on consulting experience. It has 
 
 ## 5. Next step
 
-Once approved, gaps 1 and 5 go first, since they are text only and do not touch the database. Gaps 3 and 7 are left for a version 2 of the Index.
+Once approved, gaps 1 and 5 go first, since they are text only and do not touch the database. Gaps 3 and 7 are delivered in version 2 of the Index: question 21 is live on the website in Spanish and English, and every response stores its version (1 = 20 questions, 2 = 21) so that only results from the same version are compared. The Toolkit template (alignment-index-consolidado.xlsx) now uses the 21 questions; in the Grupo Andes example the total stays at 37 and Management cadence becomes 40.

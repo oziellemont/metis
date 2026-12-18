@@ -4,7 +4,7 @@ Cuestionario gratuito en línea (≈ 6 minutos) que mide qué tan conectada est�
 
 ## Estructura
 
-Cinco dimensiones, cuatro preguntas por dimensión, escala de 0 a 4 por pregunta (0 = "no existe", 4 = "funciona de forma sistemática en toda la empresa"). El índice se expresa de 0 a 100.
+Cinco dimensiones y 21 preguntas (cuatro por dimensión, y cinco en Ritmo de gestión desde la versión 2), escala de 0 a 4 por pregunta (0 = "no existe", 4 = "funciona de forma sistemática en toda la empresa"). El índice se expresa de 0 a 100.
 
 | # | Dimensión | Qué mide | Pregunta guía |
 |---|---|---|---|
@@ -57,6 +57,8 @@ Cada pregunta se responde con una de cinco opciones. El texto de cada opción es
     - 0 No · 1 Se anotan y se pierden · 2 Se anotan y se revisan a veces · 3 Se revisan siempre · 4 Se revisan y se escalan si vencen dos veces
 16. ¿Lo que se decide en el nivel gerencial fluye al nivel directivo (sesiones en cascada)?
     - 0 No · 1 Informalmente · 2 Por correo · 3 En la sesión del siguiente nivel · 4 Cascada formal y documentada
+21. ¿Cada jefe tiene una conversación 1 a 1 periódica con cada persona de su equipo para revisar avance, obstáculos y desarrollo? (agregada en la versión 2)
+    - 0 No · 1 Sólo cuando hay problemas · 2 Algunos jefes, sin regularidad · 3 La mayoría, con frecuencia fija · 4 Todos, con frecuencia fija y acuerdos por escrito
 
 ### 5 · Desempeño y consecuencias
 17. ¿La evaluación del desempeño individual se basa en el cumplimiento de metas acordadas?
@@ -70,7 +72,7 @@ Cada pregunta se responde con una de cinco opciones. El texto de cada opción es
 
 ## Cálculo
 
-- Puntaje por dimensión = suma de sus 4 preguntas (0–16) → se expresa 0–100.
+- Puntaje por dimensión = suma de sus preguntas entre el máximo posible (4 preguntas: 0–16; Ritmo de gestión, 5 preguntas: 0–20) → se expresa 0–100. Así ninguna dimensión pesa más por tener una pregunta extra.
 - Índice de Alineación = promedio de las 5 dimensiones (0–100).
 
 | Rango | Nivel | Lectura | Recomendación METIS | Fase de entrada |
@@ -91,4 +93,4 @@ Cada pregunta se responde con una de cinco opciones. El texto de cada opción es
 
 ## Datos que se capturan
 
-Nombre, correo de trabajo, empresa, cargo, número de colaboradores, industria, ciudad. Consentimiento explícito para contacto (aviso de privacidad LFPDPPP). Se guardan en la tabla `leads` de Supabase junto con las 20 respuestas para análisis y benchmark.
+Nombre, correo de trabajo, empresa, cargo, número de colaboradores, industria, ciudad. Consentimiento explícito para contacto (aviso de privacidad LFPDPPP). Se guardan en la tabla `leads` de Supabase junto con las respuestas y la versión del cuestionario (`indice_version`: 1 = 20 preguntas, 2 = 21 preguntas) para análisis y benchmark. Los resultados sólo se comparan entre respuestas de la misma versión. La columna llega con la migración 0031; antes de aplicarla, el sitio guarda igual sin la versión.
