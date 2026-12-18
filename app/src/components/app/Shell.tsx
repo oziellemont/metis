@@ -197,7 +197,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button onClick={s.clearSyncError} className="ml-auto p-0.5 hover:opacity-70" aria-label="Cerrar"><X size={14} /></button>
           </div>
         )}
-        <main ref={mainRef} className={clsx("flex-1 w-full", path === "/academy" ? "bg-white" : "px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-24 max-w-[1400px] mx-auto")}>
+        <main ref={mainRef} className="flex-1 w-full px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-24 max-w-[1400px] mx-auto">
           {locked && !onAcademy ? null : (
             <>
               {showTabs && current && (
