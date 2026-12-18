@@ -108,7 +108,7 @@ export default function SesionesPage() {
     <>
       {/* Sin título: el selector Sesiones · Compromisos ya dice dónde estás */}
       {(scheduleBtn || (isLeader && hasBoss)) && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="-mt-6 mb-5 flex flex-wrap items-center justify-between gap-3">
           {isLeader && hasBoss ? (
             <ToggleBar label="Sesiones" value={tab} onChange={setTab} options={[{ value: "mine", label: "Con mi equipo" }, { value: "boss", label: `Con ${boss!.name.split(" ")[0]} (mi jefe)` }]} />
           ) : <span />}
@@ -274,7 +274,7 @@ function AgendaRow({ x, title, people, today, lead, lock }: { x: Session; title:
       <span className="hidden text-sm lg:block">{date}</span>
       <span className="hidden text-sm tabular-nums text-slate-500 lg:block">{time}</span>
       <span className="hidden lg:block"><AvatarGroup people={people.map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} max={4} /></span>
-      <span className="hidden lg:block">{lock.locked ? <span className="chip bg-slate-100 text-slate-500" title={lock.reason}><Lock size={11} /> {lock.short}</span> : <StatusChip x={x} today={today} />}</span>
+      <span className="hidden lg:block">{lock.locked ? <span className="chip whitespace-nowrap bg-slate-100 text-slate-500" title={lock.reason}><Lock size={11} /> {lock.short}</span> : <StatusChip x={x} today={today} />}</span>
       {lock.locked ? (
         <span className="flex justify-end"><span className="inline-flex items-center gap-1 text-xs text-slate-400 lg:hidden" title={lock.reason}><Lock size={12} /> {lock.short}</span></span>
       ) : <span className="flex justify-end gap-1">

@@ -51,7 +51,7 @@ export function sessionLock(x: Session, sessions: Session[], now: Date): Lock {
   if (x.kind === "wtw") {
     const cur = currentWtw(sessions, x.leaderId, now);
     if (!cur || cur.id === x.id) return OPEN;
-    return { locked: true, opensAt: null, reason: "Se abre cuando cierres la WTW anterior", short: "Tras la anterior" };
+    return { locked: true, opensAt: null, reason: "Se abre cuando cierres la WTW anterior", short: "Bloqueada" };
   }
   const at = opensOn(x);
   if (!at || at.getTime() <= today.getTime()) return OPEN;

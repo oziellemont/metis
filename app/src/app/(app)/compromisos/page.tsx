@@ -82,7 +82,7 @@ export default function CompromisosPage() {
   return (
     <>
       {/* Sin título: el selector Sesiones · Compromisos ya dice dónde estás */}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+      <div className="-mt-6 mb-5 flex flex-wrap items-center gap-3">
         {isLeader && (<>
           <ToggleBar label="Ver compromisos" value={tab} onChange={(v) => { setTab(v); setWho("all"); }} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
           {tab === "team" && (
