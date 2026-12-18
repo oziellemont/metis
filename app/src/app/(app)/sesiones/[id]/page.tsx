@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeft, CalendarClock, CheckCircle2, Copy, Flag, HandHelping, ListChecks, MapPin, Mic, Pencil, Play, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarClock, Lock, CheckCircle2, Copy, Flag, HandHelping, ListChecks, MapPin, Mic, Pencil, Play, Send, Trash2 } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { PageHeader } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -20,6 +20,7 @@ import { cadenceOf, isStrategic } from "@/lib/sessions/cadence";
 import { RvView } from "@/components/sessions/RvView";
 import { MONTHS } from "@/lib/labels";
 import { sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
+import { sessionLock } from "@/lib/sessions/unlock";
 
 export default function SessionPage() {
   return <Suspense fallback={null}><SessionRouter /></Suspense>;
@@ -50,8 +51,9 @@ function SessionView() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => { if (session) setSummary(session.summary ?? ""); }, [session?.id, session?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lock = session ? sessionLock(session, s.sessions, new Date()) : null;
   useEffect(() => {
-    if (search.get("presentar") === "1" && session && isLeader && session.status !== "closed") setPresenting(true);
+    if (search.get("presentar") === "1" && session && isLeader && session.status !== "closed" && !lock?.locked) setPresenting(true);
   }, [search, session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!session || !deck) {
@@ -60,6 +62,25 @@ function SessionView() {
         <div className="font-semibold">No encontramos esta sesión</div>
         <Link href="/sesiones" className="btn-ghost mt-4 inline-flex"><ArrowLeft size={16} /> Volver a sesiones</Link>
       </div>
+    );
+  }
+
+  if (lock?.locked) {
+    const c = cadenceOf(session.kind);
+    return (
+      <>
+        <Link href="/sesiones" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo"><ArrowLeft size={14} /> Sesiones</Link>
+        <PageHeader title={sessionTitle(session)}
+          actions={isLeader ? <button className="btn-ghost" onClick={() => setEditing(true)}><Pencil size={15} /> Cambiar fecha</button> : undefined} />
+        <div className="card mx-auto max-w-xl px-8 py-10 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-slate-500"><Lock size={22} /></div>
+          <h2 className="mt-4 text-lg font-semibold">Aún no se abre</h2>
+          <p className="mt-1 text-sm text-slate-500">{lock.reason}. {session.kind === "wtw" ? "Solo se trabaja la WTW que sigue." : session.kind === "asp" ? "La Strategy Review se abre 1 mes antes." : `La ${c.name} se abre 2 semanas antes.`}</p>
+          <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-slate-600"><CalendarClock size={14} /> {sessionDateLabel(session.scheduledAt)}{session.location ? ` · ${session.location}` : ""}</p>
+          <div className="mt-6"><Link href="/sesiones" className="btn-ghost inline-flex"><ArrowLeft size={15} /> Volver a sesiones</Link></div>
+        </div>
+        <NewSessionDialog open={editing} onClose={() => setEditing(false)} leaderId={session.leaderId} editing={session} />
+      </>
     );
   }
 

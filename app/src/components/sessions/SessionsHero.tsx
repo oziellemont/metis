@@ -1,18 +1,20 @@
 "use client";
 /**
- * Encabezado de Sesiones: a la izquierda (70 %) la próxima sesión, lo más importante; a la derecha
- * (30 %) un carrusel con los tipos de sesión. Al picar un tipo, la tarjeta crece a pantalla completa
- * (el mismo efecto del Mapa de alineación) y explica para qué es, qué se platica y qué debe salir.
+ * Encabezado de Sesiones: a la izquierda (70 %) la próxima sesión, la protagonista; a la derecha
+ * (30 %) los pendientes de hoy: sesiones por terminar o aprobar y compromisos que vencen.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
-import { ArrowUpRight, CalendarClock, CalendarPlus, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Flag, MapPin, MessageCircle, Play, Target, Users, X } from "lucide-react";
-import { AvatarGroup, ExpandFrame } from "@/components/ui/motion";
-import { cadenceOf, type CadenceDef } from "@/lib/sessions/cadence";
-import type { Session, SessionKind, User } from "@/lib/domain/types";
-import { sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
+import { ArrowRight, CalendarClock, CalendarPlus, CheckCheck, ClipboardCheck, Clock, Lock as LockIcon, MapPin, Play } from "lucide-react";
+import { AvatarGroup } from "@/components/ui/motion";
+import { EmptyState } from "@/components/ui/feedback";
+import { DoneCheck } from "@/components/commitments/ui";
+import { cadenceOf } from "@/lib/sessions/cadence";
+import type { Commitment, Session, SessionKind, User } from "@/lib/domain/types";
+import { dueLabel, sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
+import type { Lock } from "@/lib/sessions/unlock";
 
 /** Foto de montaña por tipo (las mismas de cada presentación). */
 export const KIND_PHOTO: Record<SessionKind, string> = {
@@ -38,8 +40,8 @@ export function countdown(iso: string, now = new Date()): string {
   return w === 1 ? "En 1 semana" : `En ${w} semanas`;
 }
 
-export function NextSessionCard({ next, people, lead, metrics, bossName, onSchedule }: {
-  next: Session | undefined; people: User[]; lead: boolean;
+export function NextSessionCard({ next, people, lead, metrics, bossName, onSchedule, lock }: {
+  next: Session | undefined; people: User[]; lead: boolean; lock?: Lock;
   metrics: { label: string; value: ReactNode; tone?: string }[];
   bossName?: string; onSchedule?: () => void;
 }) {
@@ -95,149 +97,82 @@ export function NextSessionCard({ next, people, lead, metrics, bossName, onSched
               </div>
             ))}
           </dl>
-          <div className="flex gap-2">
-            <Link href={`/sesiones/${next.id}`} className={clsx("tap inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium", lead ? "bg-white/12 text-white ring-1 ring-white/25 hover:bg-white/20" : "bg-white text-ink hover:bg-indigo-soft")}>
-              <ClipboardCheck size={15} /> {lead ? "Preparar" : "Ver"}
-            </Link>
-            {lead && (
-              <Link href={`/sesiones/${next.id}?presentar=1`} className="tap inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-indigo-soft">
-                <Play size={15} /> Presentar
+          {lock?.locked ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white/80 ring-1 ring-white/20" title="Las sesiones se abren con anticipación según su tipo">
+              <LockIcon size={14} /> {lock.reason}
+            </span>
+          ) : (
+            <div className="flex gap-2">
+              <Link href={`/sesiones/${next.id}`} className={clsx("tap inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium", lead ? "bg-white/12 text-white ring-1 ring-white/25 hover:bg-white/20" : "bg-white text-ink hover:bg-indigo-soft")}>
+                <ClipboardCheck size={15} /> {lead ? "Preparar" : "Ver"}
               </Link>
-            )}
-          </div>
+              {lead && (
+                <Link href={`/sesiones/${next.id}?presentar=1`} className="tap inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-indigo-soft">
+                  <Play size={15} /> Presentar
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-/** Carrusel de tipos de sesión: una tarjeta a la vez, con flechas, puntos y deslizar en celular. */
-export function KindCarousel({ kinds }: { kinds: SessionKind[] }) {
-  const [i, setI] = useState(0);
-  const [opened, setOpened] = useState<SessionKind | null>(null);
-  const refs = useRef(new Map<SessionKind, HTMLButtonElement>());
-  const touch = useRef<number | null>(null);
-  const n = kinds.length;
-  const go = useCallback((d: number) => setI((x) => (x + d + n) % n), [n]);
-  useEffect(() => { if (i >= n) setI(0); }, [i, n]);
-  const originOf = useCallback(() => refs.current.get(opened ?? "rv")?.getBoundingClientRect(), [opened]);
-  const closeFrame = useCallback(() => setOpened(null), []);
+export interface PendingSession { x: Session; title: string; hint: string; cta: string }
 
+/**
+ * Pendientes: lo que hay que hacer ya. Sesiones abiertas, por aprobar o vencidas (solo las que ya se
+ * desbloquearon) y los compromisos propios vencidos o de esta semana, que se cumplen desde aquí.
+ */
+export function PendingCard({ sessions, commitments, today, badge }: {
+  sessions: PendingSession[]; commitments: Commitment[]; today: Date; badge: (k: SessionKind) => ReactNode;
+}) {
+  const MAX = 5;
+  const total = sessions.length + commitments.length;
+  const shownSessions = sessions.slice(0, MAX);
+  const shownCommitments = commitments.slice(0, Math.max(0, MAX - shownSessions.length));
+  const rest = total - shownSessions.length - shownCommitments.length;
+  const todayIso = today.toISOString().slice(0, 10);
   return (
-    <section aria-label="Tipos de sesión" aria-roledescription="carrusel" className="card relative flex min-h-[248px] flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-5 pb-2 pt-4">
-        <div>
-          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Tipos de sesión</div>
-          <div className="text-xs text-slate-400">Pica para ver de qué trata</div>
-        </div>
-        <div className="flex gap-1">
-          <button type="button" onClick={() => go(-1)} aria-label="Anterior" className="tap grid h-7 w-7 place-items-center rounded-full text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-ink"><ChevronLeft size={15} /></button>
-          <button type="button" onClick={() => go(1)} aria-label="Siguiente" className="tap grid h-7 w-7 place-items-center rounded-full text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-ink"><ChevronRight size={15} /></button>
-        </div>
+    <section aria-label="Pendientes" className="card flex min-h-[248px] flex-col overflow-hidden">
+      <div className="flex items-baseline justify-between gap-2 px-5 pb-2 pt-4">
+        <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Pendientes</h2>
+        {total > 0 && <span className="text-xs tabular-nums text-slate-400">{total}</span>}
       </div>
-
-      <div className="relative flex flex-1 px-5"
-        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}
-        onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
-        <div className="relative w-full overflow-hidden rounded-xl">
-        <div className="kind-track flex h-full" style={{ transform: `translateX(-${i * 100}%)` }}>
-          {kinds.map((k, idx) => {
-            const c = cadenceOf(k);
+      {total === 0 ? (
+        <EmptyState className="!py-4" tone="done" icon={<CheckCheck size={22} />} title="Todo al día" text="Nada por cerrar ni compromisos por vencer." />
+      ) : (
+        <ul className="flex-1 space-y-1 px-2.5 pb-2">
+          {shownSessions.map(({ x, title, hint, cta }) => (
+            <li key={x.id}>
+              <Link href={`/sesiones/${x.id}`} className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-amber-soft/50">
+                {badge(x.kind)}
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium">{title}</div>
+                  <div className="truncate text-xs text-[#9A5B00]">{hint}</div>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-slate-500 group-hover:text-ink">{cta} <ArrowRight size={12} /></span>
+              </Link>
+            </li>
+          ))}
+          {shownCommitments.map((c) => {
+            const late = !!c.dueDate && c.dueDate < todayIso;
             return (
-              <div key={k} className="h-full w-full shrink-0" aria-hidden={idx !== i} role="group" aria-roledescription="diapositiva" aria-label={`${idx + 1} de ${n}`}>
-                <button type="button" tabIndex={idx === i ? 0 : -1} ref={(el) => { if (el) refs.current.set(k, el); else refs.current.delete(k); }}
-                  onClick={() => setOpened(k)} aria-label={`Ver de qué trata ${c.name}`}
-                  className="group relative isolate flex h-full min-h-[150px] w-full flex-col justify-end overflow-hidden rounded-xl p-4 text-left text-white transition-transform duration-300 hover:-translate-y-0.5 active:scale-[.98]">
-                  <Image src={KIND_PHOTO[k]} alt="" fill sizes="(min-width: 1024px) 28vw, 100vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
-                  <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/70 to-[#0E1030]/10" />
-                  <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-white group-hover:text-ink"><ArrowUpRight size={16} /></span>
-                  <span className="absolute left-4 top-3.5 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-medium backdrop-blur">{c.frequency} · {c.duration}</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">{k === "rv" ? "1 a 1" : k === "wtw" || k === "wtm" ? c.name : c.short}</span>
-                  <span className="text-xl font-semibold leading-tight">{k === "wtw" || k === "wtm" ? c.long : c.name}</span>
-                  <span className="mt-1 line-clamp-2 text-[13px] text-white/75">{c.purpose}</span>
-                </button>
-              </div>
+              <li key={c.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2">
+                <span className="grid w-9 shrink-0 place-items-center"><DoneCheck c={c} /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm">{c.title}</div>
+                  <div className={clsx("truncate text-xs", late ? "text-coral" : "text-slate-400")}>{c.kind === "support" ? "Apoyo · " : ""}{late ? `Venció: ${dueLabel(c.dueDate, today).toLowerCase()}` : `Vence ${dueLabel(c.dueDate, today).toLowerCase()}`}</div>
+                </div>
+              </li>
             );
           })}
-        </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-center gap-1.5 py-3">
-        {kinds.map((k, idx) => (
-          <button key={k} type="button" onClick={() => setI(idx)} aria-label={`Ir a ${cadenceOf(k).name}`} aria-current={idx === i}
-            className={clsx("h-1.5 rounded-full transition-all duration-300", idx === i ? "w-5 bg-indigo" : "w-1.5 bg-slate-300 hover:bg-slate-400")} />
-        ))}
-      </div>
-
-      {opened && (
-        <ExpandFrame origin={originOf} onClosed={closeFrame} label={`Qué es ${cadenceOf(opened).name}`}>
-          {(close) => <KindDetail c={cadenceOf(opened)} onClose={close} />}
-        </ExpandFrame>
+        </ul>
       )}
+      <Link href="/compromisos" className="flex items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-xs text-slate-500 transition-colors hover:bg-slate-50 hover:text-ink">
+        {rest > 0 ? `Ver ${rest} más en compromisos` : "Ir a compromisos"} <ArrowRight size={12} />
+      </Link>
     </section>
-  );
-}
-
-/** Detalle de un tipo: para qué es, qué se platica y qué debe salir. Sencillo. */
-function KindDetail({ c, onClose }: { c: CadenceDef; onClose: () => void }) {
-  return (
-    <div className="flex min-h-full flex-col">
-      <div className="relative isolate min-h-[260px] overflow-hidden bg-[#0E1030] px-6 pb-8 pt-6 text-white sm:px-12 sm:pb-10">
-        <Image src={KIND_PHOTO[c.kind]} alt="" fill sizes="100vw" className="-z-10 object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/65 to-[#0E1030]/10" />
-        <div className="flex justify-end">
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="tap grid h-10 w-10 place-items-center rounded-full bg-white/15 backdrop-blur hover:bg-white hover:text-ink"><X size={18} /></button>
-        </div>
-        <div className="mx-auto mt-10 max-w-4xl">
-          <div className="text-[12px] font-medium uppercase tracking-[0.2em] text-white/70">{c.frequency} · {c.duration}</div>
-          <h2 className="mt-2 text-4xl font-light tracking-tight sm:text-5xl">{c.name}{c.long !== c.name && <span className="font-semibold"> · {c.long}</span>}</h2>
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-10 sm:px-12">
-        <div className="grid gap-8 md:grid-cols-[1.1fr_1fr]">
-          <div>
-            <Block icon={<Target size={16} />} title="Objetivo">
-              <p className="text-xl font-light leading-relaxed text-ink">{c.purpose}</p>
-            </Block>
-            <Block icon={<Flag size={16} />} title="Qué debe salir">
-              <p className="text-[15px] leading-relaxed text-slate-600">{c.expected}</p>
-            </Block>
-            <Block icon={<Users size={16} />} title="Quiénes participan">
-              <p className="text-[15px] text-slate-600">{c.participants}</p>
-            </Block>
-          </div>
-          <div>
-            <Block icon={<MessageCircle size={16} />} title="Qué se platica">
-              <ol className="space-y-2">
-                {c.agenda.map((a, i) => (
-                  <li key={a} className="flex items-start gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[15px] text-ink">
-                    <span className="mt-px w-5 shrink-0 text-sm font-semibold tabular-nums text-indigo">{i + 1}</span>{a}
-                  </li>
-                ))}
-              </ol>
-            </Block>
-            {c.questions.length > 0 && (
-              <Block icon={<MessageCircle size={16} />} title="Preguntas que guían">
-                <ul className="space-y-1.5">
-                  {c.questions.map((q) => <li key={q} className="border-l-2 border-indigo/30 pl-3 text-[15px] italic text-slate-600">{q}</li>)}
-                </ul>
-              </Block>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Block({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <div className="mb-7">
-      <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">{icon}{title}</div>
-      {children}
-    </div>
   );
 }

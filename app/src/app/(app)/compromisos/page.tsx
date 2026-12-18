@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { CalendarDays, Columns3, Plus, Rows3, Search, Users, X } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
-import { Avatar, PageHeader } from "@/components/ui/primitives";
+import { Avatar } from "@/components/ui/primitives";
 import { Modal, SelectMenu, ToggleBar } from "@/components/ui/motion";
 import { Pct, QuickCapture } from "@/components/sessions/parts";
 import type { Commitment } from "@/lib/domain/types";
@@ -81,14 +81,9 @@ export default function CompromisosPage() {
 
   return (
     <>
-      <PageHeader
-        title="Compromisos"
-        subtitle="Quién hace qué y para cuándo. Se revisan en la siguiente sesión."
-        actions={<button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> Nuevo compromiso</button>}
-      />
-
-      {isLeader && (
-        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-3">
+      {/* Sin título: el selector Sesiones · Compromisos ya dice dónde estás */}
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        {isLeader && (<>
           <ToggleBar label="Ver compromisos" value={tab} onChange={(v) => { setTab(v); setWho("all"); }} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
           {tab === "team" && (
             <div className="flex flex-wrap gap-1">
@@ -96,8 +91,9 @@ export default function CompromisosPage() {
               {team.map((u) => <Pill key={u.id} active={who === u.id} onClick={() => setWho(u.id)}><Avatar initials={u.initials} size="sm" className="!h-4 !w-4 !text-[8px]" /> {u.name.split(" ")[0]}</Pill>)}
             </div>
           )}
-        </div>
-      )}
+        </>)}
+        <button className="btn-primary ml-auto" onClick={() => setAdding(true)}><Plus size={16} /> Nuevo compromiso</button>
+      </div>
 
       <StatCards focus={focus} onFocus={setFocus} cards={[
         { key: "open", label: "Abiertos", value: counts.open, sub: counts.supports ? `${counts.supports} son apoyos` : "Pendientes por cumplir" },
