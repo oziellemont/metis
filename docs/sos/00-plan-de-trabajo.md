@@ -21,7 +21,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 | P2 | Sitio | Nuevo posicionamiento ES/EN, sección de método (5 fases y 7 herramientas), Growth con 6 capacidades | Sí, con PR, revisión y capturas |
 | P3 | Plataforma UX | Ajustes de la sección 10 | Sí, los que no tocan base de datos |
 | P3 | Navegación | Seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy) y configuración aparte | Inventario y propuesta hoy; cambio después de tu visto bueno |
-| P4 | Métricas | Biblioteca de métricas: manual, conectada y calculada, con historial, auditoría y cierre de periodo | Etapas 1 (historial y cierre) y 2 (calculados) construidas; etapas 3 a 5 por construir, con migración y aprobación |
+| P4 | Métricas | Biblioteca de métricas: manual, conectada y calculada, con historial, auditoría y cierre de periodo | Etapas 1 (historial y cierre), 2 (calculados) y 5 (API con llaves por empresa, migración 0030) construidas; etapas 3 y 4 esperan el registro de la aplicación con Google y Microsoft |
 
 ## 3. Detalle por entregable
 

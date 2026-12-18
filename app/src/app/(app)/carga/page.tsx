@@ -173,7 +173,7 @@ function CalcPanel({ esId, month }: { esId: string; month: number }) {
                   <span className="tabular-nums text-slate-400">{s.fmt(h.oldValue, el)}</span>
                   <span className="text-slate-300">→</span>
                   <span className="font-semibold tabular-nums text-ink">{s.fmt(h.newValue, el)}</span>
-                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
+                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.source === "sync" ? "Integración (API)" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
                   <span className="text-slate-400">· {new Date(h.changedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
                 </li>
               ))}
@@ -298,7 +298,7 @@ function LoadPanel({ esId, month }: { esId: string; month: number }) {
                   <span className="tabular-nums text-slate-400">{s.fmt(h.oldValue, el)}</span>
                   <span className="text-slate-300">→</span>
                   <span className="font-semibold tabular-nums text-ink">{s.fmt(h.newValue, el)}</span>
-                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
+                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.source === "sync" ? "Integración (API)" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
                   <span className="text-slate-400">· {new Date(h.changedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
                   {h.oldValue === h.newValue && h.newLog !== h.oldLog && <span className="chip bg-slate-100 text-slate-500 text-[10px]">bitácora</span>}
                 </li>
