@@ -24,6 +24,8 @@ export default function Integraciones() {
   const [copied, setCopied] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("https://metisalign.app");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
 
   const load = useCallback(async () => {
     if (!db) return;
@@ -51,7 +53,6 @@ export default function Integraciones() {
 
   const copy = (text: string, what: string) => { navigator.clipboard?.writeText(text); setCopied(what); setTimeout(() => setCopied(null), 1500); };
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://metisalign.app";
   const curlGet = `curl ${origin}/api/v1/resultados \\\n  -H "Authorization: Bearer mts_…"`;
   const curlPost = `curl -X POST ${origin}/api/v1/resultados \\\n  -H "Authorization: Bearer mts_…" \\\n  -H "Content-Type: application/json" \\\n  -d '{"resultados":[\n    {"indicador":"Ventas netas","alcance":"Monterrey","anio":2025,"mes":6,"valor":1250000,"nota":"Cierre ERP"}\n  ]}'`;
 
