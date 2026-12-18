@@ -29,13 +29,14 @@ This guide is used together with the reference document, Methodology & Operating
 | 1 | Discover | Send the Alignment Index to the leadership team; schedule interviews | alignment-index-consolidado.xlsx | 80 % response rate |
 | 2 | Discover | Interviews, review of the numbers, gap report | presentacion-discover.pptx | The CEO approves the report |
 | 3–4 | Design | Strategic ambition and priorities workshop; company KPIs; what to stop doing | strategy-blueprint.docx | Blueprint signed |
-| 5 | Design | Validation against budget; entry into the platform | — | Strategic ambition and priorities in the platform |
+| 5 | Design | Validation against budget; entry into the platform | captura-en-plataforma.xlsx | Strategic ambition and priorities in the platform |
 | 6–7 | Align | Single catalog, scopes, and KPI owners; cause-and-effect map | catalogo-y-mapa.xlsx | No KPI without a priority or owner |
 | 8–9 | Align | Scorecards with each leader; approval; Academy for everyone | scorecard.xlsx | Scorecards approved and Academy completed |
 | 10 | Execute | Cadence calendar; first weekly progress review | calendario-y-minuta.xlsx | Year's calendar generated |
-| 11 | Execute | First supported monthly data entry | — | 90 % of data entered |
-| 12 | Execute | First monthly performance review with prepared report; project close | — | Minutes with decisions and action items |
-| Quarterly | Evolve | Strategic Review; Growth Sprint | growth-sprint.xlsx | Decisions recorded |
+| 11 | Execute | First supported monthly data entry | primera-carga.xlsx | 90 % of data entered |
+| 12 | Execute | First monthly performance review with prepared report; project close | primera-wtm.docx | Minutes with decisions and action items |
+| Quarterly | Evolve | Strategic Review; Growth Sprint | revision-trimestral.xlsx, strategic-review.pptx, growth-sprint.xlsx | Decisions recorded |
+| Annual (November) | Evolve | Annual Strategy Review | strategy-review-anual.docx | Signed minutes and next-year targets |
 
 ## 3. How to run the workshops
 

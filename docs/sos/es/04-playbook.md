@@ -29,13 +29,14 @@ Esta guía se usa junto con el documento rector, Methodology & Operating Framewo
 | 1 | Discover | Envía el Alignment Index al equipo directivo; agenda entrevistas | alignment-index-consolidado.xlsx | 80 % de respuestas |
 | 2 | Discover | Entrevistas, revisión de números, reporte de brechas | presentacion-discover.pptx | El director general aprueba el reporte |
 | 3–4 | Design | Taller de MEGA y LAE; indicadores corporativos; renuncias | strategy-blueprint.docx | Blueprint firmado |
-| 5 | Design | Validación contra presupuesto; captura en la plataforma | — | MEGA y LAE en la plataforma |
+| 5 | Design | Validación contra presupuesto; captura en la plataforma | captura-en-plataforma.xlsx | MEGA y LAE en la plataforma |
 | 6–7 | Align | Catálogo único, alcances y Owners; mapa de causa y efecto | catalogo-y-mapa.xlsx | Ningún indicador sin LAE ni Owner |
 | 8–9 | Align | Scorecards con cada líder; aprobación; Academy para todos | scorecard.xlsx | Scorecards aprobados y Academy terminada |
 | 10 | Execute | Calendario de cadencia; primera WTW | calendario-y-minuta.xlsx | Calendario del año generado |
-| 11 | Execute | Primera carga mensual acompañada | — | 90 % de datos cargados |
-| 12 | Execute | Primera WTM con reporte preparado; cierre del proyecto | — | Minuta con decisiones y compromisos |
-| Trimestral | Evolve | Strategic Review; Growth Sprint | growth-sprint.xlsx | Decisiones registradas |
+| 11 | Execute | Primera carga mensual acompañada | primera-carga.xlsx | 90 % de datos cargados |
+| 12 | Execute | Primera WTM con reporte preparado; cierre del proyecto | primera-wtm.docx | Minuta con decisiones y compromisos |
+| Trimestral | Evolve | Strategic Review; Growth Sprint | revision-trimestral.xlsx, strategic-review.pptx, growth-sprint.xlsx | Decisiones registradas |
+| Anual (noviembre) | Evolve | Strategy Review anual | strategy-review-anual.docx | Acta firmada y metas del año siguiente |
 
 ## 3. Cómo conducir los talleres
 

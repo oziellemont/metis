@@ -540,7 +540,7 @@ def primera_carga_xlsx():
         ["Venta neta", "Nacional", "Ana Garza", "ERP", "Cargado", "$58.0M", "2026-09-04", ""],
         ["EBITDA", "Nacional", "Patricia Elizondo", "Contabilidad", "Cargado", "$8.9M", "2026-09-05", ""],
         ["Rotación operativa", "Nacional", "Luis Ramírez", "Nómina", "Cargado", "3.1 %", "2026-09-04", ""],
-        ["Venta a nuevas cuentas", "Nacional", "Ana Garza", "CRM", "Con duda", "", "", "El CRM no marca antigüedad de cuenta"],
+        ["Venta a nuevas cuentas", "Nacional", "Ana Garza", "CRM", "Cargado", "$7.2M", "2026-09-05", "Valor estimado a mano; el CRM no marca antigüedad (ver duda 1)"],
         ["NPS de clientes", "Nacional", "Ana Garza", "Encuesta trimestral", "Pendiente", "", "", "Se mide trimestral; toca en septiembre"],
         ["Implementación WMS", "CEDIS Monterrey", "Diego Pérez", "Plan de proyecto", "Cargado", "80 %", "2026-09-05", ""],
     ]
@@ -658,7 +658,7 @@ def revision_trimestral_xlsx():
     # Iniciativas
     cabi = ["Iniciativa", "LAE", "Dueño", "Fecha fin", "Avance plan %", "Avance real %", "Estado", "Qué se necesita"]
     eji = [
-        ["Implementación WMS", "Excelencia operativa", "Gerente de sistemas", "2027-06-30", 55, 48, None, "Dos servidores y un analista de tiempo completo"],
+        ["Implementación WMS", "Excelencia operativa", "Gerente de sistemas", "2027-06-30", 55, 44, None, "Dos servidores y un analista de tiempo completo"],
         ["Portal de clientes", "Experiencia del cliente", "Directora de servicio", "2026-11-30", 70, 72, None, ""],
         ["Plan de cuentas top 50", "Crecimiento rentable", "Luis Ramírez", "2027-03-31", 40, 25, None, "Priorizar visitas del equipo comercial"],
     ]
@@ -674,7 +674,7 @@ def revision_trimestral_xlsx():
     ejd = [
         [1, "OTIF", "Ajustar", "Unificar la definición de pedido completo y publicar el OTIF nacional con una sola fuente.", "Jorge Salinas", "2026-10-31", "Abierto"],
         [2, "Implementación WMS", "Ajustar", "Aprobar dos servidores y mover un analista de tiempo completo.", "Patricia Elizondo", "2026-10-15", "Abierto"],
-        [3, "Plan de cuentas top 50", "Continuar", "Mantener meta; el equipo comercial agenda las 25 visitas pendientes.", "Luis Ramírez", "2026-11-30", "Abierto"],
+        [3, "Venta a nuevas cuentas y plan de cuentas top 50", "Continuar", "Mantener meta; el equipo comercial agenda las 25 visitas pendientes.", "Luis Ramírez", "2026-11-30", "Abierto"],
         [4, "Apertura en Saltillo", "Detener", "Pausar la apertura y mover presupuesto al portal de clientes.", "Patricia Elizondo", "2026-10-15", "Abierto"],
     ]
     for nombre, rows, ed in (("Decisiones", [[None] * 7 for _ in range(12)], True), ("Ejemplo decisiones", ejd, False)):
@@ -732,7 +732,7 @@ def strategic_review_pptx():
         "Pregunta de decisión: ¿qué acción correctiva aprobamos y quién responde?",
     ])
     slide("Iniciativas en riesgo", [
-        "Implementación WMS: 48 % real contra 55 % de plan. Requiere dos servidores y un analista.",
+        "Implementación WMS: 44 % real contra 55 % de plan. Requiere dos servidores y un analista.",
         "Plan de cuentas top 50: 25 % real contra 40 % de plan.",
         "Pregunta de decisión: ¿damos los recursos o movemos la fecha?",
     ])
