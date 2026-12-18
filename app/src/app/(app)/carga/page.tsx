@@ -1,25 +1,30 @@
 "use client";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { Paperclip, Save, CheckCircle2, Clock, Lock, History } from "lucide-react";
+import { Paperclip, Save, CheckCircle2, Clock, Lock, History, Calculator } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, TrafficChip, Sparkline, RespChip } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, RESP, TYPE } from "@/lib/labels";
 import { traffic } from "@/lib/domain/scoring";
 import { PeriodBar } from "@/components/carga/PeriodBar";
 import { historyFor, periodStatus } from "@/lib/domain/periods";
+import { calculatedEsIds, formulaOf, FORMULA_OPS, describeFormula, readInputs } from "@/lib/domain/formulas";
 import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, periodOfEs, plural } from "@/lib/domain/dataState";
 
 export default function Carga() {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
-  const owned = useMemo(() => s.elementScopes.filter((es) => es.ownerUserId === me.id), [s.elementScopes, me.id]);
+  const calcIds = useMemo(() => calculatedEsIds(s.formulas, s.elementScopes), [s.formulas, s.elementScopes]);
+  const mine = useMemo(() => s.elementScopes.filter((es) => es.ownerUserId === me.id), [s.elementScopes, me.id]);
+  // los indicadores calculados no se capturan: se listan aparte, sólo para consulta
+  const owned = useMemo(() => mine.filter((es) => !calcIds.has(es.id)), [mine, calcIds]);
+  const calcMine = useMemo(() => mine.filter((es) => calcIds.has(es.id)), [mine, calcIds]);
   const [selected, setSelected] = useState<string | null>(null);
   // el mes que se captura se elige aquí mismo (por defecto, el mes en curso)
   const [month, setMonth] = useState(s.month);
   const stateOf = (id: string) => dataState(s.results, id, s.year, month, periodOfEs(s.scorecardItems, id));
   const due = owned.filter((es) => { const st = stateOf(es.id); return st === "pending" || st === "stale"; });
-  const active = owned.find((es) => es.id === selected) ?? due[0] ?? owned[0];
+  const active = owned.find((es) => es.id === selected) ?? calcMine.find((es) => es.id === selected) ?? due[0] ?? owned[0] ?? calcMine[0];
   const done = owned.filter((es) => stateOf(es.id) === "loaded").length;
   const na = owned.filter((es) => stateOf(es.id) === "na").length;
   const deadline = loadDeadline(s.tenant.reminders, s.year, month);
@@ -39,7 +44,7 @@ export default function Carga() {
       />
       <MonthPicker month={month} current={s.month} onChange={setMonth} isClosed={(m) => !!s.tenant.features?.periods && periodStatus(s.periodEvents, s.year, m).closed} isDone={(m) => owned.length > 0 && owned.every((es) => { const st = dataState(s.results, es.id, s.year, m, periodOfEs(s.scorecardItems, es.id)); return st === "loaded" || st === "na"; })} />
       {s.tenant.features?.periods && <PeriodBar month={month} />}
-      {owned.length === 0 ? (
+      {owned.length === 0 && calcMine.length === 0 ? (
         <div className="card p-8 text-center text-slate-500">No eres {RESP.owner.name} de ningún elemento. Los {RESP.contributor.plural} no capturan: su scorecard se actualiza solo.</div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-5">
@@ -63,11 +68,120 @@ export default function Carga() {
                 </button>
               );
             })}
+            {calcMine.length > 0 && (
+              <>
+                <div className="pt-3 pb-1 text-xs font-medium text-slate-500">Se calculan solos · no se capturan</div>
+                {calcMine.map((es) => {
+                  const el = s.elementOf(es.elementId);
+                  const r = s.results.find((x) => x.elementScopeId === es.id && x.month === month && x.year === s.year);
+                  return (
+                    <button key={es.id} onClick={() => setSelected(es.id)} className={clsx("card w-full text-left p-4 transition-colors", active?.id === es.id ? "ring-2 ring-indigo/40" : "hover:bg-slate-50")}>
+                      <div className="flex items-center gap-2">
+                        <span className="chip bg-indigo-soft text-indigo"><Calculator size={11} className="mr-1" /> Calculado</span>
+                        <span className="text-xs text-slate-400">{s.scopeOf(es.scopeId).name}</span>
+                        {r?.value == null && <span className="ml-auto chip bg-slate-100 text-slate-500" title="Falta algún dato del que depende">Pendiente</span>}
+                      </div>
+                      <div className="mt-1 font-medium text-sm">{el.name}</div>
+                      <div className="mt-1 text-sm tabular-nums">{s.fmt(r?.value, el)}</div>
+                    </button>
+                  );
+                })}
+              </>
+            )}
           </div>
-          <div className="lg:col-span-3">{active && <LoadPanel key={active.id + month} esId={active.id} month={month} />}</div>
+          <div className="lg:col-span-3">{active && (calcIds.has(active.id) ? <CalcPanel key={active.id + month} esId={active.id} month={month} /> : <LoadPanel key={active.id + month} esId={active.id} month={month} />)}</div>
         </div>
       )}
     </>
+  );
+}
+
+function CalcPanel({ esId, month }: { esId: string; month: number }) {
+  const s = useMetis();
+  const es = s.esOf(esId);
+  const el = s.elementOf(es.elementId);
+  const sc = s.scopeOf(es.scopeId);
+  const f = formulaOf(s.formulas, es.elementId);
+  const r = s.results.find((x) => x.elementScopeId === es.id && x.month === month && x.year === s.year);
+  const periodsOn = !!s.tenant.features?.periods;
+  const closed = periodsOn && periodStatus(s.periodEvents, s.year, month).closed;
+  const changes = periodsOn ? historyFor(s.resultHistory, es.id, s.year, month) : [];
+  const inputs = f ? readInputs(f, es, s.elementScopes, s.results, s.year, month) : [];
+  const series = Array.from({ length: 12 }, (_, m) => s.results.find((x) => x.elementScopeId === es.id && x.month === m + 1 && x.year === s.year)?.value ?? null);
+  const ownerItem = s.scorecardItems.find((i) => i.elementScopeId === es.id && i.responsibility === "owner");
+  const targets = ownerItem?.targets ?? { min: 0, sat: 0, out: 0 };
+  const t = ownerItem ? traffic(r?.value ?? null, ownerItem.targets, el.direction) : "pending";
+  const nameOf = (id: string) => s.elementOf(id).name;
+  const missing = inputs.filter((x) => x.value === null);
+
+  return (
+    <div className="card p-6">
+      <div className="flex items-start gap-3">
+        <div className="flex-1">
+          <div className="text-xs text-slate-400 flex items-center gap-2">{TYPE[el.type]} · {sc.name} · <span className="chip bg-indigo-soft text-indigo"><Calculator size={11} className="mr-1" /> Calculado</span></div>
+          <h2 className="text-lg font-semibold mt-1">{el.name}</h2>
+          {f && <div className="text-xs text-slate-500 mt-1">{FORMULA_OPS[f.op].label}: {describeFormula(f, nameOf)}</div>}
+        </div>
+        {ownerItem && <Sparkline values={series} targets={targets} dir={el.direction} />}
+      </div>
+
+      <div className="mt-6 rounded-xl bg-slate-50 p-4">
+        <div className="text-xs font-medium text-slate-500">Resultado de {MONTHS[month - 1]}</div>
+        {r?.value != null ? (
+          <div className="mt-1 flex items-center gap-3"><span className="text-2xl font-semibold tabular-nums">{s.fmt(r.value, el)}</span>{ownerItem && <TrafficChip t={t} />}</div>
+        ) : (
+          <div className="mt-1">
+            <span className="chip bg-slate-100 text-slate-600 text-sm">Pendiente</span>
+            <p className="mt-2 text-xs text-slate-500">{missing.length ? `Falta el dato de ${missing.map((x) => nameOf(x.input.elementId)).join(" y ")}. En cuanto se capture, este indicador se calcula solo.` : "No se puede calcular este mes (por ejemplo, una división entre cero)."}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4">
+        <div className="text-xs font-medium text-slate-500 mb-2">De dónde sale</div>
+        <ul className="space-y-1.5">
+          {inputs.map((x, i) => (
+            <li key={i} className="flex items-baseline gap-2 text-sm">
+              <span className="text-slate-700">{nameOf(x.input.elementId)}</span>
+              <span className="text-xs text-slate-400">{x.input.scopeId ? s.scopeOf(x.input.scopeId).name : sc.name}</span>
+              <span className="ml-auto tabular-nums">{!x.es ? <span className="text-xs text-slate-400">no se mide aquí</span> : x.value === null ? <span className="text-xs text-slate-400">sin dato</span> : s.fmt(x.value, s.elementOf(x.input.elementId))}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[11px] text-slate-400">Se recalcula solo cada vez que cambia alguno de estos datos. Un dato que falta nunca cuenta como cero. {closed && "Este mes está cerrado, así que no se recalcula."}</p>
+      </div>
+
+      <div className="mt-6">
+        <div className="text-xs font-medium text-slate-500 mb-2">Historial {s.year}</div>
+        <div className="grid grid-cols-12 gap-1">
+          {series.map((v, i) => (
+            <div key={i} className="text-center">
+              <div className={clsx("h-8 rounded-md flex items-center justify-center text-[10px] font-medium", v === null ? "bg-slate-50 text-slate-300" : "bg-ink text-white")}>{v === null ? "·" : s.fmt(v, el).replace("%", "")}</div>
+              <div className="text-[9px] text-slate-400 mt-0.5">{MONTHS_SHORT[i]}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {periodsOn && (
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><History size={13} /> Cambios de {MONTHS[month - 1]}</div>
+          {changes.length === 0 ? <p className="text-xs text-slate-400">Sin cambios registrados este mes.</p> : (
+            <ol className="space-y-2">
+              {changes.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                  <span className="tabular-nums text-slate-400">{s.fmt(h.oldValue, el)}</span>
+                  <span className="text-slate-300">→</span>
+                  <span className="font-semibold tabular-nums text-ink">{s.fmt(h.newValue, el)}</span>
+                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
+                  <span className="text-slate-400">· {new Date(h.changedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -184,7 +298,7 @@ function LoadPanel({ esId, month }: { esId: string; month: number }) {
                   <span className="tabular-nums text-slate-400">{s.fmt(h.oldValue, el)}</span>
                   <span className="text-slate-300">→</span>
                   <span className="font-semibold tabular-nums text-ink">{s.fmt(h.newValue, el)}</span>
-                  <span className="text-slate-500">· {h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
+                  <span className="text-slate-500">· {h.source === "calc" ? "Cálculo automático" : h.changedBy ? s.userOf(h.changedBy).name : "Sistema"}</span>
                   <span className="text-slate-400">· {new Date(h.changedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
                   {h.oldValue === h.newValue && h.newLog !== h.oldLog && <span className="chip bg-slate-100 text-slate-500 text-[10px]">bitácora</span>}
                 </li>
