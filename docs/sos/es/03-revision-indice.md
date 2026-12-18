@@ -10,11 +10,11 @@ version: Versión 1.0 · Diciembre 2026
 
 Este documento revisa el Alignment Index que hoy está publicado en el sitio. No reemplaza nada: cada ajuste se propone aquí y se aprueba antes de tocar el cuestionario o el sitio.
 
-<div class="nota">Estado: revisión, sin cambios aplicados.</div>
+<div class="nota">Estado: brechas 1 y 5 aplicadas (texto). Versión 2 del Índice construida: brecha 3 (pregunta 21 sobre conversaciones 1 a 1) y brecha 7 (versión guardada con cada respuesta, migración 0031). Brechas 2, 4 y 6 se atienden como se indica en la tabla.</div>
 
 ## 1. Qué existe hoy
 
-<strong>Estructura.</strong> 5 dimensiones con 4 preguntas cada una, escala de 0 a 4 con opciones redactadas para cada pregunta.
+<strong>Estructura.</strong> 5 dimensiones y 21 preguntas: 4 por dimensión y 5 en Ritmo de gestión (versión 2). Escala de 0 a 4 con opciones redactadas para cada pregunta. Cada dimensión se calcula sobre su máximo posible, así que la pregunta extra no le da más peso.
 
 <strong>Resultado.</strong> De 0 a 100, promedio simple de las dimensiones.
 
@@ -51,4 +51,4 @@ El Índice es una herramienta de diagnóstico práctica basada en experiencia de
 
 ## 5. Siguiente paso
 
-Si se aprueba, se hacen primero las brechas 1 y 5, que son sólo texto y no tocan la base de datos. Las brechas 3 y 7 se dejan para una versión 2 del Índice.
+Si se aprueba, se hacen primero las brechas 1 y 5, que son sólo texto y no tocan la base de datos. Las brechas 3 y 7 quedan en la versión 2 del Índice: la pregunta 21 ya aparece en el sitio en español e inglés, y cada respuesta guarda su versión (1 = 20 preguntas, 2 = 21) para que sólo se comparen resultados de la misma versión. La plantilla del Toolkit (alignment-index-consolidado.xlsx) ya usa las 21 preguntas; en el ejemplo de Grupo Andes el total sigue en 37 y Ritmo de gestión queda en 40.

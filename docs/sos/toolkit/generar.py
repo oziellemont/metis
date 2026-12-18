@@ -83,7 +83,7 @@ def index_xlsx():
     wb = Workbook()
     hoja_instrucciones(wb, "Alignment Index · consolidado del equipo directivo", [
         "Envía el Índice (metisalign.mx/indice) a cada miembro del equipo directivo por separado.",
-        "Captura en «Captura» las 20 respuestas (0 a 4) de cada persona, una columna por persona.",
+        "Captura en «Captura» las 21 respuestas (0 a 4) de cada persona, una columna por persona. La pregunta 21 (conversaciones 1 a 1) va dentro de Ritmo de gestión.",
         "La hoja calcula el puntaje por dimensión (0–100), el promedio, la dispersión y el nivel.",
         "Lee primero la dimensión más baja y la de mayor dispersión: ahí está la conversación.",
         "Lleva el resultado a la presentación de Discover (presentacion-discover.pptx).",
@@ -105,25 +105,36 @@ def index_xlsx():
             [2, 1, 1, 2, 1], [1, 1, 0, 1, 1], [2, 1, 1, 2, 1], [1, 2, 1, 1, 2],
         ]
         cab = ["#", "Dimensión"] + personas
+        # v2: 21 preguntas; la 21 (conversaciones 1 a 1) va dentro de Ritmo de gestión, después de la 16.
+        orden = list(range(1, 17)) + [21] + list(range(17, 21))
+        dim_de = {q: (q - 1) // 4 for q in range(1, 21)}
+        dim_de[21] = 3
+        ejemplo = {q + 1: v for q, v in enumerate(ejemplo)}
+        ejemplo[21] = [1, 2, 1, 1, 1]
         filas = []
-        for q in range(20):
+        for q in orden:
             vals = ejemplo[q] if datos else [None] * len(personas)
-            filas.append([q + 1, DIMS[q // 4]] + vals)
+            filas.append([q, DIMS[dim_de[q]]] + vals)
         tabla(ws, 4, cab, filas, [5, 26] + [13] * len(personas), editable_cols=range(3, 3 + len(personas)))
         dv = DataValidation(type="whole", operator="between", formula1=0, formula2=4, showErrorMessage=True, error="Usa un valor de 0 a 4")
         ws.add_data_validation(dv)
         last = chr(64 + 2 + len(personas))
-        dv.add(f"C5:{last}24")
-        # puntaje por persona y dimensión (fila oculta de apoyo) y resumen
+        dv.add(f"C5:{last}{4 + len(orden)}")
+        # rango de filas de cada dimensión (en el orden de la tabla)
+        rangos = []
+        for d in range(5):
+            rs = [5 + k for k, q in enumerate(orden) if dim_de[q] == d]
+            rangos.append((rs[0], rs[-1], len(rs)))
+        # puntaje por persona y dimensión y resumen
         cols = [chr(67 + k) for k in range(len(personas))]
-        rp = 27
+        rp = 6 + len(orden) + 2
         ws.cell(rp - 1, 1, "Puntaje por persona y dimensión (0–100)").font = Font(bold=True, color=INDIGO)
         for d in range(5):
             r = rp + d
-            a, b = 5 + d * 4, 8 + d * 4
+            a, b, n = rangos[d]
             ws.cell(r, 2, DIMS[d])
             for c in cols:
-                ws[f"{c}{r}"] = f'=IF(COUNT({c}{a}:{c}{b})=4,ROUND(SUM({c}{a}:{c}{b})/16*100,0),"")'
+                ws[f"{c}{r}"] = f'=IF(COUNT({c}{a}:{c}{b})={n},ROUND(SUM({c}{a}:{c}{b})/{n * 4}*100,0),"")'
         r0 = rp + 7
         ws.cell(r0 - 1, 1, "Resultado del equipo por dimensión").font = Font(bold=True, color=INDIGO)
         for j, h in enumerate(["", "Dimensión", "Promedio", "Mínimo", "Máximo", "Dispersión (máx–mín)"], 1):
@@ -174,7 +185,7 @@ def discover_pptx():
     ], "CÓMO SE USA")
     slide("Grupo Andes · diagnóstico de alineación", ["Resultados del Alignment Index, entrevistas y revisión de indicadores.", "Preparado por mêtis align."])
     slide("Índice total: 37 · En construcción", [
-        "Claridad estratégica 49 · Cascada y responsables 44 · Un dato, una fuente 20 · Ritmo de gestión 43 · Desempeño y consecuencias 31.",
+        "Claridad estratégica 49 · Cascada y responsables 44 · Un dato, una fuente 20 · Ritmo de gestión 40 · Desempeño y consecuencias 31.",
         "La dimensión más baja es «Un dato, una fuente».",
         "Mayor desacuerdo entre directivos: Desempeño y consecuencias (19 puntos entre la respuesta más alta y la más baja).",
     ])

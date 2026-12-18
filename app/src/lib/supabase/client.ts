@@ -13,7 +13,13 @@ export function supabaseBrowser() {
 export async function saveLead(lead: Record<string, unknown>): Promise<{ ok: boolean; mode: "supabase" | "local" }> {
   const sb = supabaseBrowser();
   if (sb) {
-    const { error } = await sb.from("leads").insert(lead);
+    let { error } = await sb.from("leads").insert(lead);
+    // Antes de la migración 0031 no existe la columna de versión: se guarda sin ella para no perder el lead.
+    if (error && "indice_version" in lead && /indice_version/.test(`${error.message} ${error.details ?? ""} ${error.hint ?? ""}`)) {
+      const rest = { ...lead };
+      delete rest.indice_version;
+      ({ error } = await sb.from("leads").insert(rest));
+    }
     if (!error) return { ok: true, mode: "supabase" };
     console.error(error);
   }

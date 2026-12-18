@@ -211,7 +211,7 @@ Each tool has: what it is, when it is used, instructions, an example, a template
 
 ### 5.1 Alignment Index
 
-**What it is.** A 20-question survey across 5 dimensions (Strategic clarity, Cascading and ownership, One metric one source, Management cadence, Performance and consequences), 0–4 scale, 0–100 score, and four levels (Disconnected, Under construction, Aligned with effort, Aligned and in rhythm).
+**What it is.** A 21-question survey across 5 dimensions (Strategic clarity, Cascading and ownership, One metric one source, Management cadence, Performance and consequences), 0–4 scale, 0–100 score, and four levels (Disconnected, Under construction, Aligned with effort, Aligned and in rhythm).
 
 **When.** Discover, repeated every 12 months to measure progress.
 

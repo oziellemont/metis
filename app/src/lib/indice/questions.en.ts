@@ -34,6 +34,7 @@ export const QUESTIONS_EN: Record<number, Pick<Question, "text" | "options">> = 
   18: { text: "Is the bonus or incentive compensation calculated from weighted scorecard results?", options: ["There is no incentive compensation", "Discretionary incentive compensation", "Incentive compensation with unclear criteria", "Tied to departmental targets", "Tied to the individual scorecard"] },
   19: { text: "Can team members see how they are tracking against their targets at any time?", options: ["No", "At year-end", "Quarterly", "Monthly", "In real time"] },
   20: { text: "Is there visible recognition for people who reach stretch targets or deliver on their commitments?", options: ["No", "Informally", "Occasionally", "Regularly", "Systematically"] },
+  21: { text: "Does every manager hold regular 1:1 conversations with each team member to review progress, obstacles, and development?", options: ["No", "Only when something goes wrong", "Some managers, irregularly", "Most managers, on a fixed schedule", "Every manager, on a fixed schedule with written agreements"] },
 };
 
 export const LEVELS_EN: Record<number, Pick<Level, "name" | "reading" | "recommendation" | "phase">> = {

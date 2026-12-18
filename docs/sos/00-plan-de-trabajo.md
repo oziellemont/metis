@@ -53,7 +53,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 - Tablas anchas con desplazamiento y columnas fijas.
 - Distinguir «pendiente», «no aplica», «desactualizado» y «sin resultado».
 
-**Revisión del Índice y del modelo de madurez (sección 11).** Documento de brechas antes de cambiar cualquier cosa. No se reemplaza nada y no se afirma validación científica.
+**Revisión del Índice y del modelo de madurez (sección 11).** Documento de brechas antes de cambiar cualquier cosa. No se reemplaza nada y no se afirma validación científica. Hecho: brechas 1 y 5 (texto) y la versión 2 del Índice (pregunta 21 sobre conversaciones 1 a 1 y versión guardada con cada respuesta, migración 0031).
 
 ## 4. Calendario de hoy
 
