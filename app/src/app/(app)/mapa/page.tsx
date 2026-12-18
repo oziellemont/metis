@@ -236,7 +236,7 @@ export default function Mapa() {
           </div>
 
           {/* Árbol: de la MEGA a cada línea */}
-          <div className="relative z-[2] mt-10 flex justify-center" aria-hidden>
+          <div className="relative z-[2] mt-10 hidden justify-center md:flex" aria-hidden>
             <span ref={megaDotRef} className="tree-pop mapa-pulso relative h-3 w-3 rounded-full bg-indigo ring-4 ring-indigo-soft" style={d(360)} />
           </div>
           {size.w > 0 && tree && (
