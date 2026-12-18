@@ -8,7 +8,7 @@ import { DEFAULT_RV } from "./sessions/rv";
 import { sanitizeLinks } from "./strategy/causal";
 import { sanitizeDecisions } from "./sessions/cadence";
 import type {
-  Commitment, CommitmentEvent, ElementReview, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, ElementReview, FormulaOp, MetricFormula, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { initialsOf, type StoreData, type TenantOption } from "./store-core";
@@ -16,7 +16,7 @@ import { initialsOf, type StoreData, type TenantOption } from "./store-core";
 export const REALTIME_TABLES = [
   "tenants", "memberships", "objectives", "laes", "scope_types", "scopes", "units", "elements",
   "element_allowed_scope_types", "element_scopes", "scorecards", "scorecard_items", "scorecard_events", "results", "invitations",
-  "sessions", "commitments", "period_closes", "result_history", "commitment_events", "session_element_reviews",
+  "sessions", "commitments", "period_closes", "result_history", "commitment_events", "session_element_reviews", "metric_formulas",
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,7 +25,7 @@ type Row = Record<string, any>;
 export const EMPTY: StoreData = {
   tenant: { id: "", name: "", plan: "crece" }, units: [], users: [], objectives: [], laes: [], scopeTypes: [], scopes: [],
   elements: [], elementScopes: [], scorecards: [], scorecardItems: [], results: [], invitations: [], sessions: [], commitments: [],
-  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [],
+  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [], formulas: [],
 };
 
 // ---------------------------------------------------------------- mapeos DB ↔ UI
@@ -52,6 +52,8 @@ export function randomToken() {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 export function friendlyDbError(msg: string): string {
+  if (/CALCULADO/.test(msg)) return "Este indicador se calcula solo; no se captura a mano.";
+  if (/FORMULA:/.test(msg)) return msg.replace(/^.*FORMULA:\s*/, "").replace(/\s*\n.*$/s, "");
   if (/PERIODO_CERRADO/.test(msg)) return "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato.";
   if (/period_closes_reason_check/.test(msg)) return "Para reabrir un mes hay que escribir el motivo.";
   if (/cross_tenant/i.test(msg)) return "Ese dato pertenece a otra empresa y no se puede mezclar con este portal.";
@@ -72,6 +74,7 @@ export const toDb = {
     weight: i.weight, monthly_weights: weightsToArray(i), target_min: i.targets.min, target_sat: i.targets.sat, target_out: i.targets.out, period: i.period,
   }),
   element: (T: string, el: Element) => ({ id: el.id, tenant_id: T, lae_id: el.laeId, type: el.type, name: el.name, formula: el.formula || null, unit_id: el.unitId ?? null, unit: el.unit || "%", direction: el.direction }),
+  formula: (T: string, f: MetricFormula) => ({ id: f.id, tenant_id: T, element_id: f.elementId, op: f.op, inputs: f.inputs.map((i) => ({ element_id: i.elementId, scope_id: i.scopeId ?? null })) }),
   elementScope: (T: string, es: ElementScope) => ({ id: es.id, tenant_id: T, element_id: es.elementId, scope_id: es.scopeId, owner_user_id: es.ownerUserId || null }),
   scope: (T: string, sc: Scope) => ({ id: sc.id, tenant_id: T, scope_type_id: sc.typeId, parent_id: sc.parentId ?? null, name: sc.name }),
   scopeType: (T: string, t: ScopeType, level: number) => ({ id: t.id, tenant_id: T, name: t.name, level }),
@@ -144,11 +147,13 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   // ¿Ya corrió la 0026 (cierre de periodo e historial de la carga)? Si no, las tablas no existen y se sigue igual que antes.
   // ¿Y la 0027 (tablero de compromisos: avance, comentarios e historial)?
   // ¿Y la 0028 (Key Takeaways / Key Actions por indicador en las sesiones)?
-  const [pcR, rhR, ceR, erR] = await Promise.all([
+  // ¿Y la 0029 (indicadores calculados)?
+  const [pcR, rhR, ceR, erR, mfR] = await Promise.all([
     q("period_closes").order("created_at"),
     q("result_history").order("changed_at", { ascending: false }).limit(2000),
     q("commitment_events").order("created_at", { ascending: false }).limit(5000),
     q("session_element_reviews").limit(5000),
+    q("metric_formulas"),
   ]);
 
   const t = tenantR.data as Row;
@@ -159,7 +164,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -214,6 +219,11 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     commitmentEvents: (ceR.error ? [] : ceR.data ?? []).map((e: Row): CommitmentEvent => ({
       id: e.id, commitmentId: e.commitment_id, actorId: e.actor_id ?? null, kind: e.kind === "comment" || e.kind === "link" ? e.kind : "change",
       body: e.body ?? null, url: e.url ?? null, field: e.field ?? null, oldValue: e.old_value ?? null, newValue: e.new_value ?? null, createdAt: e.created_at,
+    })),
+    formulas: (mfR.error ? [] : mfR.data ?? []).map((f: Row): MetricFormula => ({
+      id: f.id, elementId: f.element_id, op: (["sum", "avg", "diff", "ratio", "pct"].includes(f.op) ? f.op : "sum") as FormulaOp,
+      inputs: (Array.isArray(f.inputs) ? f.inputs : []).map((i: Row) => ({ elementId: String(i.element_id), scopeId: i.scope_id ?? null })),
+      updatedAt: f.updated_at ?? undefined,
     })),
     elementReviews: (erR.error ? [] : erR.data ?? []).map((r: Row): ElementReview => ({
       id: r.id, sessionId: r.session_id, elementScopeId: r.element_scope_id,

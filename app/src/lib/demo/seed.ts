@@ -3,10 +3,11 @@
  * Sirven para el modo demo sin Supabase y como base del seed SQL.
  */
 import type {
-  Commitment, CommitmentEvent, ElementReview, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
+  Commitment, CommitmentEvent, ElementReview, MetricFormula, Session, Element, ElementScope, Invitation, LAE, PeriodEvent, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem, StrategicObjective, Tenant, Unit, User,
 } from "../domain/types";
 import { demoCommitmentEvents, demoCommitments, demoSessions } from "../sessions/demo";
 import { DEMO_LINKS } from "../strategy/causal";
+import { recalcResults } from "../domain/formulas";
 
 export const YEAR = 2026;
 export const CURRENT_MONTH = 9; // septiembre
@@ -17,7 +18,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true },
+  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true, calculated: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -88,7 +89,9 @@ export const elements: Element[] = [
   { id: "e-newacc", type: "kpi", name: "Venta a nuevas cuentas", formula: "Venta neta de clientes con antigüedad < 12 meses", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-reg"] },
   { id: "e-rot", type: "kpi", name: "Rotación de personal operativo", formula: "Bajas del mes / Plantilla promedio", unit: "%", unitId: "un-pct", direction: "down", laeId: "l-4", allowedScopeTypeIds: ["st-plant", "st-reg", "st-nac"] },
   { id: "e-nps", type: "kpi", name: "NPS de clientes", formula: "% promotores − % detractores", unit: "pts", unitId: "un-pts", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac", "st-reg"] },
-  { id: "e-ebitda", type: "kpi", name: "Margen EBITDA", formula: "EBITDA / Venta neta", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-venta", type: "kpi", name: "Venta neta", formula: "Venta neta del mes", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-ebitdamxn", type: "kpi", name: "EBITDA", formula: "Utilidad antes de intereses, impuestos, depreciación y amortización", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-ebitda", type: "kpi", name: "Margen EBITDA", formula: "EBITDA ÷ Venta neta × 100", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
   { id: "e-wms", type: "project", name: "Implementación WMS", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-2", allowedScopeTypeIds: ["st-plant", "st-cedis"] },
   { id: "e-portal", type: "project", name: "Portal de clientes", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac"] },
 ];
@@ -102,6 +105,8 @@ export const elementScopes: ElementScope[] = [
   { id: "es-rot-norte", elementId: "e-rot", scopeId: "s-norte", ownerUserId: "u-mt" },
   { id: "es-rot-nac", elementId: "e-rot", scopeId: "s-nac", ownerUserId: "u-km" },
   { id: "es-nps-nac", elementId: "e-nps", scopeId: "s-nac", ownerUserId: "u-ag" },
+  { id: "es-venta-nac", elementId: "e-venta", scopeId: "s-nac", ownerUserId: "u-ag" },
+  { id: "es-ebitdamxn-nac", elementId: "e-ebitdamxn", scopeId: "s-nac", ownerUserId: "u-ceo" },
   { id: "es-ebitda-nac", elementId: "e-ebitda", scopeId: "s-nac", ownerUserId: "u-ceo" },
   { id: "es-wms-mty", elementId: "e-wms", scopeId: "s-pl-mty", ownerUserId: "u-mt" },
   { id: "es-portal-nac", elementId: "e-portal", scopeId: "s-nac", ownerUserId: "u-rv" },
@@ -166,7 +171,7 @@ function series(esId: string, values: (number | null)[], by: string, logs: Recor
   }));
 }
 
-export const results: Result[] = [
+const capturedResults: Result[] = [
   ...series("es-otif-norte", [93.2, 94.1, 94.8, 95.5, 95.0, 96.3, 95.8, 95.1, 96.1, null, null, null], "u-mt", { 9: "Mejoró el ruteo de la semana 3; pendiente cliente Ramos por horario de recibo." }),
   ...series("es-otif-sal", [91.0, 92.5, 93.8, 94.2, 95.6, 96.0, 95.2, 94.0, 93.4, null, null, null], "u-dp", { 9: "Dos unidades en taller la semana 2; reemplazo el viernes." }),
   ...series("es-otif-nac", [92.8, 93.5, 94.2, 94.9, 95.1, 95.7, 95.4, 94.9, 95.3, null, null, null], "u-js"),
@@ -175,9 +180,16 @@ export const results: Result[] = [
   ...series("es-rot-norte", [4.2, 3.9, 3.8, 3.6, 3.4, 3.2, 3.1, 3.0, 2.9, null, null, null], "u-mt", { 9: "Programa de bono por permanencia funcionando en Saltillo." }),
   ...series("es-rot-nac", [4.8, 4.6, 4.5, 4.3, 4.2, 4.1, 4.0, 4.1, null, null, null, null], "u-km"),
   ...series("es-nps-nac", [null, null, 44, null, null, 49, null, null, 52, null, null, null], "u-ag"),
-  ...series("es-ebitda-nac", [13.8, 14.1, 14.5, 14.9, 15.0, 15.3, 15.1, 15.2, 15.4, null, null, null], "u-ceo"),
+  // Margen EBITDA se calcula: EBITDA ÷ Venta neta × 100 (13.8, 14.1, 14.5 … 15.4 %)
+  ...series("es-venta-nac", [50e6, 52e6, 55e6, 56e6, 58e6, 60e6, 57e6, 59e6, 62e6, null, null, null], "u-ag"),
+  ...series("es-ebitdamxn-nac", [6.9e6, 7.332e6, 7.975e6, 8.344e6, 8.7e6, 9.18e6, 8.607e6, 8.968e6, 9.548e6, null, null, null], "u-ceo"),
   ...series("es-wms-mty", [10, 18, 27, 38, 47, 55, 62, 68, 72, null, null, null], "u-mt", { 9: "Se retrasa por integración con el ERP. Pido apoyo de TI para liberar la interfaz antes del 10 de octubre." }),
   ...series("es-portal-nac", [15, 25, 40, 52, 63, 71, 78, 84, 88, null, null, null], "u-rv"),
+];
+
+/** Fórmulas de los indicadores calculados (migración 0029). */
+export const formulas: MetricFormula[] = [
+  { id: "mf-ebitda", elementId: "e-ebitda", op: "pct", inputs: [{ elementId: "e-ebitdamxn" }, { elementId: "e-venta" }], updatedAt: ts("2026-01-12T10:00:00") },
 ];
 
 export const invitations: Invitation[] = [
@@ -213,5 +225,8 @@ export const elementReviews: ElementReview[] = [
     actions: ["Escalar con TI corporativo la cuenta de servicio.", "Pruebas de interfaz en paralelo con datos de octubre."] },
 ];
 
-export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents, elementReviews };
+/** Los datos calculados se derivan de los capturados, igual que lo hace la base de datos. */
+export const results: Result[] = recalcResults({ formulas, elementScopes, results: capturedResults, periodEvents: [] }, ts("2026-10-01T09:00:00"), (() => { let n = 0; return () => `calc-${++n}`; })()).results;
+
+export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, formulas, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents, elementReviews };
 export type DemoData = typeof demoData;
