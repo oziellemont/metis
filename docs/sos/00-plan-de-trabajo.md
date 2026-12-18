@@ -21,7 +21,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 | P2 | Sitio | Nuevo posicionamiento ES/EN, sección de método (5 fases y 7 herramientas), Growth con 6 capacidades | Sí, con PR, revisión y capturas |
 | P3 | Plataforma UX | Ajustes de la sección 10 | Sí, los que no tocan base de datos |
 | P3 | Navegación | Seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy) y configuración aparte | Inventario y propuesta hoy; cambio después de tu visto bueno |
-| P4 | Métricas | Biblioteca de métricas: manual, conectada y calculada, con historial, auditoría y cierre de periodo | Diseño técnico hoy; construcción por etapas con migración y aprobación |
+| P4 | Métricas | Biblioteca de métricas: manual, conectada y calculada, con historial, auditoría y cierre de periodo | Etapas 1 (historial y cierre) y 2 (calculados) construidas; etapas 3 a 5 por construir, con migración y aprobación |
 
 ## 3. Detalle por entregable
 
@@ -39,7 +39,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 
 **E7 · Management Cadence (sección 7).** Documento de las cinco sesiones con propósito, participantes, duración, agenda, información requerida, preguntas de reflexión, decisiones esperadas, compromisos, criterio de cierre y seguimiento. La funcionalidad ya está en el PR #218; el documento describe exactamente lo que hace.
 
-**E8 · Biblioteca de métricas (sección 8).** Diseño técnico: Cascade como referencia; tres formas de actualización; Owner/Contributor; estado de sincronización, historial, auditoría, cierre de periodo y aislamiento por empresa. Hoy solo existe la carga manual. Las conexiones se construyen después y nunca se simulan.
+**E8 · Biblioteca de métricas (sección 8).** Diseño técnico: Cascade como referencia; tres formas de actualización; Owner/Contributor; estado de sincronización, historial, auditoría, cierre de periodo y aislamiento por empresa. Hoy existen la carga manual con historial y cierre de periodo, y los indicadores calculados. Las conexiones se construyen después y nunca se simulan.
 
 **E9 · Navegación y experiencia por rol (sección 9).** Inventario de todas las rutas y permisos y mapa de la estructura nueva: Desempeño absorbe Carga mensual; Ejecución agrupa Sesiones, Compromisos, Proyectos y Decisiones; Estrategia agrupa Mapa, MEGA/LAE e Indicadores; configuración en un área secundaria. Todas las rutas actuales siguen funcionando. Se construye después de tu visto bueno sobre el mapa.
 

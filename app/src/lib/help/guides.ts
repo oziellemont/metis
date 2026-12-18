@@ -49,6 +49,7 @@ export const GUIDES: Record<string, Guide> = {
     faqs: [
       { q: "¿Qué pasa cuando se cierra el mes?", a: "Los datos de ese mes quedan congelados y nadie los puede cambiar. Si hay que corregir algo, el administrador lo reabre escribiendo el motivo; la reapertura queda registrada." },
       { q: "¿Queda registro si corrijo un dato?", a: "Sí. Cada captura o corrección guarda el valor anterior, el nuevo, quién lo cambió y cuándo. Lo ves en «Cambios del mes» abajo del dato." },
+      { q: "¿Qué es un indicador «Calculado»?", a: "Es uno que métis calcula solo a partir de otros indicadores (por ejemplo, Margen EBITDA = EBITDA ÷ Venta neta). No se captura: aparece en «Se calculan solos». Si falta algún dato de los que lo alimentan, queda «Pendiente», nunca en cero." },
       { q: "¿Por qué no veo un indicador que tengo en mi scorecard?", a: "Aquí solo aparecen los indicadores donde eres Owner. Si eres Contributor, el dato lo captura el Owner y tu scorecard se actualiza solo." },
       { q: "¿Cómo adjunto evidencia?", a: "En la tarjeta del indicador usa «Adjuntar evidencia» y sube el archivo o liga que respalda el dato." },
       { q: "¿Qué significa «Vence en N días»?", a: "Es el tiempo que queda para el cierre de captura del mes. mêtis te manda recordatorio por correo antes." },
@@ -175,6 +176,7 @@ export const GUIDES: Record<string, Guide> = {
     steps: ["Crea un elemento con «Nuevo elemento» o carga varios con «Importar desde Excel».", "Define unidad, dirección (más es mejor o menos es mejor) y LAE.", "Asigna Owner y alcance."],
     faqs: [
       { q: "¿Cómo importo desde Excel?", a: "Usa «Importar desde Excel» y sigue la plantilla: una fila por elemento." },
+      { q: "¿Cómo hago que un indicador se calcule solo?", a: "Abre el elemento, elige «Se calcula», escoge la operación (suma, promedio, resta, razón o porcentaje) y los indicadores que lo alimentan. Sólo el administrador puede hacerlo. Al guardar, deja de capturarse a mano." },
       { q: "¿Por qué definir la dirección?", a: "Para calcular bien el semáforo: en ventas más es mejor; en merma, menos es mejor." },
     ],
   },
