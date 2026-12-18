@@ -9,7 +9,7 @@
 import { createContext, useContext } from "react";
 import type { DemoData } from "./demo/seed";
 import type {
-  Commitment, CommitmentEvent, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, MetricFormula, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { REVIEW_MAX_ACTIONS, REVIEW_MAX_TAKEAWAYS } from "./domain/types";
@@ -43,6 +43,10 @@ export interface MetisStore extends StoreData {
   setCurrentUser: (id: string) => void;
   /** Guarda o actualiza el dato real de un elemento-alcance (lo hace el Owner). */
   saveResult: (elementScopeId: string, month: number, value: number, log?: string) => { affected: ScorecardItem[]; blocked?: string };
+  /** Define cómo se calcula un indicador (sólo administrador). Los datos se recalculan solos. */
+  saveFormula: (f: MetricFormula) => { ok: boolean; reason?: string };
+  /** Quita la fórmula: el indicador vuelve a capturarse a mano. */
+  removeFormula: (elementId: string) => void;
   /** Cierre de periodo (sólo admin): el mes queda congelado. */
   closePeriod: (month: number) => { ok: boolean; reason?: string };
   /** Reabrir un mes cerrado (sólo admin, con motivo). */

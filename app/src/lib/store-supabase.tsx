@@ -13,7 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "./supabase/client";
-import type { CommitmentEvent, ElementReview, Invitation, Result, Scorecard, ScorecardItem } from "./domain/types";
+import type { CommitmentEvent, ElementReview, Invitation, MetricFormula, Result, Scorecard, ScorecardItem } from "./domain/types";
+import { calculatedEsIds, formulaError, recalcResults, wouldCycle } from "./domain/formulas";
 import { MetisCtx, cleanReview, deriveHelpers, newId, type MetisStore, type StoreData, type TenantOption } from "./store-core";
 import { EMPTY, REALTIME_TABLES, dbRoleFor, friendlyDbError, loadTenant, loadTenantList, randomToken, toDb } from "./portal-data";
 import { ACTIVE_TENANT_KEY as ACTIVE_KEY } from "./auth";
@@ -42,6 +43,8 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState(0);
   const [month, setMonth] = useState(now.getMonth() + 1);
   const dataRef = useRef(data);
+  /** Última escritura de un elemento: la fórmula de un indicador nuevo espera a que el indicador exista. */
+  const elementWrite = useRef<Promise<unknown>>(Promise.resolve());
   dataRef.current = data;
 
   // 1 · sesión + lista de empresas
@@ -120,17 +123,53 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     if (cur.tenant.features?.periods && periodStatus(cur.periodEvents, year, m).closed) {
       return { affected: [], blocked: "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato." };
     }
+    if (cur.tenant.features?.calculated && calculatedEsIds(cur.formulas, cur.elementScopes).has(esId)) {
+      return { affected: [], blocked: "Este indicador se calcula solo; no se captura a mano." };
+    }
     const prev = cur.results.find((r) => r.elementScopeId === esId && r.year === year && r.month === m);
     const row: Result = { id: prev?.id ?? newId(), elementScopeId: esId, year, month: m, value, log, loadedBy: me, loadedAt: new Date().toISOString() };
     // vista optimista del historial (la base lo registra con su trigger; la recarga trae el oficial)
     const change = cur.tenant.features?.periods ? changeFor(prev, row, me, newId()) : null;
-    setData((d) => ({
-      ...d, results: prev ? d.results.map((r) => (r.id === prev.id ? row : r)) : [...d.results, row],
-      resultHistory: change ? [change, ...d.resultHistory] : d.resultHistory,
-    }));
+    setData((d) => {
+      const results = prev ? d.results.map((r) => (r.id === prev.id ? row : r)) : [...d.results, row];
+      const resultHistory = change ? [change, ...d.resultHistory] : d.resultHistory;
+      // vista inmediata de los calculados que dependen de este dato (la base los calcula de verdad)
+      if (!d.tenant.features?.calculated || d.formulas.length === 0) return { ...d, results, resultHistory };
+      const rc = recalcResults({ formulas: d.formulas, elementScopes: d.elementScopes, results, periodEvents: d.periodEvents }, new Date().toISOString(), newId);
+      return { ...d, results: rc.results, resultHistory: [...rc.resultHistory.reverse(), ...resultHistory] };
+    });
     run("No se guardó el dato", () => db.from("results").upsert(toDb.result(T, row), { onConflict: "element_scope_id,year,month" }));
     return { affected: dataRef.current.scorecardItems.filter((i) => i.elementScopeId === esId) };
   }, [db, T, me, year, run]);
+
+  const saveFormula: MetisStore["saveFormula"] = useCallback((f: MetricFormula) => {
+    const cur = dataRef.current;
+    if (!cur.tenant.features?.calculated) return { ok: false, reason: "Los indicadores calculados aún no están activos en esta empresa." };
+    if (cur.users.find((u) => u.id === me)?.role !== "admin") return { ok: false, reason: "Sólo el administrador puede definir cómo se calcula un indicador." };
+    const err = formulaError(f.op, f.inputs, f.elementId);
+    if (err) return { ok: false, reason: err };
+    const others = cur.formulas.filter((x) => x.elementId !== f.elementId);
+    if (f.inputs.some((i) => wouldCycle(others, f.elementId, i.elementId))) return { ok: false, reason: "Eso crearía un círculo: un indicador acabaría dependiendo de sí mismo." };
+    const prev = cur.formulas.find((x) => x.elementId === f.elementId);
+    const row: MetricFormula = { ...f, id: prev?.id ?? f.id, updatedAt: new Date().toISOString() };
+    setData((d) => {
+      const formulas = [...d.formulas.filter((x) => x.elementId !== f.elementId), row];
+      return { ...d, formulas, results: recalcResults({ formulas, elementScopes: d.elementScopes, results: d.results, periodEvents: d.periodEvents }).results };
+    });
+    run("No se guardó la fórmula", async () => {
+      await elementWrite.current;
+      return db.from("metric_formulas").upsert(toDb.formula(T, row), { onConflict: "element_id" });
+    });
+    return { ok: true };
+  }, [db, T, me, run]);
+
+  const removeFormula: MetisStore["removeFormula"] = useCallback((elementId) => {
+    setData((d) => ({ ...d, formulas: d.formulas.filter((x) => x.elementId !== elementId) }));
+    run("No se quitó la fórmula", async () => {
+      await elementWrite.current;
+      return db.from("metric_formulas").delete().eq("element_id", elementId);
+    });
+  }, [db, run]);
 
   const closePeriod: MetisStore["closePeriod"] = useCallback((m) => {
     const cur = dataRef.current;
@@ -194,14 +233,16 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
 
   const upsertElement: MetisStore["upsertElement"] = useCallback((el) => {
     setData((d) => ({ ...d, elements: d.elements.some((e) => e.id === el.id) ? d.elements.map((e) => (e.id === el.id ? el : e)) : [...d.elements, el] }));
-    run("No se guardó el elemento", async () => {
+    const write = (async () => {
       const r = await db.from("elements").upsert(toDb.element(T, el));
       if (r.error) return r;
       const del = await db.from("element_allowed_scope_types").delete().eq("element_id", el.id);
       if (del.error) return del;
       if (!el.allowedScopeTypeIds.length) return;
       return db.from("element_allowed_scope_types").insert(el.allowedScopeTypeIds.map((st) => ({ element_id: el.id, scope_type_id: st })));
-    });
+    })();
+    elementWrite.current = write.then(() => undefined, () => undefined);
+    run("No se guardó el elemento", () => write);
   }, [db, T, run]);
 
   const upsertElementScope: MetisStore["upsertElementScope"] = useCallback((es) => {
@@ -223,7 +264,13 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
   const removeCatalog: MetisStore["removeCatalog"] = useCallback((t) => {
     const cur = dataRef.current;
     const imp = deletionImpact(cur, t);
-    setData((d) => applyDeletion(d, t));
+    setData((d) => {
+      const next = applyDeletion(d, t);
+      // la fórmula de un indicador borrado se va con él; los demás se recalculan con lo que quedó
+      const formulas = next.formulas.filter((f) => next.elements.some((e) => e.id === f.elementId));
+      if (!next.tenant.features?.calculated || formulas.length === 0) return { ...next, formulas };
+      return { ...next, formulas, results: recalcResults({ formulas, elementScopes: next.elementScopes, results: next.results, periodEvents: next.periodEvents }).results };
+    });
     const label = t.kind === "element" ? "No se borró el elemento" : t.kind === "scope" ? "No se borró el alcance" : "No se quitó del alcance";
     run(label, async () => {
       if (imp.items.length) {
@@ -464,10 +511,10 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     ...data, ...deriveHelpers(data, year, month),
     mode: "supabase", tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, saving: pending > 0,
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
-    saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+    saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession,
-  }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, closePeriod, reopenPeriod, transition, createScorecard,
+  }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
     invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession]);

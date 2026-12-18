@@ -10,7 +10,7 @@ version: Versión 1.0 · Diciembre 2026
 
 Hoy la plataforma sólo tiene captura manual de resultados (Carga mensual). Este documento describe cómo crecer hacia datos conectados y calculados sin perder las reglas que ya funcionan.
 
-<div class="nota">Estado: [Diseñado, no implementado]. Nada de lo descrito aquí se presentará como disponible hasta que funcione de verdad, y ninguna integración se simula.</div>
+<div class="nota">Estado: Etapas 1 y 2 construidas (carga manual con historial y cierre de periodo, e indicadores calculados); la migración 0029 de los calculados se prueba primero en el ambiente de pruebas. Etapas 3 a 5 [Diseñado, no implementado]. Nada se presentará como disponible hasta que funcione de verdad, y ninguna integración se simula.</div>
 
 ## 1. Objetivo
 
@@ -28,7 +28,7 @@ Que cada indicador pueda alimentarse de tres formas: captura manual (lo que exis
 |---|---|---|---|
 | Manual | El Owner lo captura en Carga mensual | Owner | Construido |
 | Conectado | Excel en OneDrive o SharePoint, Google Sheets o API | Owner valida; el sistema lee | No construido |
-| Calculado | Fórmula sobre otros indicadores (suma de regiones, razón entre dos) | Owner de la fórmula | No construido |
+| Calculado | Fórmula sobre otros indicadores (suma, promedio, resta, razón o porcentaje); se define en Configuración → Catálogo y se recalcula solo | Administrador define la fórmula | Construido (etapa 2) |
 
 ## 3. Roles
 
@@ -58,13 +58,14 @@ Que cada indicador pueda alimentarse de tres formas: captura manual (lo que exis
 2. Un calculado con alguna entrada faltante queda «Pendiente».
 3. El cierre de periodo congela los valores y su historial.
 4. Cambiar un valor después del cierre requiere reabrir el periodo y deja registro.
+5. Un indicador calculado no se captura a mano; su historial muestra «Cálculo automático». Una división entre cero o una entrada faltante dan «Pendiente», nunca cero.
 
 ## 6. Etapas
 
 | Etapa | Qué incluye | Requiere |
 |---|---|---|
 | 1 | Historial y auditoría de la carga manual; cierre de periodo | Sólo migración, sin terceros |
-| 2 | Indicadores calculados | Migración |
+| 2 | Indicadores calculados: suma, promedio, resta, razón y porcentaje; se recalculan en la base de datos al cambiar una entrada, un faltante deja «Pendiente» y un mes cerrado no se recalcula | Migración 0029 (construida; reversa en `docs/sql/0029_revertir.sql`) |
 | 3 | Google Sheets: lectura de una celda o rango con permiso del usuario | Registrar la aplicación con Google |
 | 4 | Excel en OneDrive y SharePoint | Registrar la aplicación con Microsoft |
 | 5 | API genérica: el cliente envía resultados con una llave propia | Migración y llaves por empresa |

@@ -10,7 +10,7 @@ version: Version 1.0 · December 2026
 
 Today the platform only supports manual data entry (Monthly data entry). This document describes how to grow toward connected and calculated data without losing the rules that already work.
 
-<div class="nota">Status: [Designed, not implemented]. Nothing described here will be presented as available until it actually works, and no integration is simulated.</div>
+<div class="nota">Status: Stages 1 and 2 are built (manual entry with history and period close, and calculated KPIs); migration 0029 for calculated KPIs is tested first in the test environment. Stages 3 to 5 [Designed, not implemented]. Nothing will be presented as available until it actually works, and no integration is simulated.</div>
 
 ## 1. Objective
 
@@ -28,7 +28,7 @@ Every KPI can be fed in three ways: manual entry (what exists today), a connecti
 |---|---|---|---|
 | Manual | The KPI owner enters it in Monthly data entry | KPI owner | Built |
 | Connected | Excel in OneDrive or SharePoint, Google Sheets, or API | KPI owner validates; the system reads | Not built |
-| Calculated | Formula over other KPIs (sum of regions, ratio of two) | Formula owner | Not built |
+| Calculated | Formula over other KPIs (sum, average, difference, ratio or percentage); defined in Settings → Catalog and recalculated automatically | Administrator defines the formula | Built (stage 2) |
 
 ## 3. Roles
 
@@ -58,13 +58,14 @@ Every KPI can be fed in three ways: manual entry (what exists today), a connecti
 2. A calculated KPI with any missing input stays "Pending".
 3. Closing a period freezes its values and history.
 4. Changing a value after close requires reopening the period and leaves a record.
+5. A calculated KPI is never entered by hand; its history shows "Automatic calculation". A division by zero or a missing input gives "Pending", never zero.
 
 ## 6. Stages
 
 | Stage | What it includes | Requires |
 |---|---|---|
 | 1 | History and audit of manual entry; period close | Migration only, no third parties |
-| 2 | Calculated KPIs | Migration |
+| 2 | Calculated KPIs: sum, average, difference, ratio and percentage; recalculated in the database when an input changes, a missing input leaves "Pending", and a closed month is not recalculated | Migration 0029 (built; revert in `docs/sql/0029_revertir.sql`) |
 | 3 | Google Sheets: read a cell or range with the user's permission | Register the app with Google |
 | 4 | Excel in OneDrive and SharePoint | Register the app with Microsoft |
 | 5 | Generic API: the client sends results with its own key | Migration and per-company keys |

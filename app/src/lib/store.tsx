@@ -6,7 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { demoData, CURRENT_MONTH, YEAR, type DemoData } from "./demo/seed";
-import type { CommitmentEvent, ElementReview, Result, Scorecard, ScorecardItem, Invitation, Tenant, User } from "./domain/types";
+import type { CommitmentEvent, ElementReview, MetricFormula, Result, Scorecard, ScorecardItem, Invitation, Tenant, User } from "./domain/types";
+import { calculatedEsIds, formulaError, recalcResults, wouldCycle } from "./domain/formulas";
 import { diffEvents } from "./sessions/board";
 import { MetisCtx, cleanReview, deriveHelpers, newId, useMetis, type MetisStore } from "./store-core";
 import { approveDrafts } from "./sessions/logic";
@@ -21,7 +22,7 @@ export type { MetisStore };
 
 const KEY = "metis-demo-v1";
 
-type Persisted = Pick<DemoData, "results" | "scorecards" | "scorecardItems" | "elements" | "scopes" | "scopeTypes" | "elementScopes" | "units" | "invitations" | "tenant" | "users" | "objectives" | "laes" | "sessions" | "commitments" | "periodEvents" | "resultHistory" | "commitmentEvents" | "elementReviews">;
+type Persisted = Pick<DemoData, "results" | "scorecards" | "scorecardItems" | "elements" | "scopes" | "scopeTypes" | "elementScopes" | "units" | "invitations" | "tenant" | "users" | "objectives" | "laes" | "sessions" | "commitments" | "periodEvents" | "resultHistory" | "commitmentEvents" | "elementReviews" | "formulas">;
 const initial = (): Persisted => ({
   results: demoData.results, scorecards: demoData.scorecards, scorecardItems: demoData.scorecardItems,
   elements: demoData.elements, scopes: demoData.scopes, scopeTypes: demoData.scopeTypes, elementScopes: demoData.elementScopes,
@@ -29,8 +30,15 @@ const initial = (): Persisted => ({
   users: demoData.users, objectives: demoData.objectives, laes: demoData.laes,
   sessions: demoData.sessions, commitments: demoData.commitments,
   periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory, commitmentEvents: demoData.commitmentEvents, elementReviews: demoData.elementReviews,
+  formulas: demoData.formulas,
 });
-const PERSIST_VERSION = 11;
+const PERSIST_VERSION = 12;
+
+/** Recalcula los indicadores calculados tras cualquier cambio (igual que los triggers de la base). */
+function settle(d: Persisted): Persisted {
+  const r = recalcResults({ formulas: d.formulas, elementScopes: d.elementScopes, results: d.results, periodEvents: d.periodEvents }, new Date().toISOString(), newId);
+  return r.changed ? { ...d, results: r.results, resultHistory: [...r.resultHistory.reverse(), ...d.resultHistory] } : d;
+}
 export function makeJoinCode(prefix: string) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];
@@ -54,7 +62,7 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const p = JSON.parse(raw);
         // datos guardados por una versión anterior del demo: se completan con los nuevos catálogos
-        if (p.data) setData({ ...initial(), ...p.data, ...(p.version !== PERSIST_VERSION ? { units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant, users: demoData.users, objectives: demoData.objectives, laes: demoData.laes, elements: demoData.elements, sessions: demoData.sessions, commitments: demoData.commitments, periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory, commitmentEvents: demoData.commitmentEvents, elementReviews: demoData.elementReviews } : {}) });
+        if (p.data) setData({ ...initial(), ...p.data, ...(p.version !== PERSIST_VERSION ? { units: demoData.units, invitations: demoData.invitations, tenant: demoData.tenant, users: demoData.users, objectives: demoData.objectives, laes: demoData.laes, elements: demoData.elements, sessions: demoData.sessions, commitments: demoData.commitments, periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory, commitmentEvents: demoData.commitmentEvents, elementReviews: demoData.elementReviews, formulas: demoData.formulas, elementScopes: demoData.elementScopes, results: demoData.results } : {}) });
         if (p.currentUserId) setCurrentUser(p.currentUserId);
       }
     } catch { /* ignore */ }
@@ -68,6 +76,7 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
 
   const saveResult: MetisStore["saveResult"] = useCallback((esId, m, value, log) => {
     if (periodStatus(data.periodEvents, YEAR, m).closed) return { affected: [], blocked: "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato." };
+    if (calculatedEsIds(data.formulas, data.elementScopes).has(esId)) return { affected: [], blocked: "Este indicador se calcula solo; no se captura a mano." };
     setData((d) => {
       const idx = d.results.findIndex((r) => r.elementScopeId === esId && r.year === YEAR && r.month === m);
       const prev = idx >= 0 ? d.results[idx] : undefined;
@@ -78,10 +87,26 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
       const results = idx >= 0 ? d.results.map((r, i) => (i === idx ? next : r)) : [...d.results, next];
       // en la demo, un renglón sin valor equivale a «no existía» (igual que en la base)
       const change = changeFor(prev && (prev.value !== null || prev.log) ? prev : undefined, next, currentUserId, newId());
-      return { ...d, results, resultHistory: change ? [change, ...d.resultHistory] : d.resultHistory };
+      return settle({ ...d, results, resultHistory: change ? [change, ...d.resultHistory] : d.resultHistory });
     });
     return { affected: data.scorecardItems.filter((i) => i.elementScopeId === esId) };
-  }, [currentUserId, data.scorecardItems, data.periodEvents]);
+  }, [currentUserId, data.scorecardItems, data.periodEvents, data.formulas, data.elementScopes]);
+
+  const saveFormula: MetisStore["saveFormula"] = useCallback((f: MetricFormula) => {
+    const me = data.users.find((u) => u.id === currentUserId);
+    if (me?.role !== "admin") return { ok: false, reason: "Sólo el administrador puede definir cómo se calcula un indicador." };
+    const err = formulaError(f.op, f.inputs, f.elementId);
+    if (err) return { ok: false, reason: err };
+    const others = data.formulas.filter((x) => x.elementId !== f.elementId);
+    if (f.inputs.some((i) => wouldCycle(others, f.elementId, i.elementId))) return { ok: false, reason: "Eso crearía un círculo: un indicador acabaría dependiendo de sí mismo." };
+    const prev = data.formulas.find((x) => x.elementId === f.elementId);
+    const row: MetricFormula = { ...f, id: prev?.id ?? f.id, updatedAt: new Date().toISOString() };
+    setData((d) => settle({ ...d, formulas: [...d.formulas.filter((x) => x.elementId !== f.elementId), row] }));
+    return { ok: true };
+  }, [currentUserId, data.users, data.formulas]);
+  const removeFormula: MetisStore["removeFormula"] = useCallback((elementId) => {
+    setData((d) => ({ ...d, formulas: d.formulas.filter((x) => x.elementId !== elementId) }));
+  }, []);
 
   const closePeriod: MetisStore["closePeriod"] = useCallback((m) => {
     const me = data.users.find((u) => u.id === currentUserId);
@@ -127,7 +152,11 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
   }, []);
   const addScope: MetisStore["addScope"] = useCallback((s) => setData((d) => ({ ...d, scopes: [...d.scopes, s] })), []);
   const addScopeType: MetisStore["addScopeType"] = useCallback((t) => setData((d) => ({ ...d, scopeTypes: [...d.scopeTypes, t] })), []);
-  const removeCatalog: MetisStore["removeCatalog"] = useCallback((t) => setData((d) => applyDeletion(d, t)), []);
+  const removeCatalog: MetisStore["removeCatalog"] = useCallback((t) => setData((d) => {
+    const next = applyDeletion(d, t);
+    // borrar un indicador calculado se lleva su fórmula (igual que en la base)
+    return settle({ ...next, formulas: next.formulas.filter((f) => next.elements.some((e) => e.id === f.elementId)) });
+  }), []);
   const removeScopeType: MetisStore["removeScopeType"] = useCallback((typeId) => {
     const n = scopeTypeUsage(data.scopes, typeId);
     if (n > 0) return { ok: false, reason: `Lo usan ${n} alcance(s). Bórralos o cámbialos primero.` };
@@ -196,7 +225,7 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
     });
   }, [currentUserId]);
   const upsertElementScope: MetisStore["upsertElementScope"] = useCallback((es) => {
-    setData((d) => ({ ...d, elementScopes: d.elementScopes.some((x) => x.id === es.id) ? d.elementScopes.map((x) => (x.id === es.id ? es : x)) : [...d.elementScopes, es] }));
+    setData((d) => settle({ ...d, elementScopes: d.elementScopes.some((x) => x.id === es.id) ? d.elementScopes.map((x) => (x.id === es.id ? es : x)) : [...d.elementScopes, es] }));
   }, []);
   const upsertObjective: MetisStore["upsertObjective"] = useCallback((o) => {
     setData((d) => ({ ...d, objectives: d.objectives.some((x) => x.id === o.id) ? d.objectives.map((x) => (x.id === o.id ? o : x)) : [...d.objectives, o] }));
@@ -288,10 +317,10 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
     mode: "demo", tenants: [{ id: data.tenant.id, name: data.tenant.name, role: "admin" }], switchTenant: () => {}, isPlatformAdmin: false,
     syncError: null, clearSyncError: () => {}, saving: false,
     year: YEAR, month, currentUserId, setMonth, setCurrentUser,
-    saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+    saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession,
-  }), [data, month, currentUserId, saveResult, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
+  }), [data, month, currentUserId, saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession]);
 

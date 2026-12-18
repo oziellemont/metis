@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildReminders, pendingFor, periodFor, shouldSendToday, DEFAULT_REMINDERS } from "./reminders";
 import { demoData } from "../demo/seed";
+import { calculatedEsIds } from "./formulas";
 
 const scopeName = (id: string) => demoData.scopes.find((s) => s.id === id)?.name ?? id;
 
@@ -32,6 +33,15 @@ describe("pendingFor / buildReminders con datos de Grupo Andes", () => {
   });
   it("Mariana (u-mt) ya cargó todo septiembre → 0 pendientes", () => {
     expect(pendingFor("u-mt", { year: 2026, month: 9 }, demoData.elementScopes, demoData.elements, demoData.results, scopeName)).toHaveLength(0);
+  });
+  it("un indicador calculado nunca es un pendiente de captura", () => {
+    const calc = calculatedEsIds(demoData.formulas, demoData.elementScopes);
+    const sin = { year: 2026, month: 12 };
+    const con = pendingFor("u-ceo", sin, demoData.elementScopes, demoData.elements, [], scopeName);
+    const skip = pendingFor("u-ceo", sin, demoData.elementScopes, demoData.elements, [], scopeName, calc);
+    expect(con.some((x) => x.elementName === "Margen EBITDA")).toBe(true);
+    expect(skip.some((x) => x.elementName === "Margen EBITDA")).toBe(false);
+    expect(skip.length).toBe(con.length - 1);
   });
   it("arma correos para DR con pendientes y resumen para su jefe", () => {
     const msgs = buildReminders({
