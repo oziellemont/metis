@@ -1,5 +1,6 @@
 "use client";
 import { toLoad } from "@/lib/domain/dataState";
+import { calculatedEsIds } from "@/lib/domain/formulas";
 import Link from "next/link";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader, StatusChip } from "@/components/ui/primitives";
@@ -10,6 +11,7 @@ import { Pct } from "@/components/sessions/parts";
 export default function Equipo() {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
+  const calcIds = calculatedEsIds(s.formulas, s.elementScopes);
   const team = s.users.filter((u) => u.managerId === me.id);
   const now = new Date();
   const four = { from: new Date(now.getTime() - 28 * 86_400_000), to: now, today: now };
@@ -25,7 +27,7 @@ export default function Equipo() {
                 const sc = s.scorecards.find((x) => x.userId === u.id && x.year === s.year);
                 const items = sc ? s.scorecardItems.filter((i) => i.scorecardId === sc.id) : [];
                 const a = sc ? s.scorecardAttainment(sc.id) : null;
-                const pend = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === u.id).map((es) => es.id), s.year, s.month).length;
+                const pend = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === u.id && !calcIds.has(es.id)).map((es) => es.id), s.year, s.month).length;
                 const open = s.commitments.filter((c) => c.kind === "commitment" && c.approved && c.status === "open" && c.ownerId === u.id).length;
                 const pc = compliance(s.commitments, { ...four, ownerIds: [u.id] });
                 return (

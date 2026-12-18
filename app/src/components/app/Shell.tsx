@@ -15,6 +15,7 @@ import { GlobalSearch, useFocusFromHash } from "@/components/app/GlobalSearch";
 import { useAcademy } from "@/components/academy/AcademyProvider";
 import { HelpGuide } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
+import { calculatedEsIds } from "@/lib/domain/formulas";
 import { activeTab, visibleSections, type NavSection, type NavTab, type SectionKey } from "@/lib/nav/sections";
 import { SectionTabs } from "@/components/app/SectionTabs";
 import { needsAttention } from "@/lib/sessions/unlock";
@@ -55,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ...(s.isPlatformAdmin ? [{ href: "/consola", label: "Consola de clientes" }] : []),
   ];
 
-  const pendingLoads = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === me.id).map((es) => es.id), s.year, s.month).length;
+  const pendingLoads = toLoad(s.results, s.scorecardItems, s.elementScopes.filter((es) => es.ownerUserId === me.id && !calculatedEsIds(s.formulas, s.elementScopes).has(es.id)).map((es) => es.id), s.year, s.month).length;
   // compromisos abiertos que vencen hoy o antes · sesiones esperando aprobación del líder
   const todayIso = new Date().toISOString().slice(0, 10);
   const dueCommitments = s.commitments.filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && c.dueDate && c.dueDate <= todayIso).length;

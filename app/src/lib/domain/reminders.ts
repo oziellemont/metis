@@ -65,9 +65,11 @@ export function pendingFor(
   elements: Element[],
   results: Result[],
   scopeName: (scopeId: string) => string,
+  /** Elementos-alcance calculados: nadie los captura, así que nunca son un pendiente. */
+  skipEsIds: Set<string> = new Set(),
 ): PendingLoad[] {
   return elementScopes
-    .filter((es) => es.ownerUserId === userId)
+    .filter((es) => es.ownerUserId === userId && !skipEsIds.has(es.id))
     .filter((es) => !results.some((r) => r.elementScopeId === es.id && r.year === period.year && r.month === period.month && r.value !== null))
     .map((es) => {
       const el = elements.find((e) => e.id === es.elementId);
@@ -89,6 +91,8 @@ export function buildReminders(input: {
   results: Result[];
   scopeName: (scopeId: string) => string;
   now: Date;
+  /** Elementos-alcance calculados (no se les pide captura). */
+  calculatedEsIds?: Set<string>;
 }): ReminderMessage[] {
   const { tenantName, appUrl, settings, users, elementScopes, elements, results, scopeName, now } = input;
   const p = periodFor(now);
@@ -96,7 +100,7 @@ export function buildReminders(input: {
   const byUser = new Map<string, PendingLoad[]>();
 
   for (const u of users) {
-    const pend = pendingFor(u.id, p, elementScopes, elements, results, scopeName);
+    const pend = pendingFor(u.id, p, elementScopes, elements, results, scopeName, input.calculatedEsIds);
     if (pend.length === 0 || !u.email) continue;
     byUser.set(u.id, pend);
     out.push(render({ to: { userId: u.id, email: u.email, name: u.name }, kind: "owner", period: p, pending: pend, tenantName, appUrl, phase: p.phase }));

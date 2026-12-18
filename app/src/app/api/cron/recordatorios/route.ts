@@ -12,6 +12,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { sendMany } from "@/lib/email";
 import { buildReminders, DEFAULT_REMINDERS, periodFor } from "@/lib/domain/reminders";
+import { calculatedEsIds } from "@/lib/domain/formulas";
 import type { Element, ElementScope, ReminderSettings, Result, User } from "@/lib/domain/types";
 import { academyReminderEmail } from "@/lib/academy/email";
 import { MODULE_IDS } from "@/lib/academy/content";
@@ -53,12 +54,14 @@ export async function GET(req: NextRequest) {
     const today = localDay(settings.timezone, now);
     if (!force && (!settings.enabled || !settings.days.includes(today))) { report.push({ tenant: t.name, skipped: true, today }); continue; }
 
-    const [mem, es, els, res, scopes] = await Promise.all([
+    const [mem, es, els, res, scopes, mf] = await Promise.all([
       sb.from("memberships").select("user_id, manager_id, title, active, profiles:profiles!memberships_user_id_fkey(full_name, email)").eq("tenant_id", t.id).eq("active", true),
       sb.from("element_scopes").select("id, element_id, scope_id, owner_user_id").eq("tenant_id", t.id),
       sb.from("elements").select("id, name, unit, direction, type, lae_id, formula").eq("tenant_id", t.id),
       sb.from("results").select("element_scope_id, year, month, value").eq("tenant_id", t.id),
       sb.from("scopes").select("id, name").eq("tenant_id", t.id),
+      // 0029 (calculados): si aún no corrió, la tabla no existe y se sigue igual que antes
+      sb.from("metric_formulas").select("element_id").eq("tenant_id", t.id),
     ]);
 
     type MemRow = { user_id: string; manager_id: string | null; title: string | null; profiles: { full_name: string; email: string } | { full_name: string; email: string }[] | null };
@@ -71,7 +74,8 @@ export async function GET(req: NextRequest) {
     const results: Result[] = (res.data ?? []).map((x, i) => ({ id: String(i), elementScopeId: x.element_scope_id, year: x.year, month: x.month, value: x.value === null ? null : Number(x.value) }));
     const scopeName = (id: string) => scopes.data?.find((s) => s.id === id)?.name ?? "";
 
-    const msgs = buildReminders({ tenantName: t.name, appUrl, settings, users, elementScopes, elements, results, scopeName, now });
+    const calcIds = calculatedEsIds((mf.error ? [] : mf.data ?? []).map((f) => ({ id: "", elementId: f.element_id, op: "sum" as const, inputs: [] })), elementScopes);
+    const msgs = buildReminders({ tenantName: t.name, appUrl, settings, users, elementScopes, elements, results, scopeName, now, calculatedEsIds: calcIds });
     let sent = 0;
     if (!dry && settings.channels.email && msgs.length) {
       const r = await sendMany(msgs.map((m) => ({ to: m.to.email, subject: m.subject, html: m.html, text: m.text })));
