@@ -247,3 +247,8 @@ p, li, dd, blockquote, figcaption, label { text-wrap: pretty; }
 /* Carrusel de tipos de sesión */
 .kind-track { transition: transform .5s cubic-bezier(.22,.9,.24,1); }
 @media (prefers-reduced-motion: reduce) { .tap, .kind-track { transition: none; } .check-pop, .check-pop svg path, .check-pop svg polyline, .row-done, .empty-in, .empty-halo, .empty-float { animation: none; } }
+/* Mapa · MEGA magnética y punto con pulso */
+.mapa-iman { transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+@keyframes mapa-pulso { 0% { box-shadow: 0 0 0 0 rgb(79 63 224 / .35); } 70% { box-shadow: 0 0 0 12px rgb(79 63 224 / 0); } 100% { box-shadow: 0 0 0 0 rgb(79 63 224 / 0); } }
+.mapa-pulso::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; animation: mapa-pulso 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mapa-iman { transition: none; } .mapa-pulso::after { animation: none; } }
