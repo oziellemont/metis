@@ -131,6 +131,24 @@ export interface PeriodEvent {
   createdAt: string;
 }
 
+/** Operación de un indicador calculado (biblioteca de métricas · etapa 2). */
+export type FormulaOp = "sum" | "avg" | "diff" | "ratio" | "pct";
+
+/** Entrada de una fórmula. Sin `scopeId` se usa el mismo alcance del indicador calculado. */
+export interface FormulaInput {
+  elementId: string;
+  scopeId?: string | null;
+}
+
+/** Cómo se calcula un indicador a partir de otros. */
+export interface MetricFormula {
+  id: string;
+  elementId: string;
+  op: FormulaOp;
+  inputs: FormulaInput[];
+  updatedAt?: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -169,7 +187,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean };
 }
 
 export interface RvSettings {
