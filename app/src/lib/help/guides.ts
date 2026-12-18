@@ -59,7 +59,7 @@ export const GUIDES: Record<string, Guide> = {
     title: "Sesiones",
     purpose: "El ritmo de gestión del equipo: la WTW semanal, la WTM de cierre de mes, las revisiones estratégicas y las reuniones 1:1 (RV), con sus compromisos y apoyos.",
     steps: [
-      "Arriba ves lo que requiere tu atención: sesiones por cerrar o borradores por aprobar. Atiéndelo primero.",
+      "Arriba, en grande, la próxima sesión. A su lado, «Pendientes»: sesiones por cerrar o aprobar y tus compromisos que vencen. Atiéndelo primero.",
       "«Ritmo de gestión» muestra la próxima fecha de cada tipo de sesión y avisa si hay un hueco sin agendar. «Generar calendario» las agenda de una vez.",
       "Antes de la junta abre «Preparar»: mêtis arma la presentación con el marcador, los compromisos de la sesión anterior y los apoyos abiertos.",
       "En la junta usa «Presentar» y captura compromisos y apoyos: qué, quién y para cuándo.",
@@ -67,6 +67,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
     faqs: [
       { q: "¿Quién participa?", a: "Tu equipo natural: las personas que te reportan directo. Su cumplimiento y compromisos abiertos los ves en «Mi equipo». Si alguien no aparece, revisa su jefe directo en Configuración → Usuarios." },
+      { q: "¿Por qué una sesión dice «Bloqueada»?", a: "Para trabajar solo lo que sigue. La WTW se abre cuando cierras la anterior; la WTM y la Strategic Review, 2 semanas antes; la Strategy Review, 1 mes antes. Puedes cambiarle la fecha en cualquier momento." },
       { q: "¿Qué hay en la agenda?", a: "Todas tus sesiones próximas en orden de fecha, incluidas las reuniones 1:1 (RV). Si a alguien le falta su 1:1, aparece con el botón «Agendar»." },
       { q: "¿Qué significa «Hueco» en el ritmo de gestión?", a: "Que ya toca una sesión de ese tipo y no hay ninguna agendada en el periodo. «N por cerrar» indica sesiones que ya pasaron y siguen abiertas." },
       { q: "¿Qué se presenta en una WTW?", a: "La WTW es la Operational Review: una lámina por colaborador con sus compromisos activos, los que cerró en la semana y sus solicitudes de apoyo (las que pidió y las que le pidieron). Los indicadores y proyectos se revisan en la WTM, la Business Performance Review." },
