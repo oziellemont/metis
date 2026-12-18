@@ -26,6 +26,7 @@ import {
 import { commitmentState, dueLabel } from "@/lib/sessions/logic";
 
 type Box = { x: number; y: number; w: number; h: number };
+type Tree = { mx: number; my: number; y: number; xs: number[]; dots: { id: string; x: number; y: number }[] };
 type EsEval = { es: ElementScope; value: number | null; t: Traffic; owner: User; contributors: User[] };
 type Row = EsEval & { depth: number; scopeName: string };
 type NodeInfo = { el: Element; rows: Row[]; head: Row };
@@ -42,6 +43,7 @@ export default function Mapa() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [showLinks, setShowLinks] = useState(true);
+  const [hoverLae, setHoverLae] = useState<string | null>(null);
 
   const elementIds = useMemo(() => new Set(s.elements.map((e) => e.id)), [s.elements]);
   const links = useMemo(() => sanitizeLinks(s.tenant.causal ?? [], elementIds), [s.tenant.causal, elementIds]);
@@ -93,11 +95,29 @@ export default function Mapa() {
     return { ids: new Set([focusId, ...up, ...down]), links: linksInFocus(links, focusId), up, down };
   }, [focusId, links]);
 
+  const activeLae = focusId ? s.elementOf(focusId).laeId : hoverLae;
+
+  /* MEGA magnética: se acerca unos pixeles hacia el cursor (sin re-render) */
+  const onCanvasMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const m = megaRef.current;
+    if (!m || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = m.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy), reach = 520;
+    const k = Math.max(0, 1 - dist / reach);
+    m.style.transform = `translate3d(${(dx / (dist || 1)) * 10 * k}px, ${(dy / (dist || 1)) * 6 * k}px, 0)`;
+  }, []);
+  const onCanvasLeave = useCallback(() => { setHover(null); setHoverLae(null); if (megaRef.current) megaRef.current.style.transform = ""; }, []);
+
   /* posiciones de los nodos para dibujar las relaciones */
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
+  const laeRefs = useRef(new Map<string, HTMLElement>());
+  const megaRef = useRef<HTMLDivElement>(null);
+  const megaDotRef = useRef<HTMLSpanElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [tree, setTree] = useState<Tree | null>(null);
   const measure = useCallback(() => {
     const c = canvasRef.current;
     if (!c) return;
@@ -109,6 +129,15 @@ export default function Mapa() {
     });
     setBoxes(next);
     setSize({ w: cr.width, h: cr.height });
+    /* ramas del árbol: solo hacia los puntos de la primera fila de líneas */
+    const md = megaDotRef.current?.getBoundingClientRect();
+    const dots = [...laeRefs.current.entries()].map(([id, n]) => { const r = n.getBoundingClientRect(); return { id, x: r.left - cr.left + r.width / 2, y: r.top - cr.top - 4 }; });
+    if (md && dots.length) {
+      const top = Math.min(...dots.map((t) => t.y));
+      const row = dots.filter((t) => Math.abs(t.y - top) < 6);
+      const mx = md.left - cr.left + md.width / 2, my = md.bottom - cr.top + 4;
+      setTree({ mx, my, y: my + Math.max(12, (top - my) / 2), xs: [...row.map((t) => t.x), mx], dots: row });
+    } else setTree(null);
   }, []);
   useLayoutEffect(() => { measure(); }, [measure, nodes, laes.length]);
   useEffect(() => {
@@ -133,6 +162,7 @@ export default function Mapa() {
   const originOf = useCallback(() => nodeRefs.current.get(opened ?? "")?.getBoundingClientRect(), [opened]);
   const closeFrame = useCallback(() => { setOpened(null); setSelected(null); }, []);
 
+  const setLaeRef = (id: string) => (n: HTMLElement | null) => { if (n) laeRefs.current.set(id, n); else laeRefs.current.delete(id); };
   const setRef = (id: string) => (n: HTMLElement | null) => { if (n) nodeRefs.current.set(id, n); else nodeRefs.current.delete(id); };
   const visibleLinks = links.filter((l) => nodes.has(l.from) && nodes.has(l.to) && boxes[l.from] && boxes[l.to]);
   const cols = Math.min(Math.max(laes.length, 1), 5);
@@ -174,7 +204,7 @@ export default function Mapa() {
           <Link href="/config/estrategia" className="btn-primary mt-6 inline-flex">Ir a Estrategia <ArrowRight size={14} /></Link>
         </div>
       ) : (
-        <div ref={canvasRef} className="mapa-lienzo relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-8" onMouseLeave={() => setHover(null)}>
+        <div ref={canvasRef} className="mapa-lienzo relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-8" onMouseMove={onCanvasMove} onMouseLeave={onCanvasLeave}>
           {/* Relaciones causa-efecto */}
           {showLinks && size.w > 0 && (
             <svg className="pointer-events-none absolute inset-0 z-[1] hidden md:block" width={size.w} height={size.h} aria-hidden>
@@ -196,33 +226,50 @@ export default function Mapa() {
             </svg>
           )}
 
-          {/* MEGA */}
-          <div className="relative z-[2] mx-auto max-w-2xl">
-            <div className="tree-drop relative overflow-hidden rounded-2xl bg-[#0E1030] px-6 py-5 text-center text-white" style={d(0)}>
-              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(109,93,246,.45),transparent_60%)]" />
-              <div className="relative">
-                <div className="text-[10.5px] font-medium uppercase tracking-[0.24em] text-mint-light">MEGA{mega.horizon ? ` · ${mega.horizon}` : ""}</div>
-                <div className="mt-2 text-[17px] font-light leading-snug sm:text-[1.3rem]">{mega.name}</div>
-              </div>
+          {/* MEGA · editorial, embebida en el lienzo; se acerca un poco al cursor */}
+          <div className="relative z-[2] mx-auto max-w-3xl pt-6 text-center sm:pt-10">
+            <div ref={megaRef} className="mapa-iman">
+              <div className="tree-drop text-[11px] font-medium uppercase tracking-[0.32em] text-indigo" style={d(0)}>MEGA{mega.horizon ? ` · ${mega.horizon}` : ""}</div>
+              <h2 className="tree-drop mt-4 text-[1.7rem] font-light leading-[1.15] tracking-tight text-ink sm:text-[2.4rem]" style={d(120)}><MegaText text={mega.name} /></h2>
+              <div className="tree-grow-x mx-auto mt-6 h-[3px] w-16 rounded-full bg-indigo" style={d(260)} aria-hidden />
             </div>
-            <div className="tree-grow-y mx-auto h-6 w-px bg-slate-300" style={d(300)} aria-hidden />
           </div>
 
+          {/* Árbol: de la MEGA a cada línea */}
+          <div className="relative z-[2] mt-10 flex justify-center" aria-hidden>
+            <span ref={megaDotRef} className="tree-pop mapa-pulso relative h-3 w-3 rounded-full bg-indigo ring-4 ring-indigo-soft" style={d(360)} />
+          </div>
+          {size.w > 0 && tree && (
+            <svg className="pointer-events-none absolute inset-0 z-[1] hidden md:block" width={size.w} height={size.h} aria-hidden>
+              <g className="tree-pop" style={d(420)}>
+                <path d={`M${tree.mx},${tree.my} V${tree.y}`} stroke="#CBD5E1" strokeWidth={1} fill="none" />
+                {tree.xs.length > 1 && <path d={`M${Math.min(...tree.xs)},${tree.y} H${Math.max(...tree.xs)}`} stroke="#CBD5E1" strokeWidth={1} fill="none" />}
+                {tree.dots.map((t) => (
+                  <path key={t.id} d={`M${t.x},${tree.y} V${t.y}`} stroke={t.id === activeLae ? "#4F3FE0" : "#CBD5E1"} strokeWidth={t.id === activeLae ? 1.5 : 1} fill="none" style={{ transition: "stroke .3s" }} />
+                ))}
+              </g>
+            </svg>
+          )}
+
           {/* Líneas de acción y sus elementos */}
-          <div className={clsx("relative z-[2] grid gap-x-6 gap-y-8", GRID[cols])}>
+          <div className={clsx("relative z-[2] mt-8 grid gap-x-6 gap-y-10", GRID[cols])}>
             {laes.map((l, li) => {
               const els = s.elements.filter((e) => e.laeId === l.id && nodes.has(e.id));
               const ts = els.flatMap((e) => nodes.get(e.id)!.rows.map((r) => r.t)).filter((t) => t !== "pending");
               const good = ts.filter((t) => t !== "minimum").length;
               const laeDim = !!focus && !els.some((e) => focus.ids.has(e.id));
               return (
-                <section key={l.id} className="min-w-0 transition-opacity duration-300" style={{ opacity: laeDim ? 0.35 : 1 }}>
-                  <div className="tree-pop mb-3 border-t-2 pt-3" style={{ borderColor: l.color ?? "#4F3FE0", ...d(450 + li * 110) }}>
+                <section key={l.id} className="min-w-0 transition-opacity duration-300" style={{ opacity: laeDim ? 0.35 : 1 }} onMouseEnter={() => setHoverLae(l.id)} onMouseLeave={() => setHoverLae(null)}>
+                  <div className="tree-pop mb-4" style={d(450 + li * 110)}>
+                    <span ref={setLaeRef(l.id)} aria-hidden className={clsx("mb-4 block h-2.5 w-2.5 rounded-full ring-4 transition-colors duration-300", l.id === activeLae ? "bg-indigo ring-indigo-soft" : "bg-indigo-light/70 ring-indigo-soft/70")} />
                     <div className="flex items-baseline justify-between gap-2">
-                      <div className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-slate-400">Línea {li + 1}</div>
+                      <div className={clsx("text-[11px] font-medium uppercase tracking-[0.22em] transition-colors duration-300", l.id === activeLae ? "text-indigo" : "text-slate-400")}>Línea {li + 1}</div>
                       {ts.length > 0 && <div className="text-[11px] tabular-nums text-slate-400" title="Mediciones en meta de las que tienen dato">{good}/{ts.length} en meta</div>}
                     </div>
-                    <div className="mt-1 text-[15px] font-medium text-ink">{l.name}</div>
+                    <div className={clsx("mt-2 min-h-[2.6em] text-[15px] leading-snug transition-colors duration-300", l.id === activeLae ? "font-medium text-ink" : "text-slate-500")}>{l.name}</div>
+                    <div aria-hidden className="relative mt-4 h-px bg-slate-200">
+                      <span className={clsx("absolute inset-x-0 -top-px h-[2px] origin-left rounded-full bg-indigo transition-transform duration-500", l.id === activeLae ? "scale-x-100" : "scale-x-0")} />
+                    </div>
                   </div>
                   {els.length === 0 ? <p className="text-xs text-slate-400">Sin KPIs ni proyectos en esta vista.</p> : (
                     <ul className="space-y-3">
@@ -285,6 +332,13 @@ export default function Mapa() {
       )}
     </>
   );
+}
+
+/** La MEGA con su cifra resaltada en tono tenue (p. ej. «Crecer EBITDA 40% a 2028»). */
+function MegaText({ text }: { text: string }) {
+  const m = text.match(/\$?\d[\d.,]*\s?(%|M|MM|mdp)?/);
+  if (!m || m.index === undefined || /^\d{4}$/.test(m[0].trim())) return <>{text}</>;
+  return <>{text.slice(0, m.index)}<span className="font-normal text-slate-300">{m[0].trimEnd()}</span>{text.slice(m.index + m[0].trimEnd().length)}</>;
 }
 
 /** Curva entre dos nodos: de lado a lado si están en columnas distintas; si están en la misma, un arco por la izquierda. */
