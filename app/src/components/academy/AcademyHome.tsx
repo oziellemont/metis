@@ -1,167 +1,211 @@
 "use client";
 /**
- * Portada de mêtis Academy con la misma composición que el Índice de Alineación:
- * foto de montaña a todo lo ancho con la bienvenida y el avance, y abajo fondo blanco con los módulos
- * en una lista numerada (01 · 02 · …) con resalte que se desliza entre filas.
+ * Portada de mêtis Academy: una pantalla de app, sin portada ni foto.
+ * Arriba, tu avance en una línea; abajo, los módulos pendientes y los completados como tarjetas.
+ * Cada tarjeta se expande (ExpandFrame) con el detalle y el botón para iniciar.
+ * Paleta sobria: tinta y grises; solo la palomita de aprobado usa verde.
  */
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, Check, Clock, Eye, Lock, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clock, Compass, Eye, Flag, ListChecks, Lock, Map as MapIcon, MessageCircle, RotateCcw, Users, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
-import { MODULES, TOTAL_MINUTES } from "@/lib/academy/content";
+import { MODULES, PASS_PCT, type Module } from "@/lib/academy/content";
 import { isPassed, isUnlocked, nextModule } from "@/lib/academy/progress";
-import { Aparece } from "@/components/site/sitio/Aparece";
+import { ExpandFrame } from "@/components/ui/motion";
 import { useAcademy } from "./AcademyProvider";
+
+const ICON: Record<Module["icon"], typeof Compass> = { compass: Compass, users: Users, flag: Flag, message: MessageCircle, map: MapIcon };
+
+type Status = "passed" | "next" | "retry" | "open" | "locked";
 
 export function AcademyHome() {
   const a = useAcademy();
   const s = useMetis();
-  const me = s.userOf(s.currentUserId);
-  const first = me.name.split(" ")[0];
+  const first = s.userOf(s.currentUserId).name.split(" ")[0];
   const next = nextModule(a.progress);
   const pct = Math.round((a.done / a.total) * 100);
+  const left = MODULES.filter((m) => !isPassed(a.progress, m.id)).reduce((t, m) => t + m.minutes, 0);
+
+  const statusOf = (m: Module): Status => {
+    if (isPassed(a.progress, m.id)) return "passed";
+    if (!(a.previewAll || isUnlocked(a.progress, m.id))) return "locked";
+    if (a.progress[m.id]?.attempts) return "retry";
+    return m.id === next?.id ? "next" : "open";
+  };
+  const pending = MODULES.filter((m) => !isPassed(a.progress, m.id));
+  const done = MODULES.filter((m) => isPassed(a.progress, m.id));
+
+  const [opened, setOpened] = useState<string | null>(null);
+  const refs = useRef(new Map<string, HTMLButtonElement>());
+  const originOf = useCallback(() => (opened ? refs.current.get(opened)?.getBoundingClientRect() : undefined), [opened]);
+  const closeFrame = useCallback(() => setOpened(null), []);
+  const openMod = opened ? MODULES.find((m) => m.id === opened) : undefined;
+
+  const card = (m: Module) => (
+    <li key={m.id}>
+      <ModuleCard m={m} status={statusOf(m)} score={a.progress[m.id]?.bestScore} attempts={a.progress[m.id]?.attempts}
+        btnRef={(el) => { if (el) refs.current.set(m.id, el); else refs.current.delete(m.id); }} onOpen={() => setOpened(m.id)} />
+    </li>
+  );
 
   return (
-    <div>
-      {/* portada con foto */}
-      <section className="relative isolate flex min-h-[460px] items-end overflow-hidden bg-[#0E1030] text-white lg:min-h-[540px]">
-        <Image src="/sitio/cumbre-nevada.webp" alt="" fill priority sizes="100vw" className="sitio-zoom -z-20 object-cover" style={{ objectPosition: "center 45%" }} />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/90 via-[#0E1030]/45 to-[#0E1030]/30" />
-        <div className="mx-auto grid w-full max-w-6xl items-end gap-10 px-6 pb-12 pt-24 md:grid-cols-[1.5fr_1fr] lg:px-10 lg:pb-16">
-          <div>
-            <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70">mêtis Academy</div></Aparece>
-            <Aparece retraso={80}>
-              <h1 className="mt-5 max-w-3xl text-[2.2rem] font-light leading-[1.1] tracking-tight sm:text-5xl">
-                {a.finished
-                  ? <>¡Listo, {first}! <span className="font-semibold">Ya hablas el idioma de la alineación.</span></>
-                  : <>Bienvenido, {first}. <span className="font-semibold">Antes de empezar, aprendamos juntos.</span></>}
-              </h1>
-            </Aparece>
-            <Aparece retraso={160}>
-              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
-                {a.finished
-                  ? "Completaste los módulos. Puedes volver a repasarlos cuando quieras."
-                  : `${MODULES.length} módulos cortos (unos ${TOTAL_MINUTES} minutos) sobre alineación estratégica, equipos, liderazgo y revisiones 1 a 1 y de equipo, y un tour por la plataforma. Al terminar se desbloquea tu acceso completo a mêtis.`}
-              </p>
-            </Aparece>
-            <Aparece retraso={240}>
-              {!a.finished && next && (
-                <Link href={`/academy/${next.id}`} className="group mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-indigo-soft">
-                  {a.done === 0 ? "Empezar" : "Continuar"} con el módulo {next.n} <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              )}
-              {a.finished && (
-                <Link href="/inicio" className="group mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-indigo-soft">
-                  Ir a mi inicio <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              )}
-            </Aparece>
+    <div className="mx-auto max-w-5xl">
+      {/* avance */}
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(23,26,58,0.04)] sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Tu avance</div>
+            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+              {a.finished ? <>Terminaste la Academy, {first}</> : a.done === 0 ? <>Hola, {first}. Empecemos</> : <>Vas muy bien, {first}</>}
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {a.finished ? "Puedes repasar cualquier módulo cuando quieras." : `${a.done} de ${a.total} módulos completados · unos ${left} min restantes`}
+            </p>
           </div>
-          <Aparece retraso={200} className="flex md:justify-end">
-            <div className="w-full rounded-2xl bg-white/10 p-5 backdrop-blur md:w-60">
-              <div className="flex items-baseline justify-between"><span className="text-xs text-white/60">Tu avance</span><span className="text-sm font-semibold tabular-nums">{a.done} de {a.total}</span></div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-mint to-mint-light transition-all duration-700" style={{ width: `${pct}%` }} /></div>
-              <div className="mt-4 flex justify-between">
-                {MODULES.map((m) => <span key={m.id} className={clsx("grid h-8 w-8 place-items-center rounded-full text-xs font-semibold", isPassed(a.progress, m.id) ? "bg-mint text-white" : m.id === next?.id ? "bg-white text-indigo" : "bg-white/10 text-white/50")}>{isPassed(a.progress, m.id) ? <Check size={14} strokeWidth={3} /> : m.n}</span>)}
-              </div>
-            </div>
-          </Aparece>
+          {!a.finished && next && (
+            <Link href={`/academy/${next.id}`} className="tap inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink/90">
+              {a.done === 0 && !a.progress[next.id]?.attempts ? "Iniciar" : "Continuar"} módulo {next.n} <ArrowRight size={15} />
+            </Link>
+          )}
+          {a.finished && (
+            <Link href="/inicio" className="tap inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-slate-50">
+              Ir a mi inicio <ArrowRight size={15} />
+            </Link>
+          )}
         </div>
-      </section>
-
-      {/* módulos sobre blanco */}
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[0.8fr_1.4fr] lg:gap-20 lg:px-10 lg:py-24">
-          <Aparece>
-            <div className="text-[12px] font-medium uppercase tracking-[0.22em] text-indigo">Tu ruta</div>
-            <h2 className="mt-5 text-3xl font-light leading-[1.15] tracking-tight sm:text-[2.4rem]">Cinco módulos, <span className="font-semibold">un mismo idioma.</span></h2>
-            <p className="mt-5 text-[16px] leading-relaxed text-slate-600">Cada módulo se abre al aprobar el anterior. Tu avance se guarda solo: puedes salir a la mitad y retomarlo donde te quedaste.</p>
-            {a.locked && (
-              <p className="mt-6 flex items-start gap-2.5 border-l-2 border-indigo pl-4 text-sm leading-relaxed text-ink">
-                <Lock size={15} className="mt-0.5 shrink-0 text-indigo" /> El resto de mêtis se desbloquea al aprobar los {MODULES.length} módulos.
-              </p>
-            )}
-            {a.previewAll && s.mode !== "demo" && (
-              <p className="mt-6 flex items-start gap-2.5 border-l-2 border-mint pl-4 text-sm leading-relaxed text-ink">
-                <Eye size={15} className="mt-0.5 shrink-0 text-sob" /> <span><b>Modo revisión (admin mêtis):</b> puedes abrir cualquier módulo sin seguir el orden y la Academia no te bloquea la plataforma.</span>
-              </p>
-            )}
-          </Aparece>
-          <ModuleList next={next?.id} />
-        </div>
-
-        {(s.mode === "demo" || (a.locked && a.canSkip)) && (
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-6 text-xs text-slate-400 lg:px-10">
-            {s.mode === "demo" && <span>Modo demo: en la versión real, la Academia es obligatoria la primera vez y bloquea el resto de la plataforma hasta completarla.</span>}
-            {s.mode === "demo" && <button onClick={a.resetDemo} className="inline-flex items-center gap-1 whitespace-nowrap hover:text-ink"><RotateCcw size={12} /> Reiniciar avance</button>}
-            {a.locked && a.canSkip && <button onClick={a.skip} className="ml-auto underline hover:text-ink">Saltar por esta sesión (solo admin mêtis)</button>}
+        <div className="mt-5 flex items-center gap-3">
+          <div className="flex flex-1 gap-1.5" aria-label={`${a.done} de ${a.total} módulos`}>
+            {MODULES.map((m) => (
+              <span key={m.id} className={clsx("h-1.5 flex-1 rounded-full transition-colors duration-500", isPassed(a.progress, m.id) ? "bg-ink" : m.id === next?.id ? "bg-slate-300" : "bg-slate-100")} />
+            ))}
           </div>
+          <span className="text-xs font-medium tabular-nums text-slate-500">{pct}%</span>
+        </div>
+        {a.locked && (
+          <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><Lock size={12} className="shrink-0" /> El resto de mêtis se abre al completar los {MODULES.length} módulos.</p>
+        )}
+        {a.previewAll && s.mode !== "demo" && (
+          <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><Eye size={12} className="shrink-0" /> Modo revisión (admin mêtis): puedes abrir cualquier módulo y la Academy no te bloquea.</p>
         )}
       </section>
+
+      {/* pendientes */}
+      {pending.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 px-1 text-sm font-semibold text-ink">Pendientes <span className="ml-1 font-normal text-slate-400">{pending.length}</span></h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{pending.map(card)}</ul>
+        </section>
+      )}
+
+      {/* completados */}
+      {done.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 px-1 text-sm font-semibold text-ink">Completados <span className="ml-1 font-normal text-slate-400">{done.length}</span></h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{done.map(card)}</ul>
+        </section>
+      )}
+
+      {(s.mode === "demo" || (a.locked && a.canSkip)) && (
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 text-xs text-slate-400">
+          {s.mode === "demo" && <span>Modo demo: en la versión real, la Academy es obligatoria la primera vez y bloquea el resto de la plataforma hasta completarla.</span>}
+          {s.mode === "demo" && <button onClick={a.resetDemo} className="inline-flex items-center gap-1 whitespace-nowrap hover:text-ink"><RotateCcw size={12} /> Reiniciar avance</button>}
+          {a.locked && a.canSkip && <button onClick={a.skip} className="ml-auto underline hover:text-ink">Saltar por esta sesión (solo admin mêtis)</button>}
+        </div>
+      )}
+
+      {openMod && (
+        <ExpandFrame origin={originOf} onClosed={closeFrame} label={`Módulo ${openMod.n}: ${openMod.title}`}>
+          {(close) => <ModuleDetail m={openMod} status={statusOf(openMod)} score={a.progress[openMod.id]?.bestScore} attempts={a.progress[openMod.id]?.attempts} onClose={close} />}
+        </ExpandFrame>
+      )}
     </div>
   );
 }
 
-/** Lista numerada de módulos con un resalte que se desliza a la fila bajo el cursor. */
-function ModuleList({ next }: { next?: string }) {
-  const a = useAcademy();
-  const wrap = useRef<HTMLOListElement>(null);
-  const [hover, setHover] = useState<{ y: number; h: number } | null>(null);
-  const [glide, setGlide] = useState(false);
-  const enter = (el: HTMLElement) => {
-    const box = wrap.current?.getBoundingClientRect(), r = el.getBoundingClientRect();
-    if (!box) return;
-    setGlide(!!hover);
-    setHover({ y: r.top - box.top, h: r.height });
-  };
+function StatusTag({ status, score, attempts }: { status: Status; score?: number; attempts?: number }) {
+  if (status === "passed") return <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink"><span className="grid h-4 w-4 place-items-center rounded-full bg-mint text-white"><Check size={10} strokeWidth={3.5} /></span>Aprobado · {score}%</span>;
+  if (status === "locked") return <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Lock size={12} /> Bloqueado</span>;
+  if (status === "retry") return <span className="text-xs text-slate-500">Intento {attempts} · {score}%</span>;
+  if (status === "next") return <span className="rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-medium text-white">Siguiente</span>;
+  return <span className="text-xs text-slate-400">Disponible</span>;
+}
 
+function ModuleCard({ m, status, score, attempts, btnRef, onOpen }: {
+  m: Module; status: Status; score?: number; attempts?: number; btnRef: (el: HTMLButtonElement | null) => void; onOpen: () => void;
+}) {
+  const Icon = ICON[m.icon];
+  const locked = status === "locked";
   return (
-    <ol ref={wrap} onMouseLeave={() => { setHover(null); setGlide(false); }} className="relative border-y border-slate-200">
-      {hover && (
-        <span aria-hidden className={clsx("pointer-events-none absolute -inset-x-4 top-0 rounded-2xl bg-indigo-soft/60", glide && "card-glide")}
-          style={{ transform: `translateY(${hover.y}px)`, height: hover.h }} />
-      )}
-      {MODULES.map((m, k) => {
-        const passed = isPassed(a.progress, m.id);
-        const open = a.previewAll || isUnlocked(a.progress, m.id);
-        const current = m.id === next;
-        const p = a.progress[m.id];
-        const row = (
-          <div className={clsx("relative grid grid-cols-[3rem_1fr] gap-4 py-7 sm:grid-cols-[3rem_1fr_auto]", !open && "opacity-50")}>
-            <span className={clsx("pt-1 text-sm tabular-nums", passed ? "text-sob" : "text-indigo")}>
-              {passed ? <span className="grid h-6 w-6 place-items-center rounded-full bg-mint text-white"><Check size={13} strokeWidth={3} /></span> : String(m.n).padStart(2, "0")}
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-xl font-medium leading-snug text-ink">{m.title}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{m.subtitle}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1.5"><Clock size={12} /> {m.minutes} min · {m.quiz.length} preguntas</span>
-                <span className="hidden sm:inline">{m.topics.join(" · ")}</span>
-              </div>
-            </div>
-            <div className="col-start-2 flex items-center gap-3 sm:col-start-auto sm:flex-col sm:items-end sm:justify-between">
-              {passed ? <span className="chip bg-mint-soft text-sob">Aprobado · {p?.bestScore}%</span>
-                : !open ? <span className="chip bg-slate-100 text-slate-500"><Lock size={11} className="mr-1" /> Bloqueado</span>
-                : p?.attempts ? <span className="chip bg-amber-soft text-amber">Intento {p.attempts} · {p.bestScore}%</span>
-                : current ? <span className="chip bg-indigo text-white">Siguiente</span> : <span />}
-              {open && (
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-indigo">
-                  {passed ? "Repasar" : p?.attempts ? "Reintentar" : "Empezar"} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-                </span>
-              )}
-            </div>
-          </div>
-        );
-        return (
-          <Aparece key={m.id} como="li" retraso={k * 80} className={clsx(k > 0 && "border-t border-slate-200")}>
-            {open
-              ? <Link href={`/academy/${m.id}`} onMouseEnter={(e) => enter(e.currentTarget)} onFocus={(e) => enter(e.currentTarget)} className="group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-indigo/40">{row}</Link>
-              : <div aria-disabled onMouseEnter={(e) => enter(e.currentTarget)}>{row}</div>}
-          </Aparece>
-        );
-      })}
-    </ol>
+    <button type="button" ref={btnRef} onClick={onOpen} aria-label={`Ver módulo ${m.n}: ${m.title}`}
+      className={clsx("group flex h-full w-full flex-col rounded-2xl border bg-white p-5 text-left transition-all duration-300 active:scale-[.985]",
+        status === "next" ? "border-ink/80 shadow-card" : "border-slate-200/80 shadow-[0_1px_2px_rgba(23,26,58,0.04)] hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-card")}>
+      <div className="flex items-start justify-between gap-2">
+        <span className={clsx("grid h-10 w-10 place-items-center rounded-xl", locked ? "bg-slate-50 text-slate-300" : "bg-slate-100 text-ink")}><Icon size={18} strokeWidth={1.8} /></span>
+        <ArrowUpRight size={16} className="text-slate-300 transition-colors group-hover:text-ink" />
+      </div>
+      <div className="mt-4 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Módulo {m.n}</div>
+      <div className={clsx("mt-1 text-[15px] font-semibold leading-snug tracking-tight", locked ? "text-slate-500" : "text-ink")}>{m.title}</div>
+      <p className="mb-4 mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-500">{m.subtitle}</p>
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <span className="inline-flex items-center gap-1.5 text-xs text-slate-500"><Clock size={12} className="text-slate-400" /> {m.minutes} min</span>
+        <StatusTag status={status} score={score} attempts={attempts} />
+      </div>
+    </button>
   );
 }
+
+function ModuleDetail({ m, status, score, attempts, onClose }: { m: Module; status: Status; score?: number; attempts?: number; onClose: () => void }) {
+  const Icon = ICON[m.icon];
+  const locked = status === "locked";
+  const prev = MODULES.find((x) => x.n === m.n - 1);
+  const cta = status === "passed" ? "Repasar módulo" : status === "retry" ? "Reintentar módulo" : "Iniciar módulo";
+  return (
+    <div className="flex min-h-full flex-col bg-white">
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8">
+        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Academy · Módulo {m.n} de {MODULES.length}</span>
+        <button type="button" onClick={onClose} aria-label="Cerrar" className="tap grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink"><X size={18} /></button>
+      </div>
+
+      <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-10 sm:px-8 sm:py-14">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-ink"><Icon size={24} strokeWidth={1.7} /></span>
+        <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">{m.title}</h2>
+        <p className="mt-4 text-[17px] leading-relaxed text-slate-600">{m.subtitle}</p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+          <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-slate-400" /> {m.minutes} min</span>
+          <span className="inline-flex items-center gap-1.5"><ListChecks size={14} className="text-slate-400" /> {m.quiz.length} preguntas al final</span>
+          <span>Apruebas con {PASS_PCT}%</span>
+        </div>
+
+        <div className="mt-10">
+          <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Lo que vas a aprender</div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {m.topics.map((t, i) => (
+              <li key={t} className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-[15px] text-ink">
+                <span className="text-xs font-medium tabular-nums text-slate-400">{String(i + 1).padStart(2, "0")}</span>{t}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {(status === "passed" || status === "retry") && (
+          <p className="mt-8 text-sm text-slate-500">
+            {status === "passed" ? <>Ya lo aprobaste con <b className="font-semibold text-ink">{score}%</b>. Puedes repasarlo cuando quieras.</>
+              : <>Llevas {attempts} {attempts === 1 ? "intento" : "intentos"}; tu mejor resultado es <b className="font-semibold text-ink">{score}%</b>. Necesitas {PASS_PCT}% para aprobar.</>}
+          </p>
+        )}
+      </div>
+
+      <div className="sticky bottom-0 border-t border-slate-100 bg-white/95 px-6 py-4 backdrop-blur sm:px-8">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-slate-500">{locked && prev ? <span className="inline-flex items-center gap-1.5"><Lock size={13} /> Se abre al aprobar el módulo {prev.n}</span> : "Tu avance se guarda solo: puedes salir y retomarlo."}</span>
+          {locked
+            ? <button type="button" disabled className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-slate-100 px-6 py-3 text-sm font-medium text-slate-400">Iniciar módulo</button>
+            : <Link href={`/academy/${m.id}`} className="tap inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-ink/90">{cta} <ArrowRight size={15} /></Link>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
