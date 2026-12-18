@@ -17,7 +17,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 | Prioridad | Bloque | Qué se entrega | ¿Hoy? |
 |---|---|---|---|
 | P1 | Fundamentos | Methodology & Operating Framework v1.0, 5 fases, 7 herramientas, Management Cadence, Growth Engine (6 capacidades), revisión del Índice y del modelo de madurez | Sí, en documento (Markdown + PDF con marca) |
-| P1 | Toolkit | Archivos editables por fase (Word, Excel, PowerPoint) con instrucciones, ejemplo y criterio de terminado, y Consultant Playbook | Núcleo hoy (fases Discover a Align); resto mañana |
+| P1 | Toolkit | Archivos editables por fase (Word, Excel, PowerPoint) con instrucciones, ejemplo y criterio de terminado, y Consultant Playbook | Completo: las cinco fases (Discover a Evolve) |
 | P2 | Sitio | Nuevo posicionamiento ES/EN, sección de método (5 fases y 7 herramientas), Growth con 6 capacidades | Sí, con PR, revisión y capturas |
 | P3 | Plataforma UX | Ajustes de la sección 10 | Sí, los que no tocan base de datos |
 | P3 | Navegación | Seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy) y configuración aparte | Inventario y propuesta hoy; cambio después de tu visto bueno |
