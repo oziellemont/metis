@@ -8,6 +8,7 @@ import { MONTHS, TRAFFIC } from "@/lib/labels";
 import type { Traffic } from "@/lib/domain/types";
 import { CommitmentRow } from "@/components/sessions/parts";
 import { bucketOf, involves, sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
+import { needsAttention } from "@/lib/sessions/unlock";
 import { plural, toLoad } from "@/lib/domain/dataState";
 
 export default function Inicio() {
@@ -36,8 +37,8 @@ export default function Inicio() {
   const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).toISOString();
   const nextSession = s.sessions.filter((x) => involves(x, me) && x.status === "scheduled" && x.scheduledAt >= startToday)
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0];
-  const toReview = s.sessions.filter((x) => x.leaderId === me.id && x.status === "review");
-  const overdueSessions = s.sessions.filter((x) => x.leaderId === me.id && ((x.status === "scheduled" && x.scheduledAt < startToday) || x.status === "live"));
+  const toReview = s.sessions.filter((x) => x.leaderId === me.id && x.status === "review" && needsAttention(x, s.sessions, today));
+  const overdueSessions = s.sessions.filter((x) => x.leaderId === me.id && x.status !== "review" && needsAttention(x, s.sessions, today));
   const approvedPct = s.scorecards.length ? Math.round((s.scorecards.filter((x) => x.status === "approved").length / s.scorecards.length) * 100) : null;
 
   return (

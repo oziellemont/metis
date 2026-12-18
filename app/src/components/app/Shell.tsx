@@ -17,6 +17,7 @@ import { HelpGuide } from "@/components/app/HelpGuide";
 import { toLoad } from "@/lib/domain/dataState";
 import { activeTab, visibleSections, type NavSection, type NavTab, type SectionKey } from "@/lib/nav/sections";
 import { SectionTabs } from "@/components/app/SectionTabs";
+import { needsAttention } from "@/lib/sessions/unlock";
 import { CrossIcon, SelectMenu, useRubberBand } from "@/components/ui/motion";
 
 /** Ícono de cada sección del menú lateral. */
@@ -58,9 +59,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // compromisos abiertos que vencen hoy o antes · sesiones esperando aprobación del líder
   const todayIso = new Date().toISOString().slice(0, 10);
   const dueCommitments = s.commitments.filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && c.dueDate && c.dueDate <= todayIso).length;
-  const startTodayIso = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   // por aprobar, abiertas o vencidas (la fecha pasó y no se presentó)
-  const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && (x.status === "review" || x.status === "live" || (x.status === "scheduled" && x.scheduledAt < startTodayIso))).length;
+  // solo las que ya se desbloquearon: una sesión que falta mucho no cuenta como pendiente
+  const nowDate = new Date();
+  const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && needsAttention(x, s.sessions, nowDate)).length;
 
   const badgeOf = (t: NavTab) => (t.badge === "carga" ? pendingLoads : t.badge === "sesiones" ? sessionsToApprove : t.badge === "compromisos" ? dueCommitments : 0);
   const sectionBadge = (sec: NavSection) => sec.tabs.reduce((n, t) => n + badgeOf(t), 0);
