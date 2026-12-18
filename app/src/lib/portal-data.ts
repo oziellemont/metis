@@ -148,12 +148,14 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   // ¿Y la 0027 (tablero de compromisos: avance, comentarios e historial)?
   // ¿Y la 0028 (Key Takeaways / Key Actions por indicador en las sesiones)?
   // ¿Y la 0029 (indicadores calculados)?
-  const [pcR, rhR, ceR, erR, mfR] = await Promise.all([
+  // ¿Y la 0030 (llaves de la API de resultados)? Sólo se consulta si existe la tabla; la RLS deja ver sólo a admins.
+  const [pcR, rhR, ceR, erR, mfR, akR] = await Promise.all([
     q("period_closes").order("created_at"),
     q("result_history").order("changed_at", { ascending: false }).limit(2000),
     q("commitment_events").order("created_at", { ascending: false }).limit(5000),
     q("session_element_reviews").limit(5000),
     q("metric_formulas"),
+    q("api_keys", "id").limit(1),
   ]);
 
   const t = tenantR.data as Row;
@@ -164,7 +166,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));

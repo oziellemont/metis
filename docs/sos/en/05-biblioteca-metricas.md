@@ -10,7 +10,7 @@ version: Version 1.0 · December 2026
 
 Today the platform only supports manual data entry (Monthly data entry). This document describes how to grow toward connected and calculated data without losing the rules that already work.
 
-<div class="nota">Status: Stages 1 and 2 are built (manual entry with history and period close, and calculated KPIs); migration 0029 for calculated KPIs is tested first in the test environment. Stages 3 to 5 [Designed, not implemented]. Nothing will be presented as available until it actually works, and no integration is simulated.</div>
+<div class="nota">Status: Stages 1, 2 and 5 are built (manual entry with history and period close, calculated KPIs, and a results API with per-company keys). Stages 3 and 4 [Designed, not implemented]: they need the app to be registered with Google and Microsoft. Nothing will be presented as available until it actually works, and no integration is simulated.</div>
 
 ## 1. Objective
 
@@ -27,7 +27,7 @@ Every KPI can be fed in three ways: manual entry (what exists today), a connecti
 | Type | How the data is obtained | Who is accountable | Status today |
 |---|---|---|---|
 | Manual | The KPI owner enters it in Monthly data entry | KPI owner | Built |
-| Connected | Excel in OneDrive or SharePoint, Google Sheets, or API | KPI owner validates; the system reads | Not built |
+| Connected | Excel in OneDrive or SharePoint, Google Sheets, or API | KPI owner validates; the system reads | API built (migration 0030); Excel and Google Sheets not built |
 | Calculated | Formula over other KPIs (sum, average, difference, ratio or percentage); defined in Settings → Catalog and recalculated automatically | Administrator defines the formula | Built (stage 2) |
 
 ## 3. Roles
@@ -68,6 +68,6 @@ Every KPI can be fed in three ways: manual entry (what exists today), a connecti
 | 2 | Calculated KPIs: sum, average, difference, ratio and percentage; recalculated in the database when an input changes, a missing input leaves "Pending", and a closed month is not recalculated | Migration 0029 (built; revert in `docs/sql/0029_revertir.sql`) |
 | 3 | Google Sheets: read a cell or range with the user's permission | Register the app with Google |
 | 4 | Excel in OneDrive and SharePoint | Register the app with Microsoft |
-| 5 | Generic API: the client sends results with its own key | Migration and per-company keys |
+| 5 | Generic API: the client sends results with its own key. An admin creates and revokes keys in Settings → Integrations; the database stores only the key fingerprint. `GET /api/v1/resultados` lists what the key may send and `POST` accepts up to 500 results; each row is validated (closed month, calculated KPI, other company) and the history labels it "Integration (API)" | Migration 0030 (built; rollback in `docs/sql/0030_revertir.sql`) |
 
-Each stage is tested first in the test environment, with its reversal script, and goes to production only with approval.
+Each stage is tested first on a local database with its automated test and reversal script, and goes to production only with approval.

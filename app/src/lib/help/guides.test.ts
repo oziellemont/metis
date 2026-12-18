@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GUIDES, guideFor, searchHelp } from "./guides";
 
 const PAGES = ["/inicio", "/scorecard", "/carga", "/sesiones", "/compromisos", "/mapa", "/indicadores", "/proyectos", "/equipo", "/reportes", "/academy",
-  "/config/estrategia", "/config/catalogo", "/config/alcances", "/config/unidades", "/config/usuarios", "/config/notificaciones"];
+  "/config/estrategia", "/config/catalogo", "/config/alcances", "/config/unidades", "/config/usuarios", "/config/notificaciones", "/config/integraciones"];
 
 describe("instructor «?»", () => {
   it("cada página del menú tiene guía", () => {

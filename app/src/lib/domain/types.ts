@@ -187,7 +187,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean };
 }
 
 export interface RvSettings {

@@ -209,6 +209,15 @@ export const GUIDES: Record<string, Guide> = {
     steps: ["Define los días de recordatorio y la hora.", "Activa el resumen al jefe si quieres que reciba quién falta."],
     faqs: [{ q: "¿A quién le llegan los recordatorios?", a: "A los Owners con datos pendientes del mes; el resumen, a sus jefes directos." }],
   },
+  "/config/integraciones": {
+    title: "Integraciones",
+    purpose: "Que tus sistemas (ERP, CRM, BI) envíen los resultados del mes directo a mêtis, sin captura manual.",
+    steps: ["Crea una llave con el nombre del sistema que la va a usar.", "Cópiala en ese momento: por seguridad no se vuelve a mostrar.", "Entrégala a quien conecta el sistema junto con el ejemplo de uso de esta pantalla.", "Si una llave se pierde o ya no se usa, revócala."],
+    faqs: [
+      { q: "¿Qué pasa si el sistema envía un mes cerrado?", a: "Ese renglón se rechaza con el motivo y el resto se guarda. Igual con indicadores calculados, que se recalculan solos." },
+      { q: "¿Cómo sé qué llegó por integración?", a: "En el historial de la carga mensual aparece como «Integración (API)»." },
+    ],
+  },
   "/consola": {
     title: "Consola de clientes",
     purpose: "Vista interna de mêtis para administrar las empresas cliente.",

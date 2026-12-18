@@ -42,6 +42,7 @@ export const SECTIONS: NavSection[] = [
       { href: "/config/unidades", label: "Unidades de medida" },
       { href: "/config/usuarios", label: "Usuarios y roles" },
       { href: "/config/notificaciones", label: "Notificaciones" },
+      { href: "/config/integraciones", label: "Integraciones" },
     ],
   },
 ];
