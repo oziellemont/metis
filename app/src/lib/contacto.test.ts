@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { validaContacto, correoContacto, interesValido } from "./contacto";
 import { AREAS, NAV, MODULOS, CONTENIDO } from "@/components/site/sitio/contenido";
 import { RUTAS, idiomaDeRuta, rutaEquivalente } from "@/components/site/sitio/idioma";
-import { QUESTIONS, LEVELS, DIMENSIONS, GAP_ADVICE } from "@/lib/indice/questions";
+import { QUESTIONS, LEVELS, DIMENSIONS, GAP_ADVICE, INDICE_VERSION, score } from "@/lib/indice/questions";
 import { QUESTIONS_EN, LEVELS_EN, DIMENSIONS_EN, GAP_ADVICE_EN } from "@/lib/indice/questions.en";
 
 const bueno = { nombre: "Ana Pérez", correo: "Ana@Empresa.MX ", empresa: "Grupo Norte", puesto: "Directora", tamano: "50 a 200", interes: "demo", mensaje: "Queremos alinear a 120 personas.", sitio: "" };
@@ -116,6 +116,22 @@ describe("versión en inglés del sitio", () => {
     for (const l of LEVELS) expect(LEVELS_EN[l.min].phase, `fase ${l.min}`).toBe(l.phase);
     expect(LEVELS.map((l) => l.phase)).toEqual(["Evolve", "Align + Execute", "Discover + Design", "Discover + Design"]);
     for (const d of DIMENSIONS) expect(DIMENSIONS_EN[d.id], `dimensión ${d.id}`).toBeTruthy();
+    expect(Object.keys(QUESTIONS_EN)).toHaveLength(QUESTIONS.length);
+  });
+  it("el Índice v2 agrega la pregunta 1 a 1 en Ritmo de gestión y guarda la versión", () => {
+    expect(INDICE_VERSION).toBe("2");
+    expect(QUESTIONS).toHaveLength(21);
+    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(21);
+    const ritmo = QUESTIONS.filter((q) => q.dim === 4);
+    expect(ritmo).toHaveLength(5);
+    expect(ritmo.at(-1)!.text).toMatch(/1 a 1/);
+    for (const d of DIMENSIONS) expect(QUESTIONS.filter((q) => q.dim === d.id).length, `dimensión ${d.id}`).toBeGreaterThanOrEqual(4);
+    // Con todo en 4 da 100 y con todo en 0 da 0: la dimensión de 5 preguntas se normaliza igual que las demás.
+    const all = (v: number) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    expect(score(all(4)).total).toBe(100);
+    expect(score(all(0)).total).toBe(0);
+    expect(score({ ...all(2), 21: 4 }).dims.find((d) => d.dim.id === 4)!.pct).toBe(60);
+    expect(readFileSync(join(raiz, "components", "indice", "IndiceWizard.tsx"), "utf8")).toContain("indice_version: INDICE_VERSION");
     for (const k of Object.keys(GAP_ADVICE)) expect(GAP_ADVICE_EN[Number(k)]).toHaveLength(2);
   });
   it("los correos del sitio en inglés llegan marcados con el idioma", () => {

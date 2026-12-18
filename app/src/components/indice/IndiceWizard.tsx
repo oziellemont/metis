@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Dropdown } from "@/components/ui/motion";
-import { DIMENSIONS, QUESTIONS, GAP_ADVICE, BENCHMARK, score, type Answers } from "@/lib/indice/questions";
+import { DIMENSIONS, QUESTIONS, GAP_ADVICE, BENCHMARK, INDICE_VERSION, score, type Answers } from "@/lib/indice/questions";
 import { DIMENSIONS_EN, QUESTIONS_EN, LEVELS_EN, GAP_ADVICE_EN, SIZES_EN, INDUSTRIES_EN } from "@/lib/indice/questions.en";
 import { saveLead } from "@/lib/supabase/client";
 import { Logo } from "@/components/ui/Logo";
@@ -31,7 +31,7 @@ const T = {
     titulo: <>¿Qué tan alineada está tu empresa <strong className="font-semibold">con su estrategia?</strong></>,
     texto: "Mide qué tan conectada está la estrategia con lo que hace cada persona el lunes por la mañana. Al terminar recibes tu índice de 0 a 100, tus cinco dimensiones y la primera brecha que conviene cerrar.",
     empezar: "Empezar el diagnóstico",
-    datos: [["20", "preguntas"], ["6", "minutos"], ["Gratis", "sin compromiso"]] as [string, string][],
+    datos: [[String(QUESTIONS.length), "preguntas"], ["6", "minutos"], ["Gratis", "sin compromiso"]] as [string, string][],
     mide: "Qué mide", mideTitulo: <>Cinco dimensiones que separan a una empresa alineada <strong className="font-semibold">de una que sólo tiene un plan.</strong></>,
     consejo: "Respóndelo pensando en cómo opera hoy tu empresa, no en cómo debería operar.",
     alt: "Cumbre nevada bajo un cielo morado",
@@ -61,7 +61,7 @@ const T = {
     titulo: <>How aligned is your organization <strong className="font-semibold">with its strategy?</strong></>,
     texto: "Measure how closely your strategy is connected to what every person does on Monday morning. When you finish, you’ll receive your alignment score from 0 to 100, your results across five dimensions, and the first gap to close.",
     empezar: "Start the assessment",
-    datos: [["20", "questions"], ["6", "minutes"], ["Free", "no obligation"]] as [string, string][],
+    datos: [[String(QUESTIONS.length), "questions"], ["6", "minutes"], ["Free", "no obligation"]] as [string, string][],
     mide: "What we measure", mideTitulo: <>Five dimensions that separate an aligned organization <strong className="font-semibold">from one that simply has a plan.</strong></>,
     consejo: "Answer based on how your organization actually operates today, not how it should.",
     alt: "Snow-capped peak under a purple sky",
@@ -126,7 +126,7 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const r = await saveLead({ ...lead, answers, total: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: en ? "indice-web-en" : "indice-web" });
+    const r = await saveLead({ ...lead, answers, total: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: en ? "indice-web-en" : "indice-web", indice_version: INDICE_VERSION });
     setMode(r.mode); setSaving(false); setStep("result");
   };
 

@@ -1,4 +1,9 @@
-/** Índice de Alineación mêtis · 5 dimensiones × 4 preguntas · escala 0–4. Ver docs/indice-de-alineacion.md */
+/**
+ * Índice de Alineación mêtis · 5 dimensiones, 21 preguntas (Ritmo de gestión tiene 5) · escala 0–4.
+ * Ver docs/indice-de-alineacion.md. La versión se guarda con cada respuesta para poder comparar
+ * resultados aunque cambien las preguntas (v1: 20 preguntas; v2: agrega la 21, conversaciones 1 a 1).
+ */
+export const INDICE_VERSION = "2";
 
 export interface Question { id: number; dim: number; text: string; options: [string, string, string, string, string] }
 export interface Dimension { id: number; name: string; short: string; question: string; color: string }
@@ -28,6 +33,7 @@ export const QUESTIONS: Question[] = [
   { id: 14, dim: 4, text: "¿Las sesiones se preparan con información ya cargada, o se dedican a construir y discutir el dato?", options: ["Se construye el dato en la sesión", "Se discute el dato", "Parte dato, parte decisión", "Se decide sobre datos ya validados", "Pre-lectura previa y sesión de decisiones"] },
   { id: 15, dim: 4, text: "¿Cada sesión termina con compromisos con responsable y fecha, y se revisan en la siguiente?", options: ["No", "Se anotan y se pierden", "Se anotan y se revisan a veces", "Se revisan siempre", "Se revisan y se escalan si vencen dos veces"] },
   { id: 16, dim: 4, text: "¿Lo que se decide en el nivel gerencial fluye al nivel directivo (sesiones en cascada)?", options: ["No", "Informalmente", "Por correo", "En la sesión del siguiente nivel", "Cascada formal y documentada"] },
+  { id: 21, dim: 4, text: "¿Cada jefe tiene una conversación 1 a 1 periódica con cada persona de su equipo para revisar avance, obstáculos y desarrollo?", options: ["No", "Sólo cuando hay problemas", "Algunos jefes, sin regularidad", "La mayoría, con frecuencia fija", "Todos, con frecuencia fija y acuerdos por escrito"] },
   { id: 17, dim: 5, text: "¿La evaluación del desempeño individual se basa en el cumplimiento de metas acordadas?", options: ["Por percepción", "Mayormente percepción", "Mezcla", "Mayormente metas", "Cumplimiento ponderado de metas aprobadas"] },
   { id: 18, dim: 5, text: "¿El bono o compensación variable se calcula con el cumplimiento ponderado del scorecard?", options: ["No hay variable", "Variable discrecional", "Variable con criterios poco claros", "Variable ligada a metas de área", "Variable ligada al scorecard individual"] },
   { id: 19, dim: 5, text: "¿Los colaboradores pueden ver en cualquier momento cómo van contra sus metas?", options: ["No", "Al final del año", "Trimestralmente", "Mensualmente", "En tiempo real"] },
