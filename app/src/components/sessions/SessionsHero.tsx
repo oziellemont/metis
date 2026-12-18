@@ -3,15 +3,15 @@
  * Encabezado de Sesiones: a la izquierda (70 %) la próxima sesión, la protagonista; a la derecha
  * (30 %) los pendientes de hoy: sesiones por terminar o aprobar y compromisos que vencen.
  */
-import type { ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
-import { ArrowRight, CalendarClock, CalendarPlus, CheckCheck, ClipboardCheck, Clock, Lock as LockIcon, MapPin, Play } from "lucide-react";
-import { AvatarGroup } from "@/components/ui/motion";
+import { ArrowRight, ArrowUpRight, CalendarClock, CalendarPlus, CalendarRange, CheckCheck, ClipboardCheck, Clock, Flag, Lock as LockIcon, MapPin, MessageCircle, Play, Target, Users, X } from "lucide-react";
+import { AvatarGroup, ExpandFrame } from "@/components/ui/motion";
 import { EmptyState } from "@/components/ui/feedback";
 import { DoneCheck } from "@/components/commitments/ui";
-import { cadenceOf } from "@/lib/sessions/cadence";
+import { cadenceOf, type CadenceDef } from "@/lib/sessions/cadence";
 import type { Commitment, Session, SessionKind, User } from "@/lib/domain/types";
 import { dueLabel, sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
 import type { Lock } from "@/lib/sessions/unlock";
@@ -174,5 +174,125 @@ export function PendingCard({ sessions, commitments, today, badge }: {
         {rest > 0 ? `Ver ${rest} más en compromisos` : "Ir a compromisos"} <ArrowRight size={12} />
       </Link>
     </section>
+  );
+}
+
+/**
+ * Tipos de sesión: una tarjeta sobria por tipo con la fecha de la siguiente. Al picarla crece a
+ * pantalla completa (como en el Mapa de alineación) y explica de qué trata. Sin colores de alerta:
+ * lo urgente vive en «Pendientes».
+ */
+export function KindCards({ items, badge, onGenerate, msg }: {
+  items: { kind: SessionKind; next: Session | null }[];
+  badge: (k: SessionKind) => ReactNode;
+  onGenerate?: () => void; msg?: string | null;
+}) {
+  const [opened, setOpened] = useState<SessionKind | null>(null);
+  const refs = useRef(new Map<SessionKind, HTMLButtonElement>());
+  const originOf = useCallback(() => (opened ? refs.current.get(opened)?.getBoundingClientRect() : undefined), [opened]);
+  const closeFrame = useCallback(() => setOpened(null), []);
+  return (
+    <section aria-label="Tipos de sesión">
+      <div className="mb-2.5 flex items-center justify-between gap-3 px-1">
+        <h2 className="text-sm font-semibold">Tipos de sesión</h2>
+        {onGenerate && (
+          <button type="button" onClick={onGenerate} title="Agenda las próximas 12 semanas sin duplicar lo que ya existe"
+            className="tap inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink">
+            <CalendarRange size={13} /> Generar calendario
+          </button>
+        )}
+      </div>
+      <ul className={clsx("grid gap-3 sm:grid-cols-2", items.length > 2 && "lg:grid-cols-4")}>
+        {items.map(({ kind, next }) => {
+          const c = cadenceOf(kind);
+          return (
+            <li key={kind}>
+              <button type="button" ref={(el) => { if (el) refs.current.set(kind, el); else refs.current.delete(kind); }}
+                onClick={() => setOpened(kind)} aria-label={`Ver de qué trata ${c.name}`}
+                className="group flex h-full w-full flex-col rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-[0_1px_2px_rgba(23,26,58,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-card active:scale-[.985]">
+                <div className="flex items-start justify-between gap-2">
+                  {badge(kind)}
+                  <ArrowUpRight size={16} className="text-slate-300 transition-colors group-hover:text-ink" />
+                </div>
+                <div className="mt-3 truncate text-[15px] font-semibold tracking-tight text-ink">{c.name}</div>
+                <div className="truncate text-xs text-slate-500">{[c.long !== c.name ? c.long : c.short, c.frequency].filter((v, i, a) => a.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i).join(" · ")}</div>
+                <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                  <CalendarClock size={13} className="shrink-0 text-slate-400" />
+                  <span className="truncate">{next ? <>Siguiente: <span className="font-medium text-ink">{sessionDateLabel(next.scheduledAt)}</span></> : "Sin fecha agendada"}</span>
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {msg && <p className="mt-2 px-1 text-xs text-slate-500">{msg}</p>}
+      {opened && (
+        <ExpandFrame origin={originOf} onClosed={closeFrame} label={`Qué es ${cadenceOf(opened).name}`}>
+          {(close) => <KindDetail c={cadenceOf(opened)} onClose={close} />}
+        </ExpandFrame>
+      )}
+    </section>
+  );
+}
+
+/** Detalle de un tipo: para qué es, qué se platica y qué debe salir. Sencillo. */
+function KindDetail({ c, onClose }: { c: CadenceDef; onClose: () => void }) {
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="relative isolate min-h-[260px] overflow-hidden bg-[#0E1030] px-6 pb-8 pt-6 text-white sm:px-12 sm:pb-10">
+        <Image src={KIND_PHOTO[c.kind]} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/65 to-[#0E1030]/10" />
+        <div className="flex justify-end">
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="tap grid h-10 w-10 place-items-center rounded-full bg-white/15 backdrop-blur hover:bg-white hover:text-ink"><X size={18} /></button>
+        </div>
+        <div className="mx-auto mt-10 max-w-4xl">
+          <div className="text-[12px] font-medium uppercase tracking-[0.2em] text-white/70">{c.frequency} · {c.duration}</div>
+          <h2 className="mt-2 text-4xl font-light tracking-tight sm:text-5xl">{c.name}{c.long !== c.name && <span className="font-semibold"> · {c.long}</span>}</h2>
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-10 sm:px-12">
+        <div className="grid gap-8 md:grid-cols-[1.1fr_1fr]">
+          <div>
+            <Block icon={<Target size={16} />} title="Objetivo">
+              <p className="text-xl font-light leading-relaxed text-ink">{c.purpose}</p>
+            </Block>
+            <Block icon={<Flag size={16} />} title="Qué debe salir">
+              <p className="text-[15px] leading-relaxed text-slate-600">{c.expected}</p>
+            </Block>
+            <Block icon={<Users size={16} />} title="Quiénes participan">
+              <p className="text-[15px] text-slate-600">{c.participants}</p>
+            </Block>
+          </div>
+          <div>
+            <Block icon={<MessageCircle size={16} />} title="Qué se platica">
+              <ol className="space-y-2">
+                {c.agenda.map((a, i) => (
+                  <li key={a} className="flex items-start gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[15px] text-ink">
+                    <span className="mt-px w-5 shrink-0 text-sm font-semibold tabular-nums text-indigo">{i + 1}</span>{a}
+                  </li>
+                ))}
+              </ol>
+            </Block>
+            {c.questions.length > 0 && (
+              <Block icon={<MessageCircle size={16} />} title="Preguntas que guían">
+                <ul className="space-y-1.5">
+                  {c.questions.map((q) => <li key={q} className="border-l-2 border-indigo/30 pl-3 text-[15px] italic text-slate-600">{q}</li>)}
+                </ul>
+              </Block>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Block({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <div className="mb-7">
+      <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">{icon}{title}</div>
+      {children}
+    </div>
   );
 }

@@ -6,15 +6,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, BellRing, CalendarClock, CalendarPlus, CalendarRange, CheckCircle2, ChevronDown, ClipboardCheck, Lock, Play, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, CalendarPlus, CheckCircle2, ChevronDown, ClipboardCheck, Lock, Play, Sparkles } from "lucide-react";
 import { AvatarGroup, ToggleBar } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
-import { NextSessionCard, PendingCard } from "@/components/sessions/SessionsHero";
+import { KindCards, NextSessionCard, PendingCard } from "@/components/sessions/SessionsHero";
 import { EmptyState } from "@/components/ui/feedback";
 import { Pct, SESSION_STATUS_UI } from "@/components/sessions/parts";
 import type { Session, SessionKind, User } from "@/lib/domain/types";
-import { cadenceOf, cadenceStatus, isStrategic, planCadence, type CadenceStatus } from "@/lib/sessions/cadence";
+import { cadenceOf, cadenceStatus, isStrategic, planCadence } from "@/lib/sessions/cadence";
 import { bucketOf, commitmentsOfSession, compliance, sessionDateLabel, sessionTitle, teamOf } from "@/lib/sessions/logic";
 import { isLocked, needsAttention, sessionLock } from "@/lib/sessions/unlock";
 import { DEFAULT_RV, lastClosedRvOf, openRvOf, planRvs } from "@/lib/sessions/rv";
@@ -78,6 +78,9 @@ export default function SesionesPage() {
   const rhythm = tab === "mine" && isLeader
     ? cadenceStatus(s.sessions, me.id, now, myKinds).map((r) => ({ ...r, pending: r.pending.filter((x) => !isLocked(x, s.sessions, now)) }))
     : [];
+  // tarjetas de tipos: con mi equipo, mis tipos; con mi jefe, las WTW y WTM que él conduce
+  const kindItems = (rhythm.length ? rhythm : hasBoss && boss && tab === "boss" ? cadenceStatus(s.sessions, boss.id, now, ["wtw", "wtm"]) : [])
+    .map((r) => ({ kind: r.kind, next: r.next }));
   // compromisos propios vencidos o de esta semana: se cumplen desde la tarjeta de pendientes
   const myDue = s.commitments
     .filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && ["late", "today", "week"].includes(bucketOf(c, now)))
@@ -131,7 +134,7 @@ export default function SesionesPage() {
               sessions={attention.map((x) => ({ x, title: titleOf(x), hint: `${hint(x)} · ${sessionDateLabel(x.scheduledAt).split(" · ")[0]}`, cta: ctaOf(x) }))} />
           </div>
 
-          {rhythm.length > 0 && <Rhythm rhythm={rhythm} onGenerate={generate} msg={planMsg} />}
+          {kindItems.length > 0 && <KindCards items={kindItems} badge={(k) => <KindBadge kind={k} />} onGenerate={tab === "mine" && isLeader ? generate : undefined} msg={planMsg} />}
 
           <section className="card overflow-hidden" aria-label="Agenda">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
@@ -199,55 +202,6 @@ export default function SesionesPage() {
 
       <NewSessionDialog open={dialog} onClose={() => setDialog(false)} leaderId={me.id} />
     </>
-  );
-}
-
-/** Estado de cada tipo de sesión, con un solo mensaje coherente (nunca «sin agendar» y «próxima» a la vez). */
-function rhythmState(r: CadenceStatus): { text: string; tone: "ok" | "warn" | "bad"; href?: string } {
-  if (r.pending.length) return { text: r.pending.length === 1 ? "1 por cerrar" : `${r.pending.length} por cerrar`, tone: "bad", href: `/sesiones/${r.pending[0].id}` };
-  if (!r.next) return { text: "Sin agendar", tone: "warn" };
-  if (r.due) return { text: `Hueco: la siguiente es ${sessionDateLabel(r.next.scheduledAt).split(" · ")[0]}`, tone: "warn", href: `/sesiones/${r.next.id}` };
-  return { text: sessionDateLabel(r.next.scheduledAt), tone: "ok", href: `/sesiones/${r.next.id}` };
-}
-
-function Rhythm({ rhythm, onGenerate, msg }: { rhythm: CadenceStatus[]; onGenerate: () => void; msg: string | null }) {
-  const states = rhythm.map((r) => ({ r, st: rhythmState(r) }));
-  const issues = states.filter((x) => x.st.tone !== "ok").length;
-  return (
-    <section className="card overflow-hidden" aria-label="Ritmo de gestión">
-      <div className="flex flex-wrap items-stretch">
-        <div className="flex min-w-[11rem] flex-col justify-center border-b border-slate-100 px-5 py-3 sm:border-b-0 sm:border-r">
-          <div className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-indigo">Ritmo de gestión</div>
-          <div className={clsx("mt-0.5 text-xs", issues ? "text-[#9A5B00]" : "text-slate-500")}>{issues ? `${issues} por atender` : "Todo agendado"}</div>
-        </div>
-        <ul className={clsx("grid flex-1 divide-slate-100", rhythm.length > 2 ? "grid-cols-2 lg:grid-cols-4 lg:divide-x" : "grid-cols-2 divide-x")}>
-          {states.map(({ r, st }) => {
-            const c = cadenceOf(r.kind);
-            const body = (
-              <>
-                <div className="flex items-center gap-2">
-                  <KindBadge kind={r.kind} small />
-                  <span className="truncate text-sm font-medium">{c.name}</span>
-                  <span className="hidden text-[11px] text-slate-400 xl:inline">{c.frequency}</span>
-                </div>
-                <div className={clsx("mt-1 flex items-center gap-1 truncate text-xs", st.tone === "bad" ? "text-coral" : st.tone === "warn" ? "text-[#9A5B00]" : "text-slate-500")}>
-                  {st.tone === "ok" ? <CalendarClock size={12} className="shrink-0" /> : <BellRing size={12} className="shrink-0" />}<span className="truncate">{st.text}</span>
-                </div>
-              </>
-            );
-            return (
-              <li key={r.kind} className="min-w-0">
-                {st.href ? <Link href={st.href} className="block h-full px-4 py-3 transition-colors hover:bg-slate-50">{body}</Link> : <div className="px-4 py-3">{body}</div>}
-              </li>
-            );
-          })}
-        </ul>
-        <div className="flex items-center border-t border-slate-100 px-4 py-2.5 sm:border-l sm:border-t-0">
-          <button className="btn-ghost !py-1.5 text-xs" onClick={onGenerate} title="Agenda las próximas 12 semanas sin duplicar lo que ya existe"><CalendarRange size={14} /> Generar calendario</button>
-        </div>
-      </div>
-      {msg && <p className="border-t border-slate-100 px-5 py-2 text-xs text-slate-500">{msg}</p>}
-    </section>
   );
 }
 
