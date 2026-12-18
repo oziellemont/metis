@@ -336,8 +336,8 @@ export default function Mapa() {
 
 /** La MEGA con su cifra resaltada en tono tenue (p. ej. «Crecer EBITDA 40% a 2028»). */
 function MegaText({ text }: { text: string }) {
-  const m = text.match(/\$?\d[\d.,]*\s?(%|M|MM|mdp)?/);
-  if (!m || m.index === undefined || /^\d{4}$/.test(m[0].trim())) return <>{text}</>;
+  const m = text.match(/\$\s?\d[\d.,]*\s?(MM|M|mdp|mil millones)?|\d[\d.,]*\s?%/);
+  if (!m || m.index === undefined) return <>{text}</>;
   return <>{text.slice(0, m.index)}<span className="font-normal text-slate-300">{m[0].trimEnd()}</span>{text.slice(m.index + m[0].trimEnd().length)}</>;
 }
 
