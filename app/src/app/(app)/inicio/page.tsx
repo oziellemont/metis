@@ -143,7 +143,7 @@ export default function Inicio() {
           <div className="card p-5">
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-[17px] font-medium">Mis compromisos</h2>
-              <Link href="/compromisos" className="text-sm text-indigo inline-flex items-center gap-1"><CheckSquare size={14} /> {plural(myCommitments.length, "abierto")}</Link>
+              <Link href="/sesiones#compromisos" className="text-sm text-indigo inline-flex items-center gap-1"><CheckSquare size={14} /> {plural(myCommitments.length, "abierto")}</Link>
             </div>
             {urgent.length === 0 ? <p className="text-sm text-slate-400">{myCommitments.length ? "Nada vence esta semana." : "Sin compromisos abiertos."}</p> : (
               <div className="divide-y divide-slate-100">{urgent.slice(0, 4).map((c) => <CommitmentRow key={c.id} c={c} showOwner={false} compact />)}</div>

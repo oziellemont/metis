@@ -61,7 +61,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const nowDate = new Date();
   const sessionsToApprove = s.sessions.filter((x) => x.leaderId === me.id && needsAttention(x, s.sessions, nowDate)).length;
 
-  const badgeOf = (t: NavTab) => (t.badge === "carga" ? pendingLoads : t.badge === "sesiones" ? sessionsToApprove : t.badge === "compromisos" ? dueCommitments : 0);
+  const badgeOf = (t: NavTab) => (t.badge === "carga" ? pendingLoads : t.badge === "sesiones" ? sessionsToApprove + dueCommitments : t.badge === "compromisos" ? dueCommitments : 0);
   const sectionBadge = (sec: NavSection) => sec.tabs.reduce((n, t) => n + badgeOf(t), 0);
 
   const [menu, setMenu] = useState(false);

@@ -57,11 +57,12 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   "/sesiones": {
-    title: "Sesiones",
-    purpose: "El ritmo de gestión del equipo: la WTW semanal, la WTM de cierre de mes, las revisiones estratégicas y las reuniones 1:1 (RV), con sus compromisos y apoyos.",
+    title: "Ejecución",
+    purpose: "Todo el ritmo de gestión en un solo lugar: la próxima sesión, lo que sigue en la agenda y, abajo, el tablero de compromisos y apoyos del equipo.",
     steps: [
-      "Arriba, en grande, la próxima sesión. A su lado, «Pendientes»: sesiones por cerrar o aprobar y tus compromisos que vencen. Atiéndelo primero.",
-      "«Tipos de sesión» muestra una tarjeta por cada tipo con la fecha de la siguiente. Tócala para ver de qué trata, quiénes participan y qué debe salir. «Generar calendario» las agenda de una vez.",
+      "Arriba, en grande, la próxima sesión. A su lado, «Lo que sigue»: primero lo pendiente (sesiones por cerrar o aprobar) y después las siguientes sesiones.",
+      "Toca «Lo que sigue» para abrir la agenda completa: en lista o en calendario, qué preparar para la siguiente sesión, el historial y los tipos de sesión. «Generar calendario» agenda las próximas 12 semanas de una vez.",
+      "Abajo está el tablero de compromisos: filtra con las tarjetas, cambia entre Tabla, Kanban y Calendario, y marca como cumplido directo en la fila.",
       "Antes de la junta abre «Preparar»: mêtis arma la presentación con el marcador, los compromisos de la sesión anterior y los apoyos abiertos.",
       "En la junta usa «Presentar» y captura compromisos y apoyos: qué, quién y para cuándo.",
       "Al terminar revisa el borrador y apruébalo: cada quien lo recibe como tarea en «Compromisos». En la siguiente WTW aparece si se cumplió o no.",
@@ -69,8 +70,9 @@ export const GUIDES: Record<string, Guide> = {
     faqs: [
       { q: "¿Quién participa?", a: "Tu equipo natural: las personas que te reportan directo. Su cumplimiento y compromisos abiertos los ves en «Mi equipo». Si alguien no aparece, revisa su jefe directo en Configuración → Usuarios." },
       { q: "¿Por qué una sesión dice «Bloqueada»?", a: "Para trabajar solo lo que sigue. La WTW se abre cuando cierras la anterior; la WTM y la Strategic Review, 2 semanas antes; la Strategy Review, 1 mes antes. Puedes cambiarle la fecha en cualquier momento." },
-      { q: "¿Qué hay en la agenda?", a: "Todas tus sesiones próximas en orden de fecha, incluidas las reuniones 1:1 (RV). Si a alguien le falta su 1:1, aparece con el botón «Agendar»." },
-      { q: "¿Qué muestran las tarjetas de tipos de sesión?", a: "Cada tarjeta es un tipo de sesión y abajo indica cuándo es la siguiente. Si dice «Sin fecha agendada», agéndala o usa «Generar calendario». Las sesiones que ya pasaron y siguen abiertas aparecen en «Pendientes»." },
+      { q: "¿Qué hay en la agenda?", a: "Al abrir «Lo que sigue» ves todas tus sesiones próximas en orden de fecha o en calendario, incluidas las reuniones 1:1 (RV). Si a alguien le falta su 1:1, aparece con el botón «Agendar»." },
+      { q: "¿Dónde quedaron los compromisos?", a: "En la misma página de Ejecución, debajo de la próxima sesión. Es el mismo tablero de siempre, con sus filtros y vistas." },
+      { q: "¿Qué muestran las tarjetas de tipos de sesión?", a: "Están dentro de la agenda completa. Cada tarjeta es un tipo de sesión y abajo indica cuándo es la siguiente. Si dice «Sin fecha agendada», agéndala o usa «Generar calendario». Las sesiones que ya pasaron y siguen abiertas aparecen primero en «Lo que sigue»." },
       { q: "¿Qué se presenta en una WTW?", a: "La WTW es la Operational Review: una lámina por colaborador con sus compromisos activos, los que cerró en la semana y sus solicitudes de apoyo (las que pidió y las que le pidieron). Los indicadores y proyectos se revisan en la WTM, la Business Performance Review." },
       { q: "¿Y en la WTM?", a: "El cierre del mes: scorecard de cada persona, lo que va debajo de la meta con su causa, el % de compromisos cumplidos del mes y 2–3 focos para el mes siguiente." },
       { q: "¿Los compromisos llegan en cuanto los capturo?", a: "No. Quedan como borrador hasta que el líder revisa y aprueba la sesión. Así nada sale con errores." },
