@@ -14,6 +14,7 @@ import { BlueprintRead, DiagnosisRead, PlanView } from "@/components/consulting/
 import { AlignmentRead, useOfficialAlignmentWith } from "@/components/consulting/live/Alignment";
 import { asAlignment } from "@/lib/consulting/align";
 import { EVIDENCE_KIND } from "@/components/consulting/live/Evidence";
+import { ClientDecks } from "@/components/consulting/ClientDecks";
 
 const when = (s: string | null) => s ? new Date(s).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
@@ -22,6 +23,7 @@ export default function Validaciones() {
   const [list, setList] = useState<MyReview[] | null>(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [decks, setDecks] = useState(0);
 
   const load = useCallback(async () => {
     if (!sb) return;
@@ -36,16 +38,16 @@ export default function Validaciones() {
   return (
     <div className="max-w-5xl page-in">
       <h1 className="text-2xl font-semibold">Validaciones de consultoría</h1>
-      <p className="text-sm text-slate-500 mt-1 max-w-2xl">Lo que tu consultor te envía para validar. Aprobar no cambia nada todavía: el consultor publica después y sólo lo que aprobaste. Si algo no te convence, pide cambios y explica qué.</p>
+      <p className="text-sm text-slate-500 mt-1 max-w-2xl">Lo que tu consultor te envía para validar y las presentaciones que comparte contigo. Aprobar no cambia nada todavía: el consultor publica después y sólo lo que aprobaste. Si algo no te convence, pide cambios y explica qué.</p>
 
       {!hasSupabase && <div className="card p-6 mt-6 text-sm text-slate-500">En el modo de demostración no hay validaciones. Con tu cuenta real verás aquí lo que tu consultor te envíe.</div>}
       {err && <div className="card p-4 mt-6 text-sm text-coral">{err}</div>}
       {hasSupabase && list === null && !err && <div className="text-sm text-slate-500 mt-6">Cargando…</div>}
-      {list && list.length === 0 && (
+      {list && list.length === 0 && decks === 0 && (
         <div className="card p-8 mt-6 text-center">
           <ShieldCheck size={22} className="mx-auto text-indigo" />
           <div className="font-semibold mt-2">No tienes nada por validar</div>
-          <p className="text-sm text-slate-500 mt-1">Cuando tu consultor te envíe un diagnóstico, un Blueprint u otro entregable, aparecerá aquí.</p>
+          <p className="text-sm text-slate-500 mt-1">Cuando tu consultor te envíe un diagnóstico, un Blueprint, una presentación u otro entregable, aparecerá aquí.</p>
         </div>
       )}
 
@@ -57,6 +59,7 @@ export default function Validaciones() {
       <div className="space-y-3 mt-3">
         {rest.map((x) => <Item key={x.version_id} x={x} open={open === x.version_id} onToggle={() => setOpen(open === x.version_id ? null : x.version_id)} onDone={load} />)}
       </div>
+      {sb && <ClientDecks sb={sb} onCount={setDecks} />}
     </div>
   );
 }

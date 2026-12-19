@@ -71,3 +71,20 @@ psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/decks_test.sql
 ```
 
 La reversa está en `docs/sql/0035_revertir.sql` (una transacción; deja la base igual que con 0034).
+
+## Presentaciones: edición, validación y compartir (migración 0036)
+
+`decks_d3_test.sql` corre sobre el shim y las migraciones 0001–0036, dentro de una transacción que se deshace al final.
+Verifica que sólo el equipo edita y sólo textos (no cifras, listas ni la fotografía); que nadie cambia ediciones ni estado
+a mano; que el cliente no ve borradores; que la aprobadora ve lo enviado, pide cambios con comentario obligatorio y aprueba;
+que lo enviado o aprobado no se edita ni se borra; que sólo el líder comparte, sólo lo aprobado y sólo con personas
+activas de la empresa; que quien la recibe sólo ve esa versión, no ve validaciones y deja de verla al darse de baja o al
+quitarle el acceso; que duplicar copia fotografía, fecha y ediciones; que otra empresa, un consultor sin asignación y un
+anónimo no ven nada; que todo queda en la bitácora; y que no toca el portal. Imprime `OK: decks D3`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/decks_d3_test.sql
+```
+
+La reversa está en `docs/sql/0036_revertir.sql` (deja la base igual que con 0035; se verificó con una huella de funciones,
+permisos, políticas, columnas y restricciones antes y después).

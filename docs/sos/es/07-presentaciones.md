@@ -5,12 +5,12 @@ subtitulo: Un solo motor para el pitch comercial, los entregables de consultorí
 etiqueta: Diseño de producto · Propuesta
 portada: cumbres-rosa
 cierre: cumbre-noche
-version: Versión 0.4 · D2: presentaciones por etapa y de cierre
+version: Versión 0.5 · D3: edición, aprobación y compartir
 ---
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
 
-<div class="nota">Estado: D1 en producción y D2 construida (requiere correr la migración 0035; ver sección 6 ter). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La IA sigue sin conectarse y depende de la fase P2 del Consulting Workspace.</div>
+<div class="nota">Estado: D1 en producción, D2 construida (migración 0035, sección 6 ter) y D3 construida (requiere correr la migración 0036; ver sección 6 quater). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La IA sigue sin conectarse y depende de la fase P2 del Consulting Workspace.</div>
 
 ## 1. Lo que ya tenemos y se reutiliza
 
@@ -155,16 +155,30 @@ D1 ya está hecho y se agregó lo que pediste: cuando alguien termina el Índice
 
 **Lo privado no sale.** La fotografía la arma la base, no la pantalla, y nunca incluye notas del consultor, notas o transcripciones de entrevistas, evidencia marcada como privada (sólo se cuenta), hallazgos no incluidos ni el nombre o puesto de quien respondió el Índice. Del Blueprint y del paquete de alineación sólo toma la última versión aprobada o publicada por el cliente; si todavía no hay, la lámina lo dice en lugar de mostrar un borrador.
 
-**Quién las ve.** Sólo el equipo asignado al encargo y el administrador de la plataforma. El cliente todavía no las ve: compartirlas y aprobarlas es D3. Las listas largas se recortan a seis elementos por lámina y el pie avisa cuántos hay en total.
+**Quién las ve.** Sólo el equipo asignado al encargo y el administrador de la plataforma. Validarlas y compartirlas con el cliente se agregó en D3 (sección 6 quater). Las listas largas se recortan a seis elementos por lámina y el pie avisa cuántos hay en total.
 
 **Para activarlo en producción.** Hay que correr la migración 0035 en Supabase. Sólo agrega una tabla y funciones nuevas; no cambia nada de lo existente ni toca el portal del cliente. Mientras no se corra, la sección avisa «Falta correr la migración 0035» y lo demás del encargo funciona igual. La prueba de aislamiento está en app/supabase/tests/decks_test.sql y la reversa en docs/sql/0035_revertir.sql.
+
+## 6 quater. Lo construido en D3
+
+**Editar sin perder las cifras.** Cada versión de una presentación de consultoría se puede ajustar mientras es borrador: cambiar la etiqueta, el título, el subtítulo o el párrafo de cada lámina, cambiar el orden de las láminas y ocultar las que no se quieran mostrar. Las cifras, las listas, las barras y el pie «Datos al…» no se editan: siguen saliendo de la fotografía de datos de esa versión. La portada siempre va primero y el cierre siempre al final; ninguna de las dos se oculta. No hay lienzo libre, sólo las plantillas cerradas del motor. El editor muestra cada lámina tal como se verá, marca las que cambiaron y permite volver al texto original.
+
+**Duplicar.** «Duplicar» crea la versión siguiente con la misma fotografía, la misma fecha de corte y los mismos ajustes, como borrador. Sirve para corregir algo de una versión ya enviada o aprobada sin tocarla. Para traer datos nuevos se sigue usando «Nueva versión con los datos de hoy».
+
+**Validación del cliente.** Igual que los entregables de P1: el consultor envía la versión más reciente a validar; el dueño del portal, o los aprobadores que el líder haya dado de alta en el encargo, la ven en Validaciones, la pueden presentar y bajar en PDF, y la aprueban o piden cambios con un comentario obligatorio. Quien envía no puede validar. Mientras está en validación no se edita; si el cliente pide cambios, el consultor ve el comentario, la edita y la vuelve a enviar. Una versión aprobada queda fija para siempre. El aviso de Inicio del cliente también cuenta las presentaciones por validar.
+
+**Compartir con cuenta.** Se aplicó la recomendación de la decisión 4: para clientes se comparte con cuenta, no con enlace. Sólo el consultor líder comparte, sólo una versión aprobada y sólo con personas activas de la empresa del cliente. Quien la recibe la ve al entrar a métis, en Validaciones, y puede presentarla o bajarla en PDF; no ve borradores, otras versiones ni los comentarios de validación. El líder puede quitar el acceso en cualquier momento, y si la persona se da de baja de la empresa deja de verla. El enlace con vencimiento para pitches comerciales queda para D4.
+
+**Qué no se puede.** Nadie edita a mano la fotografía, los textos o el estado: todo pasa por funciones de la base que revisan permisos y formato. Lo enviado o aprobado no se borra; el líder sólo borra borradores o versiones con cambios solicitados. Todo queda en la bitácora del encargo: guardar, duplicar, enviar, aprobar, pedir cambios, compartir y quitar acceso.
+
+**Para activarlo en producción.** Hay que correr la migración 0036 en Supabase. Agrega columnas a la tabla de presentaciones (las de D2 quedan como borradores sin ajustes y se ven igual), dos tablas nuevas y funciones nuevas; reemplaza las dos reglas de lectura y borrado de presentaciones. No toca P1, el portal del cliente ni métis CEO. Mientras no se corra, la sección avisa «Falta correr la migración 0036» y se puede seguir creando, presentando y bajando en PDF como en D2. La prueba de aislamiento está en app/supabase/tests/decks_d3_test.sql y la reversa en docs/sql/0036_revertir.sql.
 
 ## 7. Decisiones que necesito de ti
 
 1. **Empezar por D1.** El deck corporativo oficial y el motor común, sin base de datos ni IA.
 2. **Ficha de prospecto.** Propongo un registro ligero de prospecto en la Consola (empresa, industria, contexto, necesidades, objetivos), separado de los clientes, que nunca crea un portal. Si después se vuelve cliente, sus datos pasan al alta.
 3. **Uso de los leads del Índice.** Mostrar en un pitch el resultado del Índice que un prospecto contestó en el sitio, sólo si dio su consentimiento y sólo para el equipo métis.
-4. **Cómo se comparte.** Propongo compartir con cuenta (el destinatario entra a métis, como el aprobador de P1). La alternativa es un enlace con vencimiento, más práctico para prospectos pero menos controlado. Mi recomendación: cuenta para clientes y enlace con vencimiento sólo para pitches comerciales.
+4. **Cómo se comparte.** (Aplicado en D3 para clientes: con cuenta. El enlace con vencimiento para pitches queda pendiente para D4.) Propongo compartir con cuenta (el destinatario entra a métis, como el aprobador de P1). La alternativa es un enlace con vencimiento, más práctico para prospectos pero menos controlado. Mi recomendación: cuenta para clientes y enlace con vencimiento sólo para pitches comerciales.
 5. **PDF.** Propongo que el PDF lo genere el servidor con el mismo diseño de las láminas, en lugar de la impresión del navegador, para que se vea igual en cualquier equipo.
 6. **Precios en la propuesta comercial.** El sitio no muestra precios de consultoría. Confirmar si la propuesta comercial los lleva o si van en un documento aparte.
 
