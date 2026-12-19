@@ -252,3 +252,14 @@ p, li, dd, blockquote, figcaption, label { text-wrap: pretty; }
 @keyframes mapa-pulso { 0% { box-shadow: 0 0 0 0 rgb(79 63 224 / .35); } 70% { box-shadow: 0 0 0 12px rgb(79 63 224 / 0); } 100% { box-shadow: 0 0 0 0 rgb(79 63 224 / 0); } }
 .mapa-pulso::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; animation: mapa-pulso 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mapa-iman { transition: none; } .mapa-pulso::after { animation: none; } }
+
+/* Presentaciones: el PDF es una página 16:9 por lámina (impresión del navegador). */
+.deck-print-root { display: none; }
+@page deck { size: 297mm 167mm; margin: 0; }
+@media print {
+  html.deck-printing body > *:not(.deck-print-root) { display: none !important; }
+  html.deck-printing .deck-print-root { display: block !important; }
+  html.deck-printing body { background: #fff; }
+  .deck-page { page: deck; width: 297mm; height: 167mm; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .deck-page:last-child { break-after: auto; }
+}

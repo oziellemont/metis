@@ -13,12 +13,18 @@ export function supabaseBrowser() {
 export async function saveLead(lead: Record<string, unknown>): Promise<{ ok: boolean; mode: "supabase" | "local" }> {
   const sb = supabaseBrowser();
   if (sb) {
-    let { error } = await sb.from("leads").insert(lead);
-    // Antes de la migración 0031 no existe la columna de versión: se guarda sin ella para no perder el lead.
-    if (error && "indice_version" in lead && /indice_version/.test(`${error.message} ${error.details ?? ""} ${error.hint ?? ""}`)) {
-      const rest = { ...lead };
-      delete rest.indice_version;
-      ({ error } = await sb.from("leads").insert(rest));
+    let row: Record<string, unknown> = { ...lead };
+    let { error } = await sb.from("leads").insert(row);
+    // Si la tabla aún no tiene alguna columna (p. ej. la versión, migración 0031), se guarda sin ella
+    // para no perder el lead. Máximo 3 reintentos.
+    for (let i = 0; i < 3 && error; i++) {
+      const msg = `${error.message} ${error.details ?? ""} ${error.hint ?? ""}`;
+      const col = Object.keys(row).find((k) => k !== "score" && k !== "email" && k !== "company" && new RegExp(`['"\\s.]${k}['"\\s]`).test(` ${msg} `));
+      if (!col || !/column|schema cache/i.test(msg)) break;
+      const rest = { ...row };
+      delete rest[col];
+      row = rest;
+      ({ error } = await sb.from("leads").insert(row));
     }
     if (!error) return { ok: true, mode: "supabase" };
     console.error(error);
