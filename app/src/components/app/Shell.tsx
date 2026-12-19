@@ -2,11 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import clsx from "clsx";
 import {
-  Home, CalendarClock, Gauge, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu,
-  Settings, ChevronRight, PanelLeftClose, PanelLeftOpen,
+  Home, CalendarClock, Gauge, RotateCcw, Target, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, Settings,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
@@ -21,12 +19,10 @@ import { SectionTabs } from "@/components/app/SectionTabs";
 import { needsAttention } from "@/lib/sessions/unlock";
 import { CrossIcon, SelectMenu, useRubberBand } from "@/components/ui/motion";
 
-/** Ícono de cada sección del menú lateral. */
+/** Ícono de cada sección de la barra superior. */
 const ICON: Record<SectionKey, React.ElementType> = {
   inicio: Home, estrategia: Target, desempeno: Gauge, ejecucion: CalendarClock, config: Settings,
 };
-
-const COMPACT_KEY = "metis-nav-compact";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -68,69 +64,47 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const badgeOf = (t: NavTab) => (t.badge === "carga" ? pendingLoads : t.badge === "sesiones" ? sessionsToApprove : t.badge === "compromisos" ? dueCommitments : 0);
   const sectionBadge = (sec: NavSection) => sec.tabs.reduce((n, t) => n + badgeOf(t), 0);
 
-  // menú compacto (sólo íconos): se recuerda en este navegador; Ctrl/⌘ + B lo alterna
-  const [compact, setCompact] = useState(false);
-  useEffect(() => { try { setCompact(localStorage.getItem(COMPACT_KEY) === "1"); } catch { /* sin almacenamiento */ } }, []);
-  const toggleCompact = () => setCompact((c) => {
-    try { localStorage.setItem(COMPACT_KEY, c ? "0" : "1"); } catch { /* sin almacenamiento */ }
-    return !c;
-  });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key === "b" || e.key === "B") && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) { e.preventDefault(); toggleCompact(); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
 
-  /** Botón de una sección (o enlace suelto) del menú lateral. */
-  const Btn = ({ href, label, icon: Icon, active, badge = 0, badgeTone = "bg-coral", rail }: {
-    href: string; label: string; icon: React.ElementType; active: boolean; badge?: number; badgeTone?: string; rail: boolean;
-  }) => {
-    const base = clsx("relative flex items-center rounded-full text-[14px] transition-colors", rail ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3.5 py-2.5");
-    if (locked) {
-      return (
-        <span data-tip={rail ? `${label} · se desbloquea al completar mêtis Academy` : undefined} title={rail ? undefined : "Se desbloquea al completar mêtis Academy"}
-          className={clsx(base, "text-white/25 cursor-not-allowed select-none")}>
-          <Icon size={17} className="shrink-0" />
-          {!rail && <><span className="truncate">{label}</span><Lock size={12} className="ml-auto" /></>}
-        </span>
-      );
-    }
-    return (
-      <Link href={href} data-nav={href} aria-current={active ? "page" : undefined} aria-label={rail ? label : undefined} data-tip={rail ? label : undefined}
-        className={clsx(base, "z-10", active ? "text-white font-medium" : "text-white/55 hover:text-white")}>
-        <Icon size={17} strokeWidth={active ? 2 : 1.6} className="shrink-0" />
-        {!rail && <span className="truncate">{label}</span>}
-        {badge > 0 && (rail
-          ? <span aria-hidden className={clsx("absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-[#0E1030]", badgeTone)} />
-          : <span className={clsx("ml-auto chip text-white text-[10px] px-1.5", badgeTone)}>{badge}</span>)}
-      </Link>
-    );
-  };
-
-  // opción activa del menú lateral (sobre ella se desliza la cápsula)
+  // opción activa de la barra superior (sobre ella se desliza la cápsula morada)
   const onConsola = path === "/consola" || path.startsWith("/consola/");
   const activeHref = onAcademy ? "/academy" : onConsola ? "/consola" : current ? current.section.tabs[0].href : null;
 
-  const nav = (rail: boolean) => (
-    <GlideNav label="Menú principal" active={activeHref} rail={rail}>
-      {main.map((sec) => (
-        <Btn key={sec.key} rail={rail} href={sec.tabs[0].href} label={sec.label} icon={ICON[sec.key]}
-          active={current?.section.key === sec.key} badge={sectionBadge(sec)}
-          badgeTone={sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral"} />
-      ))}
-      <Btn rail={rail} href="/academy" label="Academy" icon={GraduationCap} active={onAcademy} />
-      {(config || s.isPlatformAdmin) && (
-        <>
-          <div role="separator" className={clsx("!my-5 border-t border-white/10", rail ? "mx-2" : "mx-3.5")} />
-          {config && <Btn rail={rail} href={config.tabs[0].href} label={config.label} icon={Settings} active={current?.section.key === "config"} />}
-          {s.isPlatformAdmin && <Btn rail={rail} href="/consola" label="Consola de clientes" icon={Shield} active={onConsola} />}
-        </>
-      )}
+  /** Opciones de la barra: secciones, Academy y, según el rol, Configuración y Consola de clientes. */
+  const items: { href: string; label: string; icon: React.ElementType; badge: number; badgeTone: string }[] = [
+    ...main.map((sec) => ({
+      href: sec.tabs[0].href, label: sec.label, icon: ICON[sec.key], badge: sectionBadge(sec),
+      badgeTone: sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral",
+    })),
+    { href: "/academy", label: "Academy", icon: GraduationCap, badge: 0, badgeTone: "bg-coral" },
+    ...(config ? [{ href: config.tabs[0].href, label: config.label, icon: Settings, badge: 0, badgeTone: "bg-coral" }] : []),
+    ...(s.isPlatformAdmin ? [{ href: "/consola", label: "Consola de clientes", icon: Shield, badge: 0, badgeTone: "bg-coral" }] : []),
+  ];
+
+  const nav = (vertical: boolean) => (
+    <GlideNav label="Menú principal" active={activeHref} vertical={vertical}>
+      {(target) => items.map(({ href, label, icon: Icon, badge, badgeTone }) => {
+        const on = target === href;
+        const base = clsx("relative z-10 flex items-center gap-2 whitespace-nowrap rounded-full transition-colors duration-200",
+          vertical ? "px-4 py-2.5 text-[15px]" : "px-3.5 py-2 text-[14px]");
+        // Academy siempre abre; el resto espera a que se complete el curso
+        if (locked && href !== "/academy") {
+          return (
+            <span key={href} title="Se desbloquea al completar mêtis Academy" className={clsx(base, "cursor-not-allowed select-none text-slate-300")}>
+              <Icon size={16} className={clsx("shrink-0", !vertical && "hidden min-[1500px]:block")} /><span>{label}</span><Lock size={12} className={vertical ? "ml-auto" : ""} />
+            </span>
+          );
+        }
+        return (
+          <Link key={href} href={href} data-nav={href} aria-current={href === activeHref ? "page" : undefined}
+            className={clsx(base, on ? "font-medium text-white" : "text-slate-500 hover:text-ink")}>
+            <Icon size={16} strokeWidth={on ? 2 : 1.7} className={clsx("shrink-0", !vertical && "hidden min-[1500px]:block")} />
+            <span>{label}</span>
+            {badge > 0 && <span className={clsx("grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold text-white", vertical && "ml-auto", on && "ring-2 ring-white/70", badgeTone)}>{badge}</span>}
+          </Link>
+        );
+      })}
     </GlideNav>
   );
 
@@ -140,49 +114,43 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="plataforma min-h-screen">
-    <div className="stage-root flex min-h-screen">
-      <aside className={clsx("nav-rail no-print hidden md:block shrink-0", compact ? "w-[4.75rem]" : "w-[17rem]")}>
-        <div className="sticky top-0 h-screen"><SideNav rail={compact} onToggle={toggleCompact}>{nav(compact)}</SideNav></div>
-      </aside>
-
+    <div className="stage-root flex min-h-screen flex-col">
       {menu && (
         <div className="no-print md:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Menú">
-          <button className="detail-fade absolute inset-0 bg-[#0E1030]/50 backdrop-blur-[2px]" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
-          <div className="help-in absolute inset-y-0 left-0 w-[min(19rem,86vw)] shadow-2xl">
-            <SideNav rail={false} onClose={() => setMenu(false)}>{nav(false)}</SideNav>
+          <button className="detail-fade absolute inset-0 bg-[#0E1030]/40 backdrop-blur-[2px]" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
+          <div className="help-in absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between px-5 pt-5 pb-4">
+              <Link href="/inicio" className="flex items-center" aria-label="Ir a inicio"><Logo height={26} priority /></Link>
+              <button onClick={() => setMenu(false)} className="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink" aria-label="Cerrar menú"><X size={18} /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">{nav(true)}</div>
           </div>
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200/70 bg-[#F7F7FB]/85 backdrop-blur px-4 md:px-8 py-3">
-          <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-200/60" aria-label="Abrir menú" aria-expanded={menu}><CrossIcon on={menu} a={<Menu size={20} />} b={<X size={20} />} /></button>
-          <Link href="/inicio" className="md:hidden flex items-center" aria-label="Ir a inicio"><Logo variant="icon" height={26} /></Link>
-          {current && !locked && (
-            <div className="hidden md:flex min-w-0 items-center gap-1.5 text-sm">
-              <span className={clsx("truncate", current.section.tabs.length > 1 ? "text-slate-400" : "font-semibold text-ink")}>{current.section.label}</span>
-              {current.section.tabs.length > 1 && (
-                <>
-                  <ChevronRight size={14} className="shrink-0 text-slate-300" />
-                  <span className="truncate font-semibold text-ink">{current.tab.label}</span>
-                </>
-              )}
-            </div>
-          )}
-          <div className="ml-auto flex items-center gap-2">
+      <header className="no-print sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6 xl:gap-5">
+          <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-100" aria-label="Abrir menú" aria-expanded={menu}><CrossIcon on={menu} a={<Menu size={20} />} b={<X size={20} />} /></button>
+          <Link href="/inicio" className="flex shrink-0 items-center" aria-label="Ir a inicio"><Logo height={26} priority /></Link>
+          <div className="hidden min-w-0 overflow-x-auto py-0.5 xl:block [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <GlobalSearch pages={searchPages} />
             {s.saving && <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400"><Loader2 size={12} className="animate-spin" /> Guardando…</span>}
             {s.tenants.length > 1 ? (
               <SelectMenu className="hidden sm:block" label="Empresa" title="Cambiar de empresa" value={s.tenant.id} onChange={(v) => s.switchTenant(v)} options={s.tenants.map((t) => ({ value: t.id, label: t.name }))} />
             ) : (
-              <span className="hidden sm:inline-flex max-w-[16rem] items-center rounded-full border border-slate-200 bg-white py-1.5 px-4 text-sm text-ink" title="Empresa"><span className="truncate">{s.tenant.name}</span></span>
+              <span className="hidden sm:inline-flex max-w-[13rem] items-center rounded-full border border-slate-200 bg-white py-1.5 px-4 text-sm text-ink" title="Empresa"><span className="truncate">{s.tenant.name}</span></span>
             )}
             {!real && (
               <SelectMenu className="hidden sm:block" label="Ver como" title="Modo demo · ver como" value={s.currentUserId} onChange={(v) => s.setCurrentUser(v)} options={s.users.map((u) => ({ value: u.id, label: u.name }))} />
             )}
             <span title={`${me.name}${me.email ? ` · ${me.email}` : ""}`}><Avatar initials={me.initials} /></span>
           </div>
-        </header>
+        </div>
+        {/* en pantallas medianas la barra de pestañas baja a su propia fila para no apretarse */}
+        <div className="hidden overflow-x-auto px-4 pb-2.5 sm:px-6 md:block xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
+      </header>
+      <div className="flex-1 min-w-0 flex flex-col">
         {!real && (
           <div className="no-print bg-amber-soft text-[#9A5B00] text-xs px-4 md:px-8 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span><strong>Modo demo</strong> · datos ficticios de Grupo Andes · los cambios se guardan sólo en este navegador.</span>
@@ -220,10 +188,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Grupo del menú lateral con una cápsula que se desliza hasta la opción activa
- * (la misma idea que las pestañas de cada sección, en versión noche).
+ * Barra de secciones con una cápsula morada que se desliza hasta la opción activa y una sombra tenue
+ * que sigue al cursor (la misma animación «pill glide» de las pestañas de cada sección).
+ * En el panel del celular se usa en vertical.
  */
-function GlideNav({ label, active, rail, children }: { label: string; active: string | null; rail: boolean; children: React.ReactNode }) {
+function GlideNav({ label, active, vertical, children }: { label: string; active: string | null; vertical: boolean; children: (target: string | null) => React.ReactNode }) {
   const wrap = useRef<HTMLElement>(null);
   type Box = { y: number; x: number; w: number; h: number; key?: string };
   const [pill, setPill] = useState<Box | null>(null);
@@ -235,21 +204,17 @@ function GlideNav({ label, active, rail, children }: { label: string; active: st
   const target = pending ?? active;
   const box = (el: HTMLElement): Box => ({ y: el.offsetTop, x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight });
   useLayoutEffect(() => {
-    const update = () => {
-      const el = target ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(target)}"]`) : null;
-      setPill(el ? box(el) : null);
-    };
+    const find = () => (target ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(target)}"]`) : null);
+    const update = () => { const el = find(); setPill(el ? box(el) : null); };
     update();
     // la primera vez se coloca sin animación; después se desliza
     const t = requestAnimationFrame(() => setReady(true));
     const ro = new ResizeObserver(update);
     if (wrap.current) ro.observe(wrap.current);
-    // al contraer o expandir el menú, la cápsula sigue al botón mientras cambia el ancho
-    const aside = wrap.current?.closest("aside");
-    const end = () => update();
-    aside?.addEventListener("transitionend", end);
-    return () => { cancelAnimationFrame(t); ro.disconnect(); aside?.removeEventListener("transitionend", end); };
-  }, [target, rail]);
+    document.fonts?.ready.then(update).catch(() => {});
+    if (!vertical) find()?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    return () => { cancelAnimationFrame(t); ro.disconnect(); };
+  }, [target, vertical]);
   const over = (e: React.MouseEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]");
     if (el && wrap.current?.contains(el)) setHover({ ...box(el), key: el.dataset.nav });
@@ -257,22 +222,23 @@ function GlideNav({ label, active, rail, children }: { label: string; active: st
   // sobre la opción ya seleccionada no se dibuja sombra (igual que en las pestañas)
   const onActive = !!hover && hover.key === target;
   return (
-    <nav ref={wrap} className="relative space-y-1" aria-label={label} onMouseOver={over} onMouseLeave={() => setHover(null)}
+    <nav ref={wrap} aria-label={label} onMouseOver={over} onMouseLeave={() => setHover(null)}
+      className={clsx("relative", vertical ? "flex flex-col gap-1" : "inline-flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-50 p-1")}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); if (el?.dataset.nav) setPending(el.dataset.nav); }}>
       {hover && (
-        <span aria-hidden className="nav-glide pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.05]"
+        <span aria-hidden className="nav-glide pointer-events-none absolute left-0 top-0 rounded-full bg-slate-200/60"
           style={{ transform: `translate(${hover.x}px, ${hover.y}px)`, width: hover.w, height: hover.h, opacity: onActive ? 0 : 1 }} />
       )}
       {pill && (
-        <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-white/[0.11] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.08]", ready && "nav-glide")}
+        <span aria-hidden className={clsx("pointer-events-none absolute left-0 top-0 rounded-full bg-indigo shadow-[0_6px_16px_-6px_rgba(79,63,224,0.55)]", ready && "nav-glide")}
           style={{ transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }} />
       )}
-      {children}
+      {children(target)}
     </nav>
   );
 }
 
-/** Etiqueta flotante para los íconos del menú compacto (cualquier elemento con data-tip). */
+/** Etiqueta flotante para cualquier elemento con data-tip. */
 function RailTooltip() {
   const [tip, setTip] = useState<{ text: string; x: number; y: number; side: boolean } | null>(null);
   useEffect(() => {
@@ -294,33 +260,6 @@ function RailTooltip() {
     <div role="tooltip" className={clsx("detail-fade pointer-events-none fixed z-[80] whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg", tip.side ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full")}
       style={{ left: tip.x, top: tip.y }}>
       {tip.text}
-    </div>
-  );
-}
-
-/**
- * Menú lateral con el lenguaje del sitio: noche índigo con la cumbre al fondo, logo claro y la
- * sección activa resaltada. En escritorio puede contraerse a sólo íconos; en celular es un panel.
- */
-function SideNav({ children, onClose, rail, onToggle }: { children: React.ReactNode; onClose?: () => void; rail: boolean; onToggle?: () => void }) {
-  return (
-    <div className="relative isolate flex h-full flex-col overflow-hidden bg-[#0E1030] text-white">
-      <Image src="/sitio/cumbre-noche.webp" alt="" fill sizes="300px" className="-z-20 object-cover object-bottom opacity-60" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0E1030] via-[#0E1030]/95 to-[#0E1030]/70" />
-      <div className={clsx("flex items-center pt-6 pb-5", rail ? "flex-col gap-3 px-2" : "justify-between px-6")}>
-        <Link href="/inicio" className="flex items-center" aria-label="Ir a inicio">
-          {rail ? <Logo variant="icon" height={28} priority /> : <Logo variant="light" height={28} priority />}
-        </Link>
-        {onToggle && (
-          <button onClick={onToggle} data-tip={rail ? "Expandir menú (Ctrl B)" : undefined} title={rail ? undefined : "Contraer menú (Ctrl B)"}
-            aria-label={rail ? "Expandir menú" : "Contraer menú"}
-            className="grid h-8 w-8 place-items-center rounded-full text-white/55 hover:bg-white/10 hover:text-white">
-            <CrossIcon on={rail} a={<PanelLeftClose size={17} />} b={<PanelLeftOpen size={17} />} />
-          </button>
-        )}
-        {onClose && <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label="Cerrar menú"><X size={18} /></button>}
-      </div>
-      <div className={clsx("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-6 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,.15)_transparent]", rail ? "px-2" : "px-4")}>{children}</div>
     </div>
   );
 }

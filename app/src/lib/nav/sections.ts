@@ -1,7 +1,7 @@
 /**
  * Navegación de la plataforma por secciones.
  *
- * Cada sección es un solo botón del menú lateral. Al entrar, sus subpantallas se recorren con
+ * Cada sección es una pestaña de la barra superior. Al entrar, sus subpantallas se recorren con
  * pestañas (tab pill). Las rutas no cambian: sólo se agrupan. Los permisos los decide quien
  * llama (ver `visibleSections`).
  */

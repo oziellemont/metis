@@ -242,7 +242,7 @@ export const GUIDES: Record<string, Guide> = {
 const FALLBACK: Guide = {
   title: "mêtis",
   purpose: "Tu plataforma de alineación estratégica.",
-  steps: ["Usa el menú de la izquierda para moverte.", "Presiona ⌘K para buscar cualquier cosa."],
+  steps: ["Usa la barra de arriba para moverte entre secciones.", "Presiona ⌘K para buscar cualquier cosa."],
   faqs: [],
 };
 
