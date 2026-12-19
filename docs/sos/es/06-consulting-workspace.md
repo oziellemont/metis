@@ -5,12 +5,12 @@ subtitulo: Auditoría, mapa de correspondencia y decisiones para que el consulto
 etiqueta: Diseño de producto · P0 y P1
 portada: monterrey-sierra
 cierre: cumbre-noche
-version: Versión 0.2 · P1 construido, migración por correr
+version: Versión 0.3 · P1 en producción, presentaciones en el plan
 ---
 
 Este documento cierra la fase P0 del espacio de consultoría y de Métis Intelligence. Dice qué existe hoy, cómo se conecta cada actividad de la metodología con la plataforma, qué falta construir y qué decisiones necesitan tu aprobación antes de crear tablas o conectar IA.
 
-<div class="nota">Estado: P1 construido. Con la migración 0032 en la base, /consola/consultoria guarda de verdad: encargos, actividades, evidencia, entrevistas, Índice del equipo, hallazgos, Blueprint, validaciones del cliente, publicación a MEGA y LAE, y Growth. Mientras la migración no se corra, sigue mostrando el prototipo de P0 sólo al equipo métis. La IA sigue sin conectar (P2). La sección 11 resume lo construido.</div>
+<div class="nota">Estado: P1 construido y la migración 0032 ya corrida. Con ella en la base, /consola/consultoria guarda de verdad: encargos, actividades, evidencia, entrevistas, Índice del equipo, hallazgos, Blueprint, validaciones del cliente, publicación a MEGA y LAE, y Growth. La IA sigue sin conectar (P2). La sección 11 resume lo construido.</div>
 
 ## 1. Decisiones ya tomadas
 
@@ -148,11 +148,12 @@ Aprobadas al arrancar P1, con estas precisiones:
 | Fase | Qué se entrega | Necesita |
 |---|---|---|
 | P0 | Este documento y el prototipo navegable | Hecho |
-| P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; Discover y Design interactivos; borradores, validación y publicación para MEGA y LAE; Growth en Evolve | Construido. Falta correr la migración 0032 |
+| P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; Discover y Design interactivos; borradores, validación y publicación para MEGA y LAE; Growth en Evolve | Construido; migración 0032 corrida |
 | P1b | Align: catálogo, Owners y scorecards en borrador, publicados al motor actual sin duplicar | P1 |
 | P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Decisiones 1 a 3 |
 | P3 | Execute desde el encargo (leer cadencia, carga y compromisos); capacidades de Alineación y Ejecución | P1b |
 | P4 | Evolve: Growth Sprints conectados a la cadencia; capacidad de Crecimiento (las oportunidades y experimentos ya están en P1) | P3 |
+| D1 a D4 | Presentaciones: motor común y deck corporativo (D1), presentaciones por etapa desde los datos del encargo (D2), edición, versiones y compartir (D3), pitch comercial y narrativa con IA (D4). Detalle en el documento 07-presentaciones | D1 sin dependencias; D2 y D3 entre P1b y P2; D4 después de P2 |
 
 ## 9. Riesgos
 
