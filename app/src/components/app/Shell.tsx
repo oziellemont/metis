@@ -86,22 +86,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <GlideNav label="Menú principal" active={activeHref} vertical={vertical}>
       {(target) => items.map(({ href, label, icon: Icon, badge, badgeTone }) => {
         const on = target === href;
-        const base = clsx("relative z-10 flex items-center gap-2 whitespace-nowrap rounded-full transition-colors duration-200",
-          vertical ? "px-4 py-2.5 text-[15px]" : "px-3.5 py-2 text-[14px]");
+        // en la barra superior sólo va el ícono (todos del mismo tamaño) y el nombre sale al pasar el mouse
+        const base = clsx("relative z-10 flex items-center whitespace-nowrap rounded-full transition-colors duration-200",
+          vertical ? "gap-2 px-4 py-2.5 text-[15px]" : "h-10 w-10 justify-center");
+        const tip = vertical ? undefined : label;
         // Academy siempre abre; el resto espera a que se complete el curso
         if (locked && href !== "/academy") {
           return (
-            <span key={href} title="Se desbloquea al completar mêtis Academy" className={clsx(base, "cursor-not-allowed select-none text-slate-300")}>
-              <Icon size={16} className={clsx("shrink-0", !vertical && "hidden min-[1500px]:block")} /><span>{label}</span><Lock size={12} className={vertical ? "ml-auto" : ""} />
+            <span key={href} data-tip={vertical ? undefined : `${label} · se desbloquea al completar mêtis Academy`} title={vertical ? "Se desbloquea al completar mêtis Academy" : undefined} aria-label={vertical ? undefined : label} className={clsx(base, "cursor-not-allowed select-none text-slate-300")}>
+              <Icon size={vertical ? 16 : 18} className="shrink-0" /><span className={vertical ? "" : "sr-only"}>{label}</span><Lock size={vertical ? 12 : 9} className={vertical ? "ml-auto" : "absolute bottom-1.5 right-1.5"} />
             </span>
           );
         }
         return (
-          <Link key={href} href={href} data-nav={href} aria-current={href === activeHref ? "page" : undefined}
+          <Link key={href} href={href} data-nav={href} data-tip={tip} aria-label={vertical ? undefined : label} aria-current={href === activeHref ? "page" : undefined}
             className={clsx(base, on ? "font-medium text-white" : "text-slate-500 hover:text-ink")}>
-            <Icon size={16} strokeWidth={on ? 2 : 1.7} className={clsx("shrink-0", !vertical && "hidden min-[1500px]:block")} />
-            <span>{label}</span>
-            {badge > 0 && <span className={clsx("grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold text-white", vertical && "ml-auto", on && "ring-2 ring-white/70", badgeTone)}>{badge}</span>}
+            <Icon size={vertical ? 16 : 19} strokeWidth={on ? 2 : 1.7} className="shrink-0" />
+            <span className={vertical ? "" : "sr-only"}>{label}</span>
+            {badge > 0 && <span className={clsx("grid place-items-center rounded-full font-semibold text-white", vertical ? "ml-auto h-[18px] min-w-[18px] px-1 text-[10px]" : "absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 text-[9px] ring-2 ring-white", vertical && on && "ring-2 ring-white/70", badgeTone)}>{badge}</span>}
           </Link>
         );
       })}
@@ -129,11 +131,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       <header className="no-print sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-5">
+        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-5">
           <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-100" aria-label="Abrir menú" aria-expanded={menu}><CrossIcon on={menu} a={<Menu size={20} />} b={<X size={20} />} /></button>
           <Link href="/inicio" className="flex w-fit shrink-0 items-center" aria-label="Ir a inicio"><Logo variant="icon" height={34} priority /></Link>
           {/* menú centrado en la barra; si el lado derecho crece, se recorre sin encimarse */}
-          <div className="hidden min-w-0 overflow-x-auto py-0.5 xl:block [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
+          <div className="hidden min-w-0 overflow-x-auto py-0.5 md:block [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
           <div className="ml-auto flex shrink-0 items-center justify-end gap-2">
             <GlobalSearch pages={searchPages} overlay />
             {s.saving && <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400"><Loader2 size={12} className="animate-spin" /> Guardando…</span>}
@@ -148,8 +150,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span title={`${me.name}${me.email ? ` · ${me.email}` : ""}`}><Avatar initials={me.initials} /></span>
           </div>
         </div>
-        {/* en pantallas medianas la barra de pestañas baja a su propia fila para no apretarse */}
-        <div className="hidden overflow-x-auto px-4 pb-2.5 sm:px-6 md:block xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><div className="mx-auto w-fit">{nav(false)}</div></div>
       </header>
       <div className="flex-1 min-w-0 flex flex-col">
         {!real && (
@@ -241,7 +241,7 @@ function GlideNav({ label, active, vertical, children }: { label: string; active
 
 /** Etiqueta flotante para cualquier elemento con data-tip. */
 function RailTooltip() {
-  const [tip, setTip] = useState<{ text: string; x: number; y: number; side: boolean } | null>(null);
+  const [tip, setTip] = useState<{ text: string; x: number; y: number; side: boolean; below?: boolean } | null>(null);
   useEffect(() => {
     const over = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.("[data-tip]") as HTMLElement | null;
@@ -249,7 +249,8 @@ function RailTooltip() {
       const r = el.getBoundingClientRect();
       // en el menú lateral la etiqueta sale a la derecha; en el resto, arriba y centrada
       const side = !!el.closest("aside");
-      setTip(side ? { text: el.dataset.tip || "", x: r.right + 10, y: r.top + r.height / 2, side } : { text: el.dataset.tip || "", x: r.left + r.width / 2, y: r.top - 8, side });
+      const below = !side && !!el.closest("header");
+      setTip(side ? { text: el.dataset.tip || "", x: r.right + 10, y: r.top + r.height / 2, side } : { text: el.dataset.tip || "", x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, side, below });
     };
     const hide = () => setTip(null);
     document.addEventListener("mouseover", over);
@@ -258,7 +259,7 @@ function RailTooltip() {
   }, []);
   if (!tip) return null;
   return (
-    <div role="tooltip" className={clsx("detail-fade pointer-events-none fixed z-[80] whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg", tip.side ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full")}
+    <div role="tooltip" className={clsx("detail-fade pointer-events-none fixed z-[80] whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg", tip.side ? "-translate-y-1/2" : tip.below ? "-translate-x-1/2" : "-translate-x-1/2 -translate-y-full")}
       style={{ left: tip.x, top: tip.y }}>
       {tip.text}
     </div>
