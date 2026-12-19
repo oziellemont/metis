@@ -16,6 +16,7 @@ export type DeckSlide =
   | (Base & { t: "index"; kicker: string; title: string; score: number; scoreLabel: string; level: string; reading?: string; dims: { name: string; pct: number; weak: boolean }[] })
   | (Base & { t: "grid"; kicker: string; title: string; items: { title: string; text: string }[] })
   | (Base & { t: "blocks"; kicker: string; title: string; blocks: { label: string; text: string }[] })
+  | (Base & { t: "platform"; lang: Lang; kicker: string; title: string; body?: string; screens: { id: string; name: string; text: string }[]; also?: string })
   | (Base & { t: "closing"; kicker: string; title: string; body?: string; signature: string; photo: Photo });
 
 export interface Deck {

@@ -139,6 +139,34 @@ describe("presentación del prospecto", () => {
   });
 });
 
+describe("lámina de plataforma", () => {
+  it("aparece una sola vez en la corporativa y en la del prospecto, en su idioma", () => {
+    for (const d of [buildCorporateDeck("es", NOW), buildCorporateDeck("en", NOW), buildProspectDeck(base, NOW), buildProspectDeck({ ...base, lang: "en" }, NOW)]) {
+      const ps = d.slides.filter((s) => s.t === "platform");
+      expect(ps).toHaveLength(1);
+      expect(ps[0].t === "platform" && ps[0].lang).toBe(d.lang);
+    }
+  });
+  it("muestra cinco pantallas con los nombres y textos oficiales del sitio y menciona el resto", () => {
+    for (const lang of ["es", "en"] as const) {
+      const p = buildCorporateDeck(lang, NOW).slides.find((s) => s.t === "platform")!;
+      if (p.t !== "platform") throw new Error();
+      expect(p.screens.map((x) => x.id)).toEqual(["estrategia", "scorecards", "datos", "ritmo", "compensacion"]);
+      for (const sc of p.screens) {
+        const m = CONTENIDO[lang].modulos.find((x) => x.id === sc.id)!;
+        expect(sc.name).toBe(m.nombre);
+        expect(sc.text).toBe(m.texto);
+      }
+      for (const m of CONTENIDO[lang].modulos.filter((x) => !p.screens.some((s) => s.id === x.id))) expect(p.also).toContain(m.nombre);
+      expect(p.source).toMatch(lang === "es" ? /ejemplo/ : /sample/);
+    }
+  });
+  it("en la del prospecto va después del método", () => {
+    const k = kinds(buildProspectDeck(base, NOW).slides);
+    expect(k.indexOf("platform")).toBe(k.indexOf("route") + 1);
+  });
+});
+
 describe("auxiliares", () => {
   it("activeStages encuentra las etapas por nombre", () => {
     expect(activeStages("Discover y Design")).toEqual([0, 1]);
