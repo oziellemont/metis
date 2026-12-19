@@ -11,6 +11,7 @@ import { bucketOf, involves, sessionDateLabel, sessionTitle } from "@/lib/sessio
 import { needsAttention } from "@/lib/sessions/unlock";
 import { plural, toLoad } from "@/lib/domain/dataState";
 import { calculatedEsIds } from "@/lib/domain/formulas";
+import { ReviewsBanner } from "@/components/consulting/ReviewsBanner";
 
 export default function Inicio() {
   const s = useMetis();
@@ -60,6 +61,7 @@ export default function Inicio() {
           {nextSession && <Link href={`/sesiones/${nextSession.id}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-[15px] font-medium text-white hover:bg-white/10 transition-colors"><CalendarClock size={16} /> Próxima sesión · {sessionDateLabel(nextSession.scheduledAt)}</Link>}
         </div>
       </section>
+      <ReviewsBanner />
 
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <Stat label="Mi cumplimiento ponderado" value={att.value === null ? "—" : `${att.value}%`} sub={`${att.loaded} de ${att.total} elementos con dato`} tone={att.value !== null && att.value >= 100 ? "text-ink" : att.value !== null && att.value < 90 ? "text-coral" : ""} />

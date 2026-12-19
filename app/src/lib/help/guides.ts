@@ -77,6 +77,19 @@ export const GUIDES: Record<string, Guide> = {
       { q: "¿Cómo navego la presentación?", a: "Con las flechas ← → del teclado o los botones de abajo. Esc para salir; lo capturado se guarda." },
     ],
   },
+  "/validaciones": {
+    title: "Validaciones de consultoría",
+    purpose: "Aquí revisas y validas lo que tu consultor te envía: diagnóstico, Blueprint u otros entregables.",
+    steps: [
+      "Abre una versión por validar: verás su contenido tal como se envió, la evidencia que el consultor compartió y, si es un Blueprint, qué cambiaría en tu estrategia.",
+      "Aprueba si estás de acuerdo, o pide cambios explicando qué.",
+      "Aprobar no publica: el consultor publica después y sólo lo que aprobaste.",
+    ],
+    faqs: [
+      { q: "¿Mi consultor puede cambiar mi estrategia sin que yo apruebe?", a: "No. La MEGA y las LAE del portal sólo cambian cuando publicas una versión que tú (o un aprobador que designaste) aprobaste. Publicar nunca borra lo que ya existe." },
+      { q: "¿Por qué no veo todo lo que trabaja el consultor?", a: "Ves lo que te envía para validar y la evidencia que marca como compartida. Sus notas internas y la evidencia confidencial se quedan con el equipo consultor." },
+    ],
+  },
   "/compromisos": {
     title: "Compromisos",
     purpose: "El tablero de seguimiento: lo que te comprometiste a hacer, los apoyos que pediste y los que te pidieron.",

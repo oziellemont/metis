@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { normalizeSupabaseUrl } from "@/lib/supabase/env";
 import { CEO_HOME, ceoGate, ceoLoginRequired, ceoLoginHref, ceoSafeNext, isCeoLoginPath, isCeoPrivatePath } from "@/lib/ceo/auth-routes";
 
-const APP_PREFIXES = ["/inicio", "/scorecard", "/carga", "/mapa", "/equipo", "/indicadores", "/proyectos", "/reportes", "/sesiones", "/compromisos", "/config", "/academy"];
+const APP_PREFIXES = ["/inicio", "/scorecard", "/carga", "/mapa", "/equipo", "/indicadores", "/proyectos", "/reportes", "/sesiones", "/compromisos", "/config", "/academy", "/validaciones"];
 
 const CEO_HOSTS = ["metis.ceo", "www.metis.ceo"];
 /** Dominio anterior de mêtis CEO: todo se manda a metis.ceo (vía /mudanza, que se lleva la partida guardada). */
