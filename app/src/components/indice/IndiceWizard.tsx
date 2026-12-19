@@ -126,7 +126,7 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const r = await saveLead({ ...lead, answers, total: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: en ? "indice-web-en" : "indice-web", indice_version: INDICE_VERSION });
+    const r = await saveLead({ ...lead, answers, score: result.total, level: result.level.name, dims: Object.fromEntries(result.dims.map((d) => [d.dim.short, d.pct])), source: en ? "indice-web-en" : "indice-web", indice_version: INDICE_VERSION });
     setMode(r.mode); setSaving(false); setStep("result");
   };
 

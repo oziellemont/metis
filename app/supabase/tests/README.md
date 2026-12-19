@@ -33,3 +33,9 @@ psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/consulting_test.sql
 ```
 
 La reversa está en `docs/sql/0032_revertir.sql` (una transacción; quita sólo las tablas y funciones `cw_*`).
+
+`prospectos_test.sql` corre sobre el shim y las migraciones 0001–0033, dentro de una transacción que se deshace al final.
+Verifica que un lead nuevo del Índice crea su prospecto; que repetirlo (mismo correo y empresa, sin importar mayúsculas ni
+espacios) no duplica y guarda el resultado anterior; que un lead raro nunca impide guardar; que anónimos, clientes y
+consultores sin permiso no ven ni escriben nada; que el administrador sí; y que la función del disparador no se puede llamar.
+Imprime `OK: prospectos`. La reversa está en `docs/sql/0033_revertir.sql` (no toca la tabla de leads).

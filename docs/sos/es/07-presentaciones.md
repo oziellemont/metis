@@ -5,7 +5,7 @@ subtitulo: Un solo motor para el pitch comercial, los entregables de consultorí
 etiqueta: Diseño de producto · Propuesta
 portada: cumbres-rosa
 cierre: cumbre-noche
-version: Versión 0.1 · Propuesta, nada construido todavía
+version: Versión 0.2 · D1 construido, pendiente de tu visto bueno en producción
 ---
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
@@ -124,6 +124,24 @@ Se agrega al plan del Consulting Workspace sin mover las prioridades de P1. Cada
 **Orden sugerido con lo demás.** D1 es pequeño y no toca la base de datos, así que puede ir ya, antes de P1b. D2 y D3 pueden ir entre P1b y P2. D4 va después de P2, porque necesita la infraestructura de IA, los topes y el registro de uso. Toda migración se te presenta antes con sus impactos, pruebas de aislamiento entre empresas y forma de revertir, como en P1.
 
 **Criterios de aceptación de D1.** El deck corporativo se abre desde Consola → Presentaciones sólo para el equipo métis, en pantalla completa, con teclado y sin IA. Sus textos coinciden con los del sitio en español e inglés. Se descarga en PDF con el mismo diseño. WTW, WTM, Strategic Review y Strategy Review se ven y funcionan igual que hoy.
+
+## 6 bis. Lo construido en D1
+
+D1 ya está hecho y se agregó lo que pediste: cuando alguien termina el Índice de Alineación en el sitio, aparece solo en Consola → Prospectos y su presentación se arma sola con lo que contestó.
+
+**Prospectos automáticos.** Un aviso dentro de la base de datos crea o actualiza el prospecto en el mismo instante en que se guarda el resultado del Índice. No depende del código del sitio y, si algo falla, nunca impide que el resultado se guarde. Si la misma persona repite el Índice (mismo correo y misma empresa), no se duplica: se actualiza el resultado, se guarda el anterior y se cuenta cuántas veces lo repitió. Cada prospecto tiene estado (nuevo, contactado, en conversación, propuesta, ganado, perdido), ficha editable, notas internas privadas y altas a mano. Sólo lo ve el administrador de métis: ni clientes ni consultores sin permiso.
+
+**Presentación del prospecto.** Se arma sola, sin IA, con la ficha y el resultado del Índice: portada con el nombre de la empresa, contexto (si lo escribes), lámina del Índice con sus cinco dimensiones y la brecha principal, lectura del resultado y la fase por la que conviene entrar, lo que busca la empresa (si lo escribes), prácticas, método con las etapas sugeridas, Growth y cierre. Sale en el idioma en que la persona contestó el Índice. Si no hay resultado del Índice, esa parte simplemente no aparece y no se inventa ninguna cifra. Las notas internas nunca salen. La lámina del Índice dice quién respondió, cuándo, qué versión del Índice fue y que es la visión de una sola persona, no un diagnóstico de la empresa. No lleva precios.
+
+**Presentación corporativa.** Consola → Presentaciones, en español e inglés, con los mismos textos del sitio. Una prueba automática verifica que sigan idénticos.
+
+**PDF.** En D1 sale con la impresión del navegador, en formato 16:9, una lámina por página. Es el paso simple; el PDF generado por el servidor (decisión 5) queda para una fase posterior.
+
+**Qué no cambió.** Las sesiones (WTW, WTM, Strategic Review) siguen con su propio reproductor, sin tocarlo.
+
+**Un hallazgo que se corrigió.** El formulario del Índice enviaba el puntaje en una columna que la tabla de leads no tiene (la tabla lo guarda en «score»). Ahora lo envía en la columna correcta y, si la tabla no tuviera alguna columna opcional, se guarda igual sin ella. No pude comprobar cómo está hoy producción; conviene revisar en Supabase que la tabla de leads reciba resultados.
+
+**Para activarlo en producción.** Hay que correr la migración 0033 (crea la tabla de prospectos y el aviso, y copia los leads que ya existan). Mientras no se corra, la página de Prospectos avisa que falta y la presentación corporativa funciona igual.
 
 ## 7. Decisiones que necesito de ti
 
