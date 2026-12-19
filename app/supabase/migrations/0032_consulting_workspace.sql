@@ -57,10 +57,13 @@ create table if not exists metis.cw_engagements (
   methodology_version text not null default '1' check (methodology_version ~ '^[0-9]{1,3}$'),
   starts_on           date,
   ends_on             date,
+  exec_team_size      int check (exec_team_size is null or exec_team_size between 1 and 500),
   created_by          uuid references metis.profiles(id) on delete set null,
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now()
 );
+-- Por si 0032 ya se corrió en una versión previa de este archivo.
+alter table metis.cw_engagements add column if not exists exec_team_size int check (exec_team_size is null or exec_team_size between 1 and 500);
 create index if not exists cw_engagements_tenant_idx on metis.cw_engagements (tenant_id);
 
 create table if not exists metis.cw_assignments (
