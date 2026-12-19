@@ -5,7 +5,7 @@ subtitulo: Un solo motor para el pitch comercial, los entregables de consultorí
 etiqueta: Diseño de producto · Propuesta
 portada: cumbres-rosa
 cierre: cumbre-noche
-version: Versión 0.2 · D1 construido, pendiente de tu visto bueno en producción
+version: Versión 0.3 · D1 en producción, con animación y lámina de plataforma
 ---
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
@@ -142,6 +142,8 @@ D1 ya está hecho y se agregó lo que pediste: cuando alguien termina el Índice
 **Un hallazgo que se corrigió.** El formulario del Índice enviaba el puntaje en una columna que la tabla de leads no tiene (la tabla lo guarda en «score»). Ahora lo envía en la columna correcta y, si la tabla no tuviera alguna columna opcional, se guarda igual sin ella. No pude comprobar cómo está hoy producción; conviene revisar en Supabase que la tabla de leads reciba resultados.
 
 **Para activarlo en producción.** Hay que correr la migración 0033 (crea la tabla de prospectos y el aviso, y copia los leads que ya existan). Mientras no se corra, la página de Prospectos avisa que falta y la presentación corporativa funciona igual.
+
+**Animación y lámina de plataforma (versión 0.3).** Todas las láminas entran con movimiento suave: los títulos aparecen en orden, las barras crecen, el puntaje del Índice cuenta hasta su valor y la ruta del método se dibuja paso a paso. Se agregó una lámina «Plataforma mêtis», en las dos presentaciones y en los dos idiomas, que en una sola vista muestra cinco pantallas principales (estrategia y despliegue, scorecards por persona, un dato con un dueño, ritmo de gestión y compensación conectada) cambiando solas cada seis segundos, cada una con un aviso de lo que la plataforma hace automáticamente. Usa datos de ejemplo y lo dice en la lámina. El resto de los módulos se nombra al pie. Al pasar el cursor se detiene y se puede elegir una pantalla. El PDF sale sin movimiento, con la primera pantalla, y si el equipo tiene activado «reducir movimiento» las animaciones no se muestran.
 
 ## 7. Decisiones que necesito de ti
 

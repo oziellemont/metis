@@ -33,6 +33,8 @@ const T = {
     contexto: "Lo que entendemos", contextoT: "El contexto de **{c}.**", siguiente: "Siguiente paso", colab: "colaboradores",
     autodx: "Autodiagnóstico respondido por {p} el {d}. Índice v{v}. Resultado de una sola persona, no un diagnóstico de la empresa.",
     anterior: "Resultado anterior: {n}.",
+    glimpseT: "Todo en un solo lugar. **Y se mueve solo.**", platBody: "La estrategia, los scorecards, los datos y las sesiones conectados: capturas una vez y lo demás se actualiza.",
+    tambien: "También: {m}.", ejemplo: "Pantallas con datos de ejemplo.",
   },
   en: {
     corp: "Corporate presentation", prop: "Proposal", practicas: "Practice areas", metodo: "How we work", crecimiento: "Growth",
@@ -45,6 +47,8 @@ const T = {
     contexto: "What we understand", contextoT: "The context at **{c}.**", siguiente: "Next step", colab: "employees",
     autodx: "Self-assessment answered by {p} on {d}. Index v{v}. One person’s view, not a diagnosis of the company.",
     anterior: "Previous result: {n}.",
+    glimpseT: "Everything in one place. **And it runs itself.**", platBody: "Strategy, scorecards, data and reviews, connected: enter a number once and everything else updates.",
+    tambien: "Also: {m}.", ejemplo: "Screens shown with sample data.",
   },
 } as const;
 
@@ -73,9 +77,13 @@ function baseSlides(lang: Lang): { practices: DeckSlide[]; route: Route; growth:
     steps: STAGES.map((s, i) => ({ name: s, text: c.enfoque[i][1] })), active: [],
   };
   const growth: DeckSlide = { t: "grid", label: t.crecimiento, kicker: t.crecimiento, title: t.crecT, items: c.crecimiento.map(([title, text]) => ({ title, text })) };
+  const GLIMPSE = ["estrategia", "scorecards", "datos", "ritmo", "compensacion"];
+  const shown = GLIMPSE.map((id) => c.modulos.find((m) => m.id === id)).filter((m): m is (typeof c.modulos)[number] => Boolean(m));
+  const rest = c.modulos.filter((m) => !GLIMPSE.includes(m.id)).map((m) => m.nombre);
   const platform: DeckSlide = {
-    t: "grid", label: t.plat, kicker: t.platKicker, title: t.platT,
-    items: c.modulos.map((m) => ({ title: m.nombre, text: m.texto })),
+    t: "platform", lang, label: t.plat, kicker: t.platKicker, title: t.glimpseT, body: t.platBody,
+    screens: shown.map((m) => ({ id: m.id, name: m.nombre, text: m.texto })),
+    also: rest.length ? fill(t.tambien, { m: rest.join(" · ") }) : undefined, source: t.ejemplo,
   };
   return { practices: [practices], route, growth, platform, problems, index: null };
 }
@@ -146,7 +154,7 @@ export function buildProspectDeck(p: ProspectLike, now: Date = new Date()): Deck
     slides.push({ t: "blocks", label: t.necesidades, kicker: t.necesidades, title: fill(t.necesidadesT, { c: company }), blocks });
   }
 
-  slides.push(...b.practices, { ...b.route, active: activeStages(phase) }, b.growth);
+  slides.push(...b.practices, { ...b.route, active: activeStages(phase) }, b.platform, b.growth);
   slides.push({ t: "closing", label: lang === "en" ? "Closing" : "Cierre", kicker: t.siguiente, title: k.cierre, body: k.cierreText, signature: k.firma, photo: "cumbre-noche" });
   return { id: `prospect-${p.id}`, kind: "prospect", name: `${t.prop} · ${company}`, lang, cutoff: now.toISOString(), slides };
 }

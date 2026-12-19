@@ -263,3 +263,23 @@ p, li, dd, blockquote, figcaption, label { text-wrap: pretty; }
   .deck-page { page: deck; width: 297mm; height: 167mm; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .deck-page:last-child { break-after: auto; }
 }
+
+/* Presentaciones: movimiento de láminas (se apaga con «reducir movimiento» y al imprimir). */
+@keyframes deck-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.deck-rise { animation: deck-rise .75s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes deck-fade { from { opacity: 0; } to { opacity: 1; } }
+.deck-fade { animation: deck-fade .9s ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes deck-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.deck-grow { transform-origin: left center; animation: deck-grow 1.2s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes deck-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.deck-pop { animation: deck-pop .5s cubic-bezier(.2,.8,.2,1.1) both; animation-delay: var(--d, 0ms); }
+@keyframes deck-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.deck-float { animation: deck-float 6s ease-in-out infinite; }
+@keyframes deck-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.deck-progress { transform-origin: left center; animation: deck-progress linear both; }
+@keyframes deck-ping { 0% { box-shadow: 0 0 0 0 rgb(79 63 224 / .45); } 70%, 100% { box-shadow: 0 0 0 10px rgb(79 63 224 / 0); } }
+.deck-ping { animation: deck-ping 1.8s ease-out infinite; }
+@keyframes deck-dot { from { top: 0%; opacity: 1; } to { top: 100%; opacity: .2; } }
+.deck-dot { animation: deck-dot 1.6s ease-in infinite; }
+@media (prefers-reduced-motion: reduce) { .deck-rise, .deck-fade, .deck-grow, .deck-pop, .deck-float, .deck-progress, .deck-ping, .deck-dot { animation: none; } }
+html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !important; transition: none !important; }

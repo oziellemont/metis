@@ -36,7 +36,7 @@ export function PrintDeck({ deck }: { deck: Deck }) {
                 <span>{deck.name}</span>
                 <span className="ml-auto tabular-nums">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
               </div>
-              <div className="min-h-0 flex-1 overflow-hidden"><SlideView s={s} n={i} /></div>
+              <div className="min-h-0 flex-1 overflow-hidden"><SlideView s={s} n={i} still /></div>
             </div>
           </section>
         );
