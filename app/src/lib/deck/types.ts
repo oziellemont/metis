@@ -21,7 +21,7 @@ export type DeckSlide =
 
 export interface Deck {
   id: string;
-  kind: "corporate" | "prospect";
+  kind: "corporate" | "prospect" | "engagement";
   name: string;
   lang: Lang;
   /** Fecha de generación (ISO). Las láminas con datos llevan además la fecha de su propio corte. */

@@ -56,3 +56,18 @@ psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/alignment_test.sql
 
 La reversa está en `docs/sql/0034_revertir.sql` (una transacción; deja la base igual que con 0033 y conserva lo ya
 publicado al portal).
+
+## Presentaciones por etapa (migración 0035)
+
+`decks_test.sql` corre sobre el shim y las migraciones 0001–0035, dentro de una transacción que se deshace al final.
+Crea dos empresas y siete personas y verifica que sólo el equipo del encargo crea y ve presentaciones; que un consultor
+sin asignación, la dueña del cliente, otra empresa y un anónimo no; que la fotografía no lleva notas, entrevistas,
+transcripciones, evidencia privada, hallazgos no incluidos ni nombres de quien respondió el Índice; que sólo toma el
+Blueprint aprobado; que una versión guardada no cambia; que las versiones suben de uno en uno; que nadie la edita a mano;
+que sólo el líder la borra; que una etapa no contratada se rechaza; y que no toca nada del portal. Imprime `OK: decks`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/decks_test.sql
+```
+
+La reversa está en `docs/sql/0035_revertir.sql` (una transacción; deja la base igual que con 0034).

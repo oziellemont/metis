@@ -5,12 +5,12 @@ subtitulo: Un solo motor para el pitch comercial, los entregables de consultorí
 etiqueta: Diseño de producto · Propuesta
 portada: cumbres-rosa
 cierre: cumbre-noche
-version: Versión 0.3 · D1 en producción, con animación y lámina de plataforma
+version: Versión 0.4 · D2: presentaciones por etapa y de cierre
 ---
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
 
-<div class="nota">Estado: propuesta. No se ha cambiado nada en la plataforma ni en la base de datos. Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La IA sigue sin conectarse y depende de la fase P2 del Consulting Workspace.</div>
+<div class="nota">Estado: D1 en producción y D2 construida (requiere correr la migración 0035; ver sección 6 ter). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La IA sigue sin conectarse y depende de la fase P2 del Consulting Workspace.</div>
 
 ## 1. Lo que ya tenemos y se reutiliza
 
@@ -144,6 +144,20 @@ D1 ya está hecho y se agregó lo que pediste: cuando alguien termina el Índice
 **Para activarlo en producción.** Hay que correr la migración 0033 (crea la tabla de prospectos y el aviso, y copia los leads que ya existan). Mientras no se corra, la página de Prospectos avisa que falta y la presentación corporativa funciona igual.
 
 **Animación y lámina de plataforma (versión 0.3).** Todas las láminas entran con movimiento suave: los títulos aparecen en orden, las barras crecen, el puntaje del Índice cuenta hasta su valor y la ruta del método se dibuja paso a paso. Se agregó una lámina «Plataforma mêtis», en las dos presentaciones y en los dos idiomas, que en una sola vista muestra cinco pantallas principales (estrategia y despliegue, scorecards por persona, un dato con un dueño, ritmo de gestión y compensación conectada) cambiando solas cada seis segundos, cada una con un aviso de lo que la plataforma hace automáticamente. Usa datos de ejemplo y lo dice en la lámina. El resto de los módulos se nombra al pie. Al pasar el cursor se detiene y se puede elegir una pantalla. El PDF sale sin movimiento, con la primera pantalla, y si el equipo tiene activado «reducir movimiento» las animaciones no se muestran.
+
+## 6 ter. Lo construido en D2
+
+**Dónde está.** Dentro de cada encargo, en cada etapa, hay una sección «Presentaciones» con dos grupos: la presentación de esa etapa y la presentación de cierre del encargo. Cada una se crea con un botón («Crear con los datos de hoy») y se puede presentar en pantalla completa o bajar en PDF, con el mismo motor y el mismo diseño de D1.
+
+**Una fotografía con fecha de corte.** Al crearla, la base de datos toma una fotografía de los datos del encargo en ese momento y la guarda. Esa fotografía ya no cambia aunque después cambien los hallazgos, el Blueprint o los indicadores. Para actualizar se crea otra versión (v2, v3…) y las anteriores se conservan, para poder mostrar cómo se veía el encargo en cada fecha. Nadie puede editar una versión guardada; sólo el consultor líder puede borrarla.
+
+**Qué lleva cada etapa.** Discover: el Índice del equipo directivo consolidado con las mismas reglas del Índice público, los hallazgos incluidos en el diagnóstico y la evidencia que los respalda. Design: la MEGA, las LAE y la lista de renuncias. Align: resumen del paquete, catálogo de indicadores y scorecards por persona. Evolve: oportunidades ordenadas por prioridad (impacto × confianza × facilidad) y experimentos con línea base, meta, resultado y decisión. Todas llevan la ruta del método con la etapa marcada, el avance de actividades, las decisiones tomadas y, al final, el siguiente paso contratado. La de cierre junta todo. Cada lámina con datos dice al pie «Datos al…» con la fecha de corte.
+
+**Lo privado no sale.** La fotografía la arma la base, no la pantalla, y nunca incluye notas del consultor, notas o transcripciones de entrevistas, evidencia marcada como privada (sólo se cuenta), hallazgos no incluidos ni el nombre o puesto de quien respondió el Índice. Del Blueprint y del paquete de alineación sólo toma la última versión aprobada o publicada por el cliente; si todavía no hay, la lámina lo dice en lugar de mostrar un borrador.
+
+**Quién las ve.** Sólo el equipo asignado al encargo y el administrador de la plataforma. El cliente todavía no las ve: compartirlas y aprobarlas es D3. Las listas largas se recortan a seis elementos por lámina y el pie avisa cuántos hay en total.
+
+**Para activarlo en producción.** Hay que correr la migración 0035 en Supabase. Sólo agrega una tabla y funciones nuevas; no cambia nada de lo existente ni toca el portal del cliente. Mientras no se corra, la sección avisa «Falta correr la migración 0035» y lo demás del encargo funciona igual. La prueba de aislamiento está en app/supabase/tests/decks_test.sql y la reversa en docs/sql/0035_revertir.sql.
 
 ## 7. Decisiones que necesito de ti
 
