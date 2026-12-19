@@ -107,6 +107,7 @@ p.ficha > strong:first-child { font-size: 6.8pt; font-weight: 500; letter-spacin
 .ciclo div span { display: block; font-size: 7pt; color: #4F3FE0; letter-spacing: .2em; }
 .ciclo div b { display: block; font-size: 12pt; font-weight: 500; color: #171A3A; margin: 1.5mm 0 1mm; }
 .ciclo div i { font-style: normal; font-size: 8pt; line-height: 1.45; color: #6B6F8A; display: block; }
+img.lam { display: block; width: 100%; border: 1px solid #E6E8F2; border-radius: 2mm; margin: 0 0 6mm; page-break-inside: avoid; break-inside: avoid; }
 .ciclo.c4 { grid-template-columns: repeat(4, 1fr); }
 .ciclo.c3 { grid-template-columns: repeat(3, 1fr); }
 .indice { margin: 4mm 0 0; padding: 0; list-style: none; }
