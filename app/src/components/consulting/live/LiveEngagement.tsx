@@ -3,6 +3,7 @@
  * Encargo en vivo (P1). Lee el encargo, el equipo y la evidencia, y arma cada etapa con sus herramientas:
  * Discover (solicitudes, entrevistas, Índice del equipo, hallazgos, evidencia), Design (Blueprint con validación),
  * Align y Execute (actividades, entregables, decisiones) y Evolve (Growth: oportunidades y experimentos).
+ * Cada etapa tiene además sus presentaciones (D2): fotografías de los datos con fecha de corte.
  * Todo lo guarda la base con sus reglas; esta pantalla no decide permisos, sólo los refleja.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -18,6 +19,7 @@ import { Findings, IndexTool, InfoRequests, Interviews } from "./Discover";
 import { Deliverables } from "./Deliverables";
 import { Activities, Decisions } from "./Work";
 import { Growth } from "./Growth";
+import { Decks } from "./Decks";
 
 const STATES: StageState[] = ["pending", "in_progress", "completed", "not_contracted", "not_applicable"];
 const STATUS: Record<EngagementRow["status"], string> = { active: "Activo", paused: "En pausa", closed: "Cerrado" };
@@ -121,6 +123,7 @@ export function LiveEngagement({ id }: { id: string }) {
               <Deliverables eng={id} stage={sel} people={people} onPeople={loadPeople} />
               <Activities eng={id} stage={sel} evidence={evidence} onEvidence={ev.reload} people={people} />
               {sel !== "discover" && <Decisions eng={id} stage={sel} />}
+              <Decks eng={id} stage={sel} people={people} />
               <div className="card p-5">
                 <h3 className="font-semibold flex items-center gap-2"><BookOpen size={15} className="text-indigo" /> Criterios de aceptación</h3>
                 <ul className="mt-3 space-y-2 text-sm text-slate-600">

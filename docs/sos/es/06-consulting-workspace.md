@@ -153,7 +153,7 @@ Aprobadas al arrancar P1, con estas precisiones:
 | P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Decisiones 1 a 3 |
 | P3 | Execute desde el encargo (leer cadencia, carga y compromisos); capacidades de Alineación y Ejecución | P1b |
 | P4 | Evolve: Growth Sprints conectados a la cadencia; capacidad de Crecimiento (las oportunidades y experimentos ya están en P1) | P3 |
-| D1 a D4 | Presentaciones: motor común y deck corporativo (D1), presentaciones por etapa desde los datos del encargo (D2), edición, versiones y compartir (D3), pitch comercial y narrativa con IA (D4). Detalle en el documento 07-presentaciones | D1 sin dependencias; D2 y D3 entre P1b y P2; D4 después de P2 |
+| D1 a D4 | Presentaciones: motor común y deck corporativo (D1), presentaciones por etapa desde los datos del encargo (D2, construida; requiere la migración 0035), edición, versiones y compartir (D3), pitch comercial y narrativa con IA (D4). Detalle en el documento 07-presentaciones | D1 sin dependencias; D2 y D3 entre P1b y P2; D4 después de P2 |
 
 ## 9. Riesgos
 
