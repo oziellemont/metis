@@ -31,8 +31,8 @@ export const SECTIONS: NavSection[] = [
   },
   {
     key: "ejecucion", label: "Ejecución", tabs: [
-      { href: "/sesiones", label: "Sesiones", badge: "sesiones" },
-      { href: "/compromisos", label: "Compromisos", badge: "compromisos" },
+      // sesiones y compromisos viven en una sola página: agenda arriba, tablero abajo
+      { href: "/sesiones", label: "Ejecución", badge: "sesiones" },
     ],
   },
   {

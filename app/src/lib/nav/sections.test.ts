@@ -41,9 +41,9 @@ describe("navegación por secciones", () => {
     expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "config"]);
   });
 
-  it("Ejecución tiene Sesiones y Compromisos; Proyectos vive en Estrategia junto a Indicadores", () => {
+  it("Ejecución es una sola página (sesiones y compromisos juntos); Proyectos vive en Estrategia junto a Indicadores", () => {
     const tabs = (k: string) => visibleSections({ canConfig: true, hasTeam: true, cadence: true }).find((s) => s.key === k)!.tabs.map((t) => t.href);
-    expect(tabs("ejecucion")).toEqual(["/sesiones", "/compromisos"]);
+    expect(tabs("ejecucion")).toEqual(["/sesiones"]);
     expect(tabs("estrategia")).toEqual(["/config/estrategia", "/mapa", "/indicadores", "/proyectos"]);
   });
 

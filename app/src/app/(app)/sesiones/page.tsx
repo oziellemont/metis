@@ -1,21 +1,25 @@
 "use client";
 /**
- * Sesiones · el ritmo de gestión. Arriba lo que requiere atención, luego la próxima sesión, el ritmo
- * por tipo y una sola agenda cronológica (WTW, WTM, revisiones estratégicas y Revisiones Verticales 1 a 1).
+ * Ejecución · todo en una sola página. Arriba la próxima sesión y, a su lado, «Lo que sigue»: lo
+ * pendiente y las siguientes sesiones. Esa tarjeta se abre en grande con la agenda (lista o
+ * calendario), qué preparar, el historial y los tipos de sesión. Abajo, el tablero de compromisos.
  */
-import { useMemo, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, CalendarClock, CalendarPlus, CheckCircle2, ChevronDown, ClipboardCheck, Lock, Play, Sparkles } from "lucide-react";
-import { AvatarGroup, ToggleBar } from "@/components/ui/motion";
+import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, ChevronDown, ClipboardCheck, Flag, ListChecks, Rows3, Sparkles, X } from "lucide-react";
+import { AvatarGroup, ExpandFrame, ToggleBar } from "@/components/ui/motion";
 import { newId, useMetis } from "@/lib/store";
 import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
-import { KindCards, NextSessionCard, PendingCard } from "@/components/sessions/SessionsHero";
+import { KindCards, NextSessionCard } from "@/components/sessions/SessionsHero";
+import { AgendaCard, SessionCalendar, type AgendaLine } from "@/components/sessions/SessionsAgenda";
+import { AgendaRow, HistoryRow, KindBadge } from "@/components/sessions/agendaParts";
+import { CommitmentsBoard } from "@/components/commitments/CommitmentsBoard";
 import { EmptyState } from "@/components/ui/feedback";
-import { Pct, SESSION_STATUS_UI } from "@/components/sessions/parts";
+import { Pct } from "@/components/sessions/parts";
 import type { Session, SessionKind, User } from "@/lib/domain/types";
 import { cadenceOf, cadenceStatus, isStrategic, planCadence } from "@/lib/sessions/cadence";
-import { bucketOf, commitmentsOfSession, compliance, sessionDateLabel, sessionTitle, teamOf } from "@/lib/sessions/logic";
+import { compliance, sessionDateLabel, sessionTitle, teamOf } from "@/lib/sessions/logic";
 import { isLocked, needsAttention, sessionLock } from "@/lib/sessions/unlock";
 import { DEFAULT_RV, lastClosedRvOf, openRvOf, planRvs } from "@/lib/sessions/rv";
 
@@ -37,6 +41,11 @@ export default function SesionesPage() {
   const [dialog, setDialog] = useState(false);
   const [planMsg, setPlanMsg] = useState<string | null>(null);
   const [allHistory, setAllHistory] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [agendaView, setAgendaView] = useState<"list" | "calendar">("list");
+  const cardEl = useRef<HTMLButtonElement | null>(null);
+  const originOf = useCallback(() => cardEl.current?.getBoundingClientRect(), []);
+  const closeAgenda = useCallback(() => setExpanded(false), []);
   const cadenceOn = !!s.tenant.features?.cadence;
   const rvCfg = s.tenant.rv ?? DEFAULT_RV;
   const tz = s.tenant.reminders?.timezone ?? TZ_DEFAULT;
@@ -48,15 +57,15 @@ export default function SesionesPage() {
   const now = new Date();
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const leaderId = tab === "mine" ? me.id : boss?.id ?? "";
-  const people = useMemo(() => (tab === "mine" ? [me, ...team] : hasBoss && boss ? [boss, ...teamOf(s.users, boss.id)] : []), [tab, me, team, hasBoss, boss, s.users]);
+  const people = tab === "mine" ? [me, ...team] : hasBoss && boss ? [boss, ...teamOf(s.users, boss.id)] : [];
   const ids = new Set(people.map((p) => p.id));
 
   // sesiones del equipo (sin RV) y RV visibles: las mías con cada reporte o la mía con mi jefe
-  const teamSessions = useMemo(() => s.sessions.filter((x) => x.leaderId === leaderId && x.kind !== "rv"), [s.sessions, leaderId]);
-  const rvRows = useMemo(() => (tab === "mine"
+  const teamSessions = s.sessions.filter((x) => x.leaderId === leaderId && x.kind !== "rv");
+  const rvRows = tab === "mine"
     ? team.map((u) => ({ other: u, leaderId: me.id, participantId: u.id, mine: true }))
-    : hasBoss && boss ? [{ other: boss, leaderId: boss.id, participantId: me.id, mine: false }] : []), [tab, team, me.id, hasBoss, boss]);
-  const rvSessions = useMemo(() => s.sessions.filter((x) => x.kind === "rv" && rvRows.some((r) => r.leaderId === x.leaderId && r.participantId === x.participantId)), [s.sessions, rvRows]);
+    : hasBoss && boss ? [{ other: boss, leaderId: boss.id, participantId: me.id, mine: false }] : [];
+  const rvSessions = s.sessions.filter((x) => x.kind === "rv" && rvRows.some((r) => r.leaderId === x.leaderId && r.participantId === x.participantId));
   const all = [...teamSessions, ...rvSessions].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
 
   // Solo cuenta lo que ya se puede trabajar: una sesión que falta mucho no es pendiente.
@@ -81,10 +90,6 @@ export default function SesionesPage() {
   // tarjetas de tipos: con mi equipo, mis tipos; con mi jefe, las WTW y WTM que él conduce
   const kindItems = (rhythm.length ? rhythm : hasBoss && boss && tab === "boss" ? cadenceStatus(s.sessions, boss.id, now, ["wtw", "wtm"]) : [])
     .map((r) => ({ kind: r.kind, next: r.next }));
-  // compromisos propios vencidos o de esta semana: se cumplen desde la tarjeta de pendientes
-  const myDue = s.commitments
-    .filter((c) => c.approved && c.status === "open" && c.ownerId === me.id && ["late", "today", "week"].includes(bucketOf(c, now)))
-    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
 
   const participantsOf = (x: Session) => (x.kind === "rv" ? [s.userOf(x.leaderId), s.userOf(x.participantId ?? "")].filter((u) => u.id) : people);
   const titleOf = (x: Session) => (x.kind === "rv" ? sessionTitle(x, s.userOf(x.participantId ?? "").name) : sessionTitle(x));
@@ -104,14 +109,21 @@ export default function SesionesPage() {
   const hint = (x: Session) => x.status === "review" ? "Revisa el borrador y apruébalo para enviar las tareas"
     : x.status === "live" ? "Quedó abierta: termínala"
     : x.kind === "rv" ? "Ya pasó la fecha: ciérrala en mêtis" : "Ya pasó la fecha: preséntala o cámbiala de día";
-  const ctaOf = (x: Session) => (x.status === "review" ? "Revisar" : x.kind === "rv" || x.status === "live" ? "Cerrar" : "Abrir");
   const scheduleBtn = tab === "mine" && isLeader ? <button className="btn-primary" onClick={() => setDialog(true)}><CalendarPlus size={16} /> Agendar sesión</button> : null;
+
+  // «Lo que sigue»: primero lo que ya hay que atender, después las siguientes sesiones en orden
+  const lines: AgendaLine[] = [
+    ...attention.map((x) => ({ x, title: titleOf(x), hint: `${hint(x)} · ${sessionDateLabel(x.scheduledAt).split(" · ")[0]}` })),
+    ...agendaSessions.map((x) => { const l = sessionLock(x, s.sessions, now); return { x, title: titleOf(x), locked: l.locked ? l.reason : undefined }; }),
+  ];
+  const calendarSessions = all.filter((x) => x.status !== "closed" || x.scheduledAt >= startToday);
+  // qué preparar: la próxima sesión que ya se puede trabajar
+  const prep = next && !isLocked(next, s.sessions, now) ? next : upcoming.find((x) => !isLocked(x, s.sessions, now));
 
   return (
     <>
-      {/* Sin título: el selector Sesiones · Compromisos ya dice dónde estás */}
       {(scheduleBtn || (isLeader && hasBoss)) && (
-        <div className="-mt-6 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           {isLeader && hasBoss ? (
             <ToggleBar label="Sesiones" value={tab} onChange={setTab} options={[{ value: "mine", label: "Con mi equipo" }, { value: "boss", label: `Con ${boss!.name.split(" ")[0]} (mi jefe)` }]} />
           ) : <span />}
@@ -120,84 +132,115 @@ export default function SesionesPage() {
       )}
 
       {!isLeader && !hasBoss ? (
-        <div className="card p-8 text-center text-sm text-slate-500">Aún no tienes equipo ni jefe asignado. Pide a tu administrador que configure tu jefe directo en Usuarios.</div>
+        <div className="card mb-8 p-8 text-center text-sm text-slate-500">Aún no tienes equipo ni jefe asignado. Pide a tu administrador que configure tu jefe directo en Usuarios.</div>
       ) : (
-        <div className="space-y-5">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-            <NextSessionCard next={next} lock={next ? sessionLock(next, s.sessions, now) : undefined} people={people} lead={tab === "mine"} bossName={boss?.name.split(" ")[0]} onSchedule={() => setDialog(true)}
-              metrics={[
-                { label: "Compromisos", value: openCommitments },
-                { label: "Apoyos", value: openSupports },
-                { label: "Cumplimiento", value: <Pct value={comp.pct} /> },
-              ]} />
-            <PendingCard today={now} commitments={myDue} badge={(k) => <KindBadge kind={k} />}
-              sessions={attention.map((x) => ({ x, title: titleOf(x), hint: `${hint(x)} · ${sessionDateLabel(x.scheduledAt).split(" · ")[0]}`, cta: ctaOf(x) }))} />
-          </div>
-
-          {kindItems.length > 0 && <KindCards items={kindItems} badge={(k) => <KindBadge kind={k} />} onGenerate={tab === "mine" && isLeader ? generate : undefined} msg={planMsg} />}
-
-          <section className="card overflow-hidden" aria-label="Agenda">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
-              <h2 className="text-sm font-semibold">Agenda</h2>
-              {rvRows.length > 0 && (
-                <span className={clsx("chip", rvCfg.enabled ? "bg-mint-soft text-[#0B7F59]" : "bg-slate-100 text-slate-500")} title="Revisiones Verticales 1 a 1: 30 minutos, invitación a su calendario y recordatorios 3 días antes, 1 día antes y el mismo día.">
-                  {rvCfg.enabled ? <><Sparkles size={12} /> 1:1 automáticas {rvCfg.cadenceWeeks === 8 ? "cada bimestre" : `cada ${rvCfg.cadenceWeeks} semanas`}</>
-                    : me.role === "admin" ? <Link href="/config/notificaciones" className="hover:text-indigo">1:1 automáticas apagadas · activar</Link> : "1:1 automáticas apagadas"}
-                </span>
-              )}
-            </div>
-            {agenda.length === 0 ? (
-              <EmptyState className="!py-9" icon={<CalendarClock size={24} />} title={next ? "Nada más en la agenda" : "Sin sesiones próximas"}
-                text={next ? "Después de la próxima sesión no hay nada agendado. Genera el calendario para no perder el ritmo." : "Cuando agendes sesiones, aparecerán aquí en orden."}
-                action={tab === "mine" && isLeader && <button type="button" className="btn-ghost !py-1.5 text-sm" onClick={() => setDialog(true)}><CalendarPlus size={15} /> Agendar sesión</button>} />
-            ) : (
-              <>
-                <div className="hidden grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px] items-center gap-3 border-b border-slate-100 px-5 py-2 lg:grid">
-                  <span /><span className="th !p-0">Sesión</span><span className="th !p-0">Fecha</span><span className="th !p-0">Hora</span><span className="th !p-0">Participantes</span><span className="th !p-0">Estado</span><span />
-                </div>
-                <ul className="divide-y divide-slate-100">
-                  {agenda.map((it) => it.type === "session" ? (
-                    <AgendaRow key={it.x.id} x={it.x} lock={sessionLock(it.x, s.sessions, now)} title={titleOf(it.x)} people={participantsOf(it.x)} today={startToday} lead={tab === "mine"} />
-                  ) : (
-                    <li key={"todo-" + it.participantId} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-2.5 lg:grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px]">
-                      <KindBadge kind="rv" />
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">Revisión Vertical · {it.other.name.split(" ")[0]}{!it.mine && <span className="ml-1 font-normal text-slate-400">(tu jefe)</span>}</div>
-                        <div className="truncate text-xs text-slate-400">{it.last ? `Última: ${sessionDateLabel(it.last.closedAt ?? it.last.scheduledAt).split(" · ")[0]}` : "Aún no han tenido su primera RV"}</div>
-                      </div>
-                      <span className="hidden text-sm text-slate-400 lg:block">Por agendar</span><span className="hidden lg:block" />
-                      <span className="hidden lg:block"><AvatarGroup people={[it.mine ? me : it.other, it.mine ? it.other : me].map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} /></span>
-                      <span className="hidden lg:block"><span className="chip bg-amber-soft text-[#9A5B00]">Sin agendar</span></span>
-                      <span className="text-right">
-                        {it.mine ? <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => scheduleRv(it.participantId)}><CalendarPlus size={13} /> Agendar</button>
-                          : <span className="text-xs text-slate-400">{rvCfg.enabled ? "Se agenda sola" : "La agenda tu jefe"}</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-
-          <section className="card overflow-hidden" aria-label="Historial">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-              <h2 className="text-sm font-semibold">Historial</h2>
-              <span className="text-xs text-slate-400">{history.length} cerrada{history.length === 1 ? "" : "s"}</span>
-            </div>
-            {history.length === 0 ? (
-              <EmptyState className="!py-9" icon={<ClipboardCheck size={24} />} title="Aún no hay sesiones cerradas" text="Aquí quedan las sesiones cerradas con su resumen, decisiones y compromisos." />
-            ) : (
-              <>
-                <ul className="divide-y divide-slate-100">{(allHistory ? history : history.slice(0, 5)).map((x) => <HistoryRow key={x.id} x={x} title={titleOf(x)} />)}</ul>
-                {history.length > 5 && (
-                  <button type="button" onClick={() => setAllHistory((v) => !v)} className="flex w-full items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-xs text-slate-500 transition-colors hover:bg-slate-50 hover:text-ink">
-                    {allHistory ? "Ver menos" : `Ver las ${history.length}`} <ChevronDown size={13} className={clsx("transition-transform duration-300", allHistory && "rotate-180")} />
-                  </button>
-                )}
-              </>
-            )}
-          </section>
+        <div className="mb-10 grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+          <NextSessionCard next={next} lock={next ? sessionLock(next, s.sessions, now) : undefined} people={people} lead={tab === "mine"} bossName={boss?.name.split(" ")[0]} onSchedule={() => setDialog(true)}
+            metrics={[
+              { label: "Compromisos", value: openCommitments },
+              { label: "Apoyos", value: openSupports },
+              { label: "Cumplimiento", value: <Pct value={comp.pct} /> },
+            ]} />
+          <AgendaCard lines={lines} total={lines.length + rvTodo.length} badge={(k) => <KindBadge kind={k} />} onOpen={() => setExpanded(true)} cardRef={(el) => { cardEl.current = el; }} />
         </div>
+      )}
+
+      <section id="compromisos" aria-label="Compromisos" className="scroll-mt-24">
+        <CommitmentsBoard />
+      </section>
+
+      {expanded && (
+        <ExpandFrame origin={originOf} onClosed={closeAgenda} label="Agenda de sesiones">
+          {(close) => (
+            <div className="min-h-full bg-canvas">
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-slate-200/70 bg-white/95 px-5 py-3 backdrop-blur sm:px-8">
+                <h2 className="text-lg font-semibold tracking-tight">Agenda</h2>
+                <ToggleBar size="sm" label="Vista de la agenda" value={agendaView} onChange={setAgendaView} options={[
+                  { value: "list", label: <span className="inline-flex items-center gap-1.5"><Rows3 size={14} />Lista</span> },
+                  { value: "calendar", label: <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />Calendario</span> },
+                ]} />
+                <span className="ml-auto flex items-center gap-2">
+                  {tab === "mine" && isLeader && <button className="btn-ghost !py-1.5 text-sm" onClick={() => setDialog(true)}><CalendarPlus size={15} /> Agendar</button>}
+                  <button type="button" onClick={close} aria-label="Cerrar agenda" className="tap grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-ink hover:bg-slate-200"><X size={18} /></button>
+                </span>
+              </div>
+
+              <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8">
+                {prep && <PrepCard x={prep} title={titleOf(prep)} lead={tab === "mine"} />}
+
+                {agendaView === "calendar" ? (
+                  <SessionCalendar sessions={calendarSessions} titleOf={titleOf} badge={(k) => <KindBadge kind={k} />} isLocked={(x) => isLocked(x, s.sessions, now)} />
+                ) : (
+                  <section className="card overflow-hidden" aria-label="Próximas sesiones">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+                      <h3 className="text-sm font-semibold">Próximas sesiones</h3>
+                      {rvRows.length > 0 && (
+                        <span className={clsx("chip", rvCfg.enabled ? "bg-mint-soft text-[#0B7F59]" : "bg-slate-100 text-slate-500")} title="Revisiones Verticales 1 a 1: 30 minutos, invitación a su calendario y recordatorios 3 días antes, 1 día antes y el mismo día.">
+                          {rvCfg.enabled ? <><Sparkles size={12} /> 1:1 automáticas {rvCfg.cadenceWeeks === 8 ? "cada bimestre" : `cada ${rvCfg.cadenceWeeks} semanas`}</>
+                            : me.role === "admin" ? <Link href="/config/notificaciones" className="hover:text-indigo">1:1 automáticas apagadas · activar</Link> : "1:1 automáticas apagadas"}
+                        </span>
+                      )}
+                    </div>
+                    {attention.length + agenda.length + (next ? 1 : 0) === 0 ? (
+                      <EmptyState className="!py-9" icon={<CalendarClock size={24} />} title="Sin sesiones próximas" text="Cuando agendes sesiones, aparecerán aquí en orden."
+                        action={tab === "mine" && isLeader && <button type="button" className="btn-ghost !py-1.5 text-sm" onClick={() => setDialog(true)}><CalendarPlus size={15} /> Agendar sesión</button>} />
+                    ) : (
+                      <>
+                        <div className="hidden grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px] items-center gap-3 border-b border-slate-100 px-5 py-2 lg:grid">
+                          <span /><span className="th !p-0">Sesión</span><span className="th !p-0">Fecha</span><span className="th !p-0">Hora</span><span className="th !p-0">Participantes</span><span className="th !p-0">Estado</span><span />
+                        </div>
+                        <ul className="divide-y divide-slate-100">
+                          {[...attention, ...(next && !attention.includes(next) ? [next] : [])].map((x) => (
+                            <AgendaRow key={x.id} x={x} lock={sessionLock(x, s.sessions, now)} title={titleOf(x)} people={participantsOf(x)} today={startToday} lead={tab === "mine"} />
+                          ))}
+                          {agenda.map((it) => it.type === "session" ? (
+                            <AgendaRow key={it.x.id} x={it.x} lock={sessionLock(it.x, s.sessions, now)} title={titleOf(it.x)} people={participantsOf(it.x)} today={startToday} lead={tab === "mine"} />
+                          ) : (
+                            <li key={"todo-" + it.participantId} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-2.5 lg:grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px]">
+                              <KindBadge kind="rv" />
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-medium">Revisión Vertical · {it.other.name.split(" ")[0]}{!it.mine && <span className="ml-1 font-normal text-slate-400">(tu jefe)</span>}</div>
+                                <div className="truncate text-xs text-slate-400">{it.last ? `Última: ${sessionDateLabel(it.last.closedAt ?? it.last.scheduledAt).split(" · ")[0]}` : "Aún no han tenido su primera RV"}</div>
+                              </div>
+                              <span className="hidden text-sm text-slate-400 lg:block">Por agendar</span><span className="hidden lg:block" />
+                              <span className="hidden lg:block"><AvatarGroup people={[it.mine ? me : it.other, it.mine ? it.other : me].map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} /></span>
+                              <span className="hidden lg:block"><span className="chip bg-amber-soft text-[#9A5B00]">Sin agendar</span></span>
+                              <span className="text-right">
+                                {it.mine ? <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => scheduleRv(it.participantId)}><CalendarPlus size={13} /> Agendar</button>
+                                  : <span className="text-xs text-slate-400">{rvCfg.enabled ? "Se agenda sola" : "La agenda tu jefe"}</span>}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </section>
+                )}
+
+                <section className="card overflow-hidden" aria-label="Historial">
+                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+                    <h3 className="text-sm font-semibold">Historial</h3>
+                    <span className="text-xs text-slate-400">{history.length} cerrada{history.length === 1 ? "" : "s"}</span>
+                  </div>
+                  {history.length === 0 ? (
+                    <EmptyState className="!py-9" icon={<ClipboardCheck size={24} />} title="Aún no hay sesiones cerradas" text="Aquí quedan las sesiones cerradas con su resumen, decisiones y compromisos." />
+                  ) : (
+                    <>
+                      <ul className="divide-y divide-slate-100">{(allHistory ? history : history.slice(0, 5)).map((x) => <HistoryRow key={x.id} x={x} title={titleOf(x)} />)}</ul>
+                      {history.length > 5 && (
+                        <button type="button" onClick={() => setAllHistory((v) => !v)} className="flex w-full items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-xs text-slate-500 transition-colors hover:bg-slate-50 hover:text-ink">
+                          {allHistory ? "Ver menos" : `Ver las ${history.length}`} <ChevronDown size={13} className={clsx("transition-transform duration-300", allHistory && "rotate-180")} />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </section>
+
+                {kindItems.length > 0 && <KindCards items={kindItems} badge={(k) => <KindBadge kind={k} />} onGenerate={tab === "mine" && isLeader ? generate : undefined} msg={planMsg} />}
+              </div>
+            </div>
+          )}
+        </ExpandFrame>
       )}
 
       <NewSessionDialog open={dialog} onClose={() => setDialog(false)} leaderId={me.id} />
@@ -205,74 +248,35 @@ export default function SesionesPage() {
   );
 }
 
-function StatusChip({ x, today }: { x: Session; today: string }) {
-  if (x.status === "scheduled" && x.scheduledAt < today) return <span className="chip shrink-0 bg-coral-soft text-coral">Vencida</span>;
-  return <span className={clsx("chip shrink-0", SESSION_STATUS_UI[x.status].tone)}>{SESSION_STATUS_UI[x.status].label}</span>;
-}
-
-function AgendaRow({ x, title, people, today, lead, lock }: { x: Session; title: string; people: User[]; today: string; lead: boolean; lock: { locked: boolean; reason: string; short: string } }) {
+/** Qué preparar para la siguiente sesión: cuándo es, de qué se platica y qué debe salir. */
+function PrepCard({ x, title, lead }: { x: Session; title: string; lead: boolean }) {
+  const c = cadenceOf(x.kind);
   const [date, time] = sessionDateLabel(x.scheduledAt).split(" · ");
-  const leads = lead;
   return (
-    <li className={clsx("grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-2.5 transition-colors lg:grid-cols-[40px_minmax(0,1fr)_120px_64px_120px_108px_120px]", lock.locked ? "text-slate-500" : "hover:bg-slate-50/60")}>
-      <span className={clsx(lock.locked && "opacity-60")}><KindBadge kind={x.kind} /></span>
-      {(() => {
-        const body = (
-          <>
-            <div className={clsx("truncate text-sm font-medium", !lock.locked && "hover:text-indigo")}>{title}</div>
-            <div className="truncate text-xs text-slate-400"><span className="lg:hidden">{date} · {time}{x.location ? " · " : ""}</span>{x.location ?? <span className="hidden lg:inline">{cadenceOf(x.kind).long}</span>}</div>
-          </>
-        );
-        return lock.locked ? <div className="min-w-0">{body}</div> : <Link href={`/sesiones/${x.id}`} className="min-w-0">{body}</Link>;
-      })()}
-      <span className="hidden text-sm lg:block">{date}</span>
-      <span className="hidden text-sm tabular-nums text-slate-500 lg:block">{time}</span>
-      <span className="hidden lg:block"><AvatarGroup people={people.map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} max={4} /></span>
-      <span className="hidden lg:block">{lock.locked ? <span className="chip whitespace-nowrap bg-slate-100 text-slate-500" title={lock.reason}><Lock size={11} /> {lock.short}</span> : <StatusChip x={x} today={today} />}</span>
-      {lock.locked ? (
-        <span className="flex justify-end"><span className="inline-flex items-center gap-1 text-xs text-slate-400 lg:hidden" title={lock.reason}><Lock size={12} /> {lock.short}</span></span>
-      ) : <span className="flex justify-end gap-1">
-        {leads && x.kind !== "rv" && x.status === "scheduled" && <Link href={`/sesiones/${x.id}?presentar=1`} className="btn-ghost !px-2.5 !py-1.5 text-xs" aria-label={`Presentar ${title}`}><Play size={13} /></Link>}
-        <Link href={`/sesiones/${x.id}`} className="btn-ghost !px-3 !py-1.5 text-xs">{leads ? "Preparar" : "Ver"} <ArrowRight size={13} /></Link>
-      </span>}
-    </li>
-  );
-}
-
-function HistoryRow({ x, title }: { x: Session; title: string }) {
-  const s = useMetis();
-  const mine = commitmentsOfSession(s.commitments, x.id);
-  const done = mine.filter((c) => c.status === "done").length;
-  return (
-    <li>
-      <Link href={`/sesiones/${x.id}`} className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-slate-50/70">
-        <KindBadge kind={x.kind} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{title}</div>
-          <div className="truncate text-xs text-slate-400">{x.summary || sessionDateLabel(x.scheduledAt)}</div>
+    <section aria-label="Qué preparar" className="card overflow-hidden">
+      <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:p-6">
+        <div className="flex gap-4">
+          <KindBadge kind={x.kind} large />
+          <div className="min-w-0">
+            <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Prepárate para</div>
+            <h3 className="mt-1 text-xl font-semibold tracking-tight">{title}</h3>
+            <p className="mt-0.5 text-sm text-slate-500">{date} · {time} · {c.duration}</p>
+            <Link href={`/sesiones/${x.id}`} className="btn-primary mt-4 !py-1.5 text-sm">{lead ? "Preparar" : "Ver"} <ArrowRight size={14} /></Link>
+          </div>
         </div>
-        {mine.length > 0 && <span className="hidden items-center gap-1 text-xs text-slate-400 sm:inline-flex" title="Compromisos cumplidos de esta sesión"><CheckCircle2 size={13} /> {done}/{mine.length}</span>}
-        <span className="hidden text-xs text-slate-400 md:block">{sessionDateLabel(x.closedAt ?? x.scheduledAt).split(" · ")[0]}</span>
-        <ArrowRight size={14} className="text-slate-300" />
-      </Link>
-    </li>
-  );
-}
-
-const KIND_LABEL: Record<SessionKind, string> = { wtw: "WTW", wtm: "WTM", rv: "1:1", qsr: "SR", asp: "SY" };
-const KIND_TONE: Record<SessionKind, string> = {
-  wtw: "bg-indigo-soft text-indigo",
-  wtm: "bg-ink text-white",
-  rv: "bg-slate-100 text-ink",
-  qsr: "bg-indigo text-white",
-  asp: "bg-mint-soft text-[#0B7F59]",
-};
-
-function KindBadge({ kind, small, large }: { kind: SessionKind; small?: boolean; large?: boolean }) {
-  return (
-    <span title={cadenceOf(kind).name}
-      className={clsx("grid shrink-0 place-items-center rounded-xl font-semibold tracking-tight", small ? "h-6 w-8 rounded-lg text-[9.5px]" : large ? "h-11 w-11 text-xs" : "h-9 w-9 text-[10.5px]", KIND_TONE[kind])}>
-      {KIND_LABEL[kind]}
-    </span>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400"><ListChecks size={13} /> Qué se platica</div>
+            <ol className="space-y-1.5">
+              {c.agenda.map((a, i) => <li key={a} className="flex gap-2 text-sm text-ink"><span className="w-4 shrink-0 font-semibold tabular-nums text-indigo">{i + 1}</span>{a}</li>)}
+            </ol>
+          </div>
+          <div>
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400"><Flag size={13} /> Qué debe salir</div>
+            <p className="text-sm text-slate-600">{c.expected}</p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
