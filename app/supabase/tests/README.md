@@ -39,3 +39,20 @@ Verifica que un lead nuevo del Índice crea su prospecto; que repetirlo (mismo c
 espacios) no duplica y guarda el resultado anterior; que un lead raro nunca impide guardar; que anónimos, clientes y
 consultores sin permiso no ven ni escriben nada; que el administrador sí; y que la función del disparador no se puede llamar.
 Imprime `OK: prospectos`. La reversa está en `docs/sql/0033_revertir.sql` (no toca la tabla de leads).
+
+## Paquete de alineación (migración 0034)
+
+`alignment_test.sql` corre sobre el shim y las migraciones 0001–0034, dentro de una transacción que se deshace al final.
+Crea dos empresas y ocho personas y verifica las reglas del paquete (catálogo sin duplicados, cada indicador nuevo con
+alcance, Owner y fuente, scorecards al 100 % con metas en orden según la dirección); que un consultor sin asignación, un
+miembro del cliente y otra empresa no ven nada; que el aprobador sólo ve lo enviado; que un colaborador sin permiso no
+publica; que el conflicto se detecta; que publicar escribe en el portal sin duplicar ni borrar, deja los scorecards en
+borrador y no toca uno ya enviado; que una segunda versión actualiza sin duplicar; y que el Blueprint sigue igual.
+Imprime `OK: alignment`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/alignment_test.sql
+```
+
+La reversa está en `docs/sql/0034_revertir.sql` (una transacción; deja la base igual que con 0033 y conserva lo ya
+publicado al portal).

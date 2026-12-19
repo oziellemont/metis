@@ -46,7 +46,7 @@ export interface InfoRequest { id: string; title: string; holder: string | null;
 export interface Interview { id: string; person: string; role: string | null; held_on: string | null; status: "planned" | "done" | "cancelled"; notes: string | null; consent_transcript: boolean; consent_note: string | null; transcript: string | null }
 export interface Finding { id: string; statement: string; dimension: number | null; kind: "symptom" | "problem" | "hypothesis" | "backed_cause"; impact: "high" | "medium" | "low"; priority: number; uncertainty: string | null; included: boolean; created_at: string }
 export interface Decision { id: string; stage: StageId; title: string; decision: string; rationale: string | null; decided_by: string | null; decided_on: string | null; created_at: string }
-export interface Deliverable { id: string; stage: StageId; kind: "diagnosis" | "blueprint" | "generic"; title: string; published_version: number | null }
+export interface Deliverable { id: string; stage: StageId; kind: "diagnosis" | "blueprint" | "generic" | "alignment"; title: string; published_version: number | null }
 export interface Version { id: string; deliverable_id: string; n: number; content: Record<string, unknown>; status: import("./rules").VersionStatus; submitted_at: string | null; submitted_by: string | null; updated_at: string }
 export interface Review { id: string; version_id: string; reviewer_id: string | null; decision: "approved" | "changes"; comment: string | null; created_at: string }
 export interface Opportunity { id: string; title: string; description: string | null; lever: import("./rules").Lever; segment: string | null; impact: number; confidence: number; ease: number; status: import("./rules").OppStatus; lae_id: string | null }

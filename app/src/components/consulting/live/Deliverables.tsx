@@ -2,28 +2,36 @@
 /**
  * Entregables con versiones: borrador → en validación → aprobada → publicada.
  * La base hace cumplir cada paso (cw_submit, cw_review, cw_publish). Aquí sólo se muestra y se pide.
- * Tipos: diagnóstico (congela hallazgos con su evidencia compartida), Strategy Blueprint (MEGA y LAE) y genérico (texto).
+ * Tipos: diagnóstico (congela hallazgos con su evidencia compartida), Strategy Blueprint (MEGA y LAE),
+ * paquete de alineación (catálogo, Owners y scorecards en borrador) y genérico (texto).
  */
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, ArrowRight, Check, FilePlus2, GitBranch, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import { useConsulting } from "@/components/consulting/Gate";
 import { db, run, type Deliverable, type People, type Review, type Version } from "@/lib/consulting/api";
 import {
-  blueprintErrors, blueprintFromOfficial, OP_LABEL, VERSION_LABEL, VERSION_TONE,
+  blueprintErrors, blueprintFromOfficial, OP_LABEL, PLAN_ENTITY, VERSION_LABEL, VERSION_TONE,
   type Blueprint, type OfficialStrategy, type PlanOp,
 } from "@/lib/consulting/rules";
 import type { StageId } from "@/lib/consulting/demo";
 import { Empty, Err, fmtDate, Section, useRows } from "./kit";
+import { AlignmentEditor } from "./Alignment";
 
-const KIND_LABEL: Record<Deliverable["kind"], string> = { diagnosis: "Diagnóstico", blueprint: "Strategy Blueprint", generic: "Documento" };
-const DEFAULT_TITLE: Record<Deliverable["kind"], string> = { diagnosis: "Reporte de diagnóstico", blueprint: "Strategy Blueprint", generic: "Documento" };
+const KIND_LABEL: Record<Deliverable["kind"], string> = { diagnosis: "Diagnóstico", blueprint: "Strategy Blueprint", alignment: "Paquete de alineación", generic: "Documento" };
+const DEFAULT_TITLE: Record<Deliverable["kind"], string> = { diagnosis: "Reporte de diagnóstico", blueprint: "Strategy Blueprint", alignment: "Paquete de alineación", generic: "Documento" };
+/** Entregables que se publican al portal: antes de publicar se ve el plan (qué se crea y qué se actualiza). */
+const PUBLISHES = (k: Deliverable["kind"]) => k === "blueprint" || k === "alignment";
+const PUBLISHED_MSG: Partial<Record<Deliverable["kind"], string>> = {
+  blueprint: "Publicada. La MEGA y las LAE ya están en el portal del cliente.",
+  alignment: "Publicada. El catálogo, los Owners y los scorecards (en borrador) ya están en el portal del cliente.",
+};
 
 export function Deliverables({ eng, stage, people, onPeople }: { eng: string; stage: StageId; people: People | null; onPeople: () => void }) {
   const { sb } = useConsulting();
   const d = useRows<Deliverable>("cw_deliverables", eng);
   const [err, setErr] = useState("");
   const list = (d.data ?? []).filter((x) => x.stage === stage);
-  const kinds: Deliverable["kind"][] = stage === "discover" ? ["diagnosis", "generic"] : stage === "design" ? ["blueprint", "generic"] : ["generic"];
+  const kinds: Deliverable["kind"][] = stage === "discover" ? ["diagnosis", "generic"] : stage === "design" ? ["blueprint", "generic"] : stage === "align" ? ["alignment", "generic"] : ["generic"];
 
   const create = async (kind: Deliverable["kind"]) => {
     if (!sb) return;
@@ -126,11 +134,11 @@ function DeliverableCard({ d, eng, people, onPeople, onChange }: { d: Deliverabl
                 <button className="btn-ghost !py-1.5 text-sm" disabled={busy} onClick={() => step("cw_new_version", { p_deliverable: d.id }, "Nueva versión en borrador.")}
                   title={cur.status === "approved" || cur.status === "in_review" ? "La versión actual quedará sustituida" : undefined}><GitBranch size={14} /> Nueva versión</button>
               )}
-              {cur.status === "approved" && cur.id === latest?.id && d.kind === "blueprint" && (
+              {cur.status === "approved" && cur.id === latest?.id && PUBLISHES(d.kind) && (
                 <button className="btn-ghost !py-1.5 text-sm" onClick={loadPlan}><ArrowRight size={14} /> Ver qué se publica</button>
               )}
-              {cur.status === "approved" && cur.id === latest?.id && canPublish && (d.kind !== "blueprint" || plan) && (
-                <button className="btn-primary !py-1.5 text-sm" disabled={busy || (plan?.conflict ?? false)} onClick={() => step("cw_publish", { p_version: cur.id }, d.kind === "blueprint" ? "Publicada. La MEGA y las LAE ya están en el portal del cliente." : "Publicada.")}><Upload size={14} /> Publicar</button>
+              {cur.status === "approved" && cur.id === latest?.id && canPublish && (!PUBLISHES(d.kind) || plan) && (
+                <button className="btn-primary !py-1.5 text-sm" disabled={busy || (plan?.conflict ?? false) || (plan?.errors.length ?? 0) > 0} onClick={() => step("cw_publish", { p_version: cur.id }, PUBLISHED_MSG[d.kind] ?? "Publicada.")}><Upload size={14} /> Publicar</button>
               )}
             </div>
           </div>
@@ -147,6 +155,7 @@ function DeliverableCard({ d, eng, people, onPeople, onChange }: { d: Deliverabl
 
           {d.kind === "blueprint" && <BlueprintEditor eng={eng} v={cur} editable={cur.status === "draft" && cur.id === latest?.id} onSave={saveContent} />}
           {d.kind === "diagnosis" && <DiagnosisView v={cur} editable={cur.status === "draft" && cur.id === latest?.id} onSave={saveContent} />}
+          {d.kind === "alignment" && <AlignmentEditor eng={eng} v={cur} editable={cur.status === "draft" && cur.id === latest?.id} onSave={saveContent} />}
           {d.kind === "generic" && <GenericEditor v={cur} editable={cur.status === "draft" && cur.id === latest?.id} onSave={saveContent} />}
 
           <Approvers eng={eng} d={d} people={people} onPeople={onPeople} />
@@ -164,7 +173,7 @@ export function PlanView({ plan }: { plan: { ops: PlanOp[]; conflict: boolean; e
       <div className="text-sm font-semibold">Qué cambia en el portal al publicar</div>
       {plan.conflict && (
         <div className="mt-2 flex gap-2 rounded-lg bg-coral-soft px-3 py-2 text-[13px] text-coral">
-          <AlertTriangle size={14} className="shrink-0 mt-0.5" /> La estrategia del portal cambió después de enviar esta versión. No se puede publicar encima: crea una versión nueva para revisar los cambios.
+          <AlertTriangle size={14} className="shrink-0 mt-0.5" /> Lo vigente en el portal cambió después de enviar esta versión. No se puede publicar encima: crea una versión nueva para revisar los cambios.
         </div>
       )}
       {plan.errors.length > 0 && <ul className="mt-2 text-[13px] text-coral list-disc pl-5">{plan.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
@@ -172,12 +181,15 @@ export function PlanView({ plan }: { plan: { ops: PlanOp[]; conflict: boolean; e
         {plan.ops.map((o, i) => (
           <li key={i} className="flex gap-2">
             <span className={"chip shrink-0 " + (o.op === "create" ? "bg-mint-soft text-sob" : o.op === "update" ? "bg-amber-soft text-amber-800" : "bg-slate-100 text-slate-500")}>{OP_LABEL[o.op]}</span>
-            <span><b>{o.entity === "mega" ? "MEGA" : "LAE"}</b>: {o.op === "update" && o.before !== o.after ? <><s className="text-slate-400">{o.before}</s> → {o.after}</> : o.after}
-              {o.op === "update" && o.before_horizon !== o.after_horizon && o.after_horizon ? <span className="text-slate-500"> (año {o.before_horizon ?? "—"} → {o.after_horizon})</span> : null}</span>
+            <span><b>{PLAN_ENTITY[o.entity] ?? o.entity}</b>: {o.op === "update" && o.before && o.before !== o.after ? <><s className="text-slate-400">{o.before}</s> → {o.after}</> : o.after}
+              {o.op === "update" && o.before_horizon !== o.after_horizon && o.after_horizon ? <span className="text-slate-500"> (año {o.before_horizon ?? "—"} → {o.after_horizon})</span> : null}
+              {o.detail ? <span className="text-slate-500"> · {o.detail}</span> : null}</span>
           </li>
         ))}
       </ul>
-      <p className="text-[11px] text-slate-500 mt-2">Publicar nunca borra MEGA ni LAE del portal: lo que no viene en el Blueprint se conserva.</p>
+      <p className="text-[11px] text-slate-500 mt-2">{plan.ops.some((o) => o.entity === "mega" || o.entity === "lae")
+        ? "Publicar nunca borra MEGA ni LAE del portal: lo que no viene en el Blueprint se conserva."
+        : "Publicar nunca borra nada del portal. Los scorecards quedan en borrador y siguen su flujo normal de aprobación."}</p>
     </div>
   );
 }

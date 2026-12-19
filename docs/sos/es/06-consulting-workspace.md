@@ -5,7 +5,7 @@ subtitulo: Auditoría, mapa de correspondencia y decisiones para que el consulto
 etiqueta: Diseño de producto · P0 y P1
 portada: monterrey-sierra
 cierre: cumbre-noche
-version: Versión 0.3 · P1 en producción, presentaciones en el plan
+version: Versión 0.4 · P1 y P1b construidos, presentaciones en el plan
 ---
 
 Este documento cierra la fase P0 del espacio de consultoría y de Métis Intelligence. Dice qué existe hoy, cómo se conecta cada actividad de la metodología con la plataforma, qué falta construir y qué decisiones necesitan tu aprobación antes de crear tablas o conectar IA.
@@ -149,7 +149,7 @@ Aprobadas al arrancar P1, con estas precisiones:
 |---|---|---|
 | P0 | Este documento y el prototipo navegable | Hecho |
 | P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; Discover y Design interactivos; borradores, validación y publicación para MEGA y LAE; Growth en Evolve | Construido; migración 0032 corrida |
-| P1b | Align: catálogo, Owners y scorecards en borrador, publicados al motor actual sin duplicar | P1 |
+| P1b | Align: catálogo, Owners y scorecards en borrador, publicados al motor actual sin duplicar | Construido; falta correr la migración 0034 |
 | P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Decisiones 1 a 3 |
 | P3 | Execute desde el encargo (leer cadencia, carga y compromisos); capacidades de Alineación y Ejecución | P1b |
 | P4 | Evolve: Growth Sprints conectados a la cadencia; capacidad de Crecimiento (las oportunidades y experimentos ya están en P1) | P3 |
@@ -186,3 +186,20 @@ Un consultor asignado entra por la Consola, ve sólo sus empresas y abre el enca
 **Recuperación.** La migración se puede correr dos veces sin efecto. Hay un script de reversa, en una sola transacción, que quita sólo lo nuevo; la MEGA y las LAE ya publicadas se conservan.
 
 **Diseñado para P2 (sin construir).** Interruptor de IA por empresa con registro de autorización, tope mensual por empresa y global, bitácora de cada uso con costo, y proyecto y llave de OpenAI exclusivos de Mêtis Align.
+
+## 12. Lo construido en P1b {: .salto}
+
+**Paquete de alineación.** En la etapa Align, el consultor crea un entregable nuevo, «Paquete de alineación», con versiones igual que el Blueprint. Tiene tres partes: el catálogo de indicadores, los alcances con su Owner y la fuente del dato, y los scorecards por persona. Todo parte de lo que el portal ya tiene, que el consultor puede ver para su encargo aunque no sea miembro de la empresa.
+
+**Catálogo sin duplicados.** Cada indicador lleva nombre, LAE, unidad del portal, si sube o baja, periodicidad y tipo. Se puede crear uno nuevo o ajustar uno vigente; ajustar actualiza el mismo registro, no crea otro. Un nombre que ya existe en el catálogo se rechaza, salvo que el paquete renombre al que lo tenía.
+
+**Alcances y Owners.** Se pueden crear alcances nuevos (por ejemplo, una región dentro de Nacional) y asignar cada indicador a un alcance con su Owner, que es el único que captura el dato, y la fuente del dato. Todo indicador nuevo necesita al menos un alcance con Owner y fuente. Se respeta el tipo de alcance permitido de cada indicador. La fuente se guarda en una tabla nueva y pequeña, ligada a cada asignación.
+
+**Scorecards en borrador.** Por persona y por año: indicadores con peso y tres metas (mínimo, satisfactorio y sobresaliente), con las mismas reglas del portal: los pesos suman exactamente 100 % y las metas van en orden según si el indicador sube o baja. Quien aprueba puede ser su jefe del portal u otra persona, nunca ella misma. Si la persona ya tiene un borrador ese año, el botón «Partir del portal» lo trae para ajustarlo; si ya lo envió o se aprobó, no se toca.
+
+**Validación y publicación.** Igual que en P1: el cliente ve el paquete completo en Validaciones y, antes de aprobar, qué se crea y qué se actualiza en el portal. Publicar escribe con el motor actual en una sola transacción, de una sola vez, sin duplicar y sin borrar nada. Los scorecards quedan en borrador: el flujo de aprobación de scorecards entre persona y jefe no cambia. Si el portal cambió desde el envío, se bloquea y pide versión nueva.
+
+**Seguridad comprobada.** Una prueba automática con dos empresas y ocho personas verifica las reglas del paquete; que un consultor sin asignación, un miembro del cliente y otra empresa no ven nada; que el aprobador sólo ve lo enviado; que un colaborador sin permiso no publica; que el conflicto se detecta; que publicar dos veces no duplica; que una segunda versión actualiza sin duplicar; que un scorecard ya enviado no se toca; y que la estrategia, la otra empresa y el Blueprint quedan igual.
+
+**Recuperación.** La migración 0034 se puede correr dos veces sin efecto. El script de reversa, en una sola transacción, regresa la base exactamente a como estaba con 0033 (se comprobó comparando funciones, permisos y tablas). Lo ya publicado al portal se conserva; sólo se pierden los paquetes del espacio de consultoría y las fuentes guardadas.
+
