@@ -158,7 +158,7 @@ function DeliverableCard({ d, eng, people, onPeople, onChange }: { d: Deliverabl
   );
 }
 
-function PlanView({ plan }: { plan: { ops: PlanOp[]; conflict: boolean; errors: string[] } }) {
+export function PlanView({ plan }: { plan: { ops: PlanOp[]; conflict: boolean; errors: string[] } }) {
   return (
     <div className="rounded-xl border border-indigo/20 bg-indigo-soft/30 p-3 detail-in">
       <div className="text-sm font-semibold">Qué cambia en el portal al publicar</div>

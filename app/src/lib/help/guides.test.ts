@@ -18,6 +18,7 @@ describe("instructor «?»", () => {
     expect(guideFor("/academy/tour").key).toBe("/academy");
     expect(guideFor("/scorecard/").key).toBe("/scorecard");
   });
+  it("validaciones tiene guía", () => expect(guideFor("/validaciones").key).toBe("/validaciones"));
   it("ruta desconocida → guía general", () => expect(guideFor("/xyz").key).toBe(""));
   it("busca dudas sin acentos y prioriza la página actual", () => {
     const r = searchHelp("evidencia", "/carga");
