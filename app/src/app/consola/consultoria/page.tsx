@@ -2,18 +2,20 @@
 /**
  * Espacio de consultoría · cartera.
  * Con la migración 0032: encargos reales que la persona tiene asignados (metis.cw_portfolio).
- * El administrador métis además da de alta consultores, crea encargos y asigna líder y colaboradores.
+ * El administrador métis además da de alta consultores, crea encargos y asigna líder y colaboradores,
+ * y administra Métis Intelligence (P2: interruptor, topes, autorizaciones y medición).
  * Sin 0032 o sin Supabase: prototipo de demostración (P0).
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, Plus, UserPlus, Users, X } from "lucide-react";
+import { Building2, ChevronRight, Plus, Sparkles, UserPlus, Users, X } from "lucide-react";
 import { ConsultingGate, useConsulting } from "@/components/consulting/Gate";
 import { StageRoute } from "@/components/consulting/StageRoute";
 import { DemoPortfolio } from "@/components/consulting/DemoPortfolio";
 import { STAGE_LABEL, stageOf } from "@/lib/consulting/demo";
 import { focusStage } from "@/lib/consulting/rules";
 import { db, run, type PortfolioRow } from "@/lib/consulting/api";
+import { AiAdmin } from "@/components/consulting/AiAdmin";
 
 export default function Cartera() {
   return (
@@ -35,7 +37,7 @@ function LivePortfolio() {
   const { sb, isAdmin } = useConsulting();
   const [rows, setRows] = useState<PortfolioRow[] | null>(null);
   const [err, setErr] = useState("");
-  const [panel, setPanel] = useState<"" | "consultants" | "new">("");
+  const [panel, setPanel] = useState<"" | "consultants" | "new" | "ai">("");
 
   const load = useCallback(async () => {
     if (!sb) return;
@@ -53,12 +55,14 @@ function LivePortfolio() {
         </div>
         {isAdmin && (
           <div className="ml-auto flex gap-2">
+            <button className="btn-ghost !py-1.5 text-sm" onClick={() => setPanel(panel === "ai" ? "" : "ai")}><Sparkles size={14} className="text-indigo" /> IA</button>
             <button className="btn-ghost !py-1.5 text-sm" onClick={() => setPanel(panel === "consultants" ? "" : "consultants")}><Users size={14} /> Consultores</button>
             <button className="btn-primary !py-1.5 text-sm" onClick={() => setPanel(panel === "new" ? "" : "new")}><Plus size={14} /> Nuevo encargo</button>
           </div>
         )}
       </div>
 
+      {isAdmin && panel === "ai" && sb && <AiAdmin sb={sb} onClose={() => setPanel("")} />}
       {isAdmin && panel === "consultants" && <ConsultantsPanel onClose={() => setPanel("")} />}
       {isAdmin && panel === "new" && <NewEngagement onClose={() => setPanel("")} onCreated={() => { setPanel(""); load(); }} />}
 

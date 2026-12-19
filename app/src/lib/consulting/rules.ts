@@ -159,7 +159,7 @@ export function focusStage(stages: Record<StageId, StageState>): StageId {
 export function friendlyError(msg: string | undefined | null): string {
   const m = String(msg ?? "");
   if (/forbidden|42501|row-level security|permission denied/i.test(m)) return "No tienes permiso para hacer esto en este encargo.";
-  const known = m.match(/(?:VALIDACION|VERSION|CONFLICTO|CW|NO_CUENTA): ?(.*)$/s);
+  const known = m.match(/(?:VALIDACION|VERSION|CONFLICTO|CW|NO_CUENTA|IA_[A-Z_]+|SIN_CONTEXTO): ?(.*)$/s);
   if (known) return known[1].trim().replace(/ · /g, " · ");
   if (/cw_interviews_consent/.test(m)) return "Para guardar una transcripción hace falta el consentimiento y anotar cómo se obtuvo.";
   if (/cw_experiments_decision/.test(m)) return "Para decidir, el experimento debe estar terminado, con resultado y aprendizaje.";
