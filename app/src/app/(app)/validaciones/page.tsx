@@ -4,6 +4,7 @@
  * El dueño del portal (y quien el líder del encargo agregue como aprobador) ve aquí las versiones que el consultor le envió:
  * su contenido congelado, la evidencia compartida y, si es un Blueprint o un paquete de alineación, qué cambiaría en el portal al publicarse.
  * Aprueba o pide cambios con comentario. Aprobar no publica: publicar lo hace después el consultor autorizado.
+ * El dueño también autoriza o apaga aquí Métis Intelligence para su empresa (P2).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, FileText, MessageSquare, Paperclip, ShieldCheck } from "lucide-react";
@@ -15,6 +16,7 @@ import { AlignmentRead, useOfficialAlignmentWith } from "@/components/consulting
 import { asAlignment } from "@/lib/consulting/align";
 import { EVIDENCE_KIND } from "@/components/consulting/live/Evidence";
 import { ClientDecks } from "@/components/consulting/ClientDecks";
+import { ClientAi } from "@/components/consulting/ClientAi";
 
 const when = (s: string | null) => s ? new Date(s).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
@@ -60,6 +62,7 @@ export default function Validaciones() {
         {rest.map((x) => <Item key={x.version_id} x={x} open={open === x.version_id} onToggle={() => setOpen(open === x.version_id ? null : x.version_id)} onDone={load} />)}
       </div>
       {sb && <ClientDecks sb={sb} onCount={setDecks} />}
+      {sb && <ClientAi sb={sb} />}
     </div>
   );
 }

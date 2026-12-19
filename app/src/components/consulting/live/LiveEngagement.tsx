@@ -4,10 +4,11 @@
  * Discover (solicitudes, entrevistas, Índice del equipo, hallazgos, evidencia), Design (Blueprint con validación),
  * Align y Execute (actividades, entregables, decisiones) y Evolve (Growth: oportunidades y experimentos).
  * Cada etapa tiene además sus presentaciones (D2): fotografías de los datos con fecha de corte.
+ * Métis Intelligence (P2) vive en el panel lateral: sólo lee y propone.
  * Todo lo guarda la base con sus reglas; esta pantalla no decide permisos, sólo los refleja.
  */
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Sparkles, X } from "lucide-react";
+import { BookOpen, Sparkles } from "lucide-react";
 import { useConsulting } from "@/components/consulting/Gate";
 import { StageRoute } from "@/components/consulting/StageRoute";
 import { STAGE_LABEL, stageOf, type StageId, type StageState } from "@/lib/consulting/demo";
@@ -20,6 +21,7 @@ import { Deliverables } from "./Deliverables";
 import { Activities, Decisions } from "./Work";
 import { Growth } from "./Growth";
 import { Decks } from "./Decks";
+import { Intelligence } from "./Intelligence";
 
 const STATES: StageState[] = ["pending", "in_progress", "completed", "not_contracted", "not_applicable"];
 const STATUS: Record<EngagementRow["status"], string> = { active: "Activo", paused: "En pausa", closed: "Cerrado" };
@@ -32,6 +34,7 @@ export function LiveEngagement({ id }: { id: string }) {
   const [missing, setMissing] = useState(false);
   const [stage, setStage] = useState<StageId | null>(null);
   const [ai, setAi] = useState(false);
+  const [fk, setFk] = useState(0);
   const ev = useRows<Evidence>("cw_evidence", id);
 
   const loadEng = useCallback(async () => {
@@ -85,7 +88,7 @@ export function LiveEngagement({ id }: { id: string }) {
         <StageRoute stages={e.stages} selected={sel} onSelect={setStage} />
       </div>
 
-      <div className={"grid gap-5 mt-6 " + (ai ? "lg:grid-cols-[1fr_300px]" : "")}>
+      <div className={"grid gap-5 mt-6 " + (ai ? "lg:grid-cols-[1fr_340px]" : "")}>
         <div className="space-y-5 min-w-0">
           <section>
             <div className="flex flex-wrap items-baseline gap-x-3">
@@ -115,7 +118,7 @@ export function LiveEngagement({ id }: { id: string }) {
                   <InfoRequests eng={id} />
                   <Interviews eng={id} onEvidence={ev.reload} />
                   <IndexTool eng={id} e={e} onTeamSize={(n) => patchEng({ exec_team_size: n })} />
-                  <Findings eng={id} evidence={evidence} />
+                  <Findings key={fk} eng={id} evidence={evidence} />
                   <EvidenceLibrary eng={id} items={evidence} onChange={ev.reload} />
                 </>
               )}
@@ -134,17 +137,7 @@ export function LiveEngagement({ id }: { id: string }) {
           )}
         </div>
 
-        {ai && (
-          <aside className="card p-5 h-fit side-in" aria-label="Métis Intelligence">
-            <div className="flex items-center gap-2">
-              <Sparkles size={15} className="text-indigo" />
-              <h3 className="font-semibold text-sm">Métis Intelligence</h3>
-              <button type="button" onClick={() => setAi(false)} className="ml-auto text-slate-400 hover:text-ink" aria-label="Cerrar panel"><X size={15} /></button>
-            </div>
-            <p className="text-sm text-slate-600 mt-3">La IA se conecta en la siguiente fase, cuando la empresa la autorice. Cada empresa podrá activarla o apagarla, con un tope mensual de gasto.</p>
-            <p className="text-[11px] text-slate-400 mt-3">Sólo leerá y propondrá. Nunca aprobará, publicará ni cambiará datos oficiales.</p>
-          </aside>
-        )}
+        {ai && <Intelligence eng={id} stage={sel} onClose={() => setAi(false)} onFinding={() => setFk((k) => k + 1)} />}
       </div>
     </div>
   );

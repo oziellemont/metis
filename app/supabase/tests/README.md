@@ -88,3 +88,22 @@ psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/decks_d3_test.sql
 
 La reversa está en `docs/sql/0036_revertir.sql` (deja la base igual que con 0035; se verificó con una huella de funciones,
 permisos, políticas, columnas y restricciones antes y después).
+
+## Métis Intelligence (migración 0037)
+
+`ai_test.sql` corre sobre el shim y las migraciones 0001–0037, dentro de una transacción que se deshace al final.
+Crea dos empresas y siete personas y verifica que la IA arranca apagada (global y por empresa); que sólo la dueña del
+portal o el administrador (con nota de cómo autorizó el cliente) la encienden; que sólo el equipo del encargo consulta y
+ve resultados; que otra empresa, un consultor sin asignación, la dueña y un anónimo no; que el contexto sale sólo del
+encargo, sin notas privadas, sin nombres de quien respondió el Índice y sin nombres de entrevistados; que sin material se
+abstiene sin cobrar; que hay una consulta a la vez; los topes por empresa, globales y por persona; que nadie escribe
+resultados ni gasto a mano (sólo el servidor con la llave de servicio); que la decisión del consultor queda registrada;
+que apagar corta al momento; y que no toca el portal. Imprime `OK: IA`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/ai_test.sql
+```
+
+La reversa está en `docs/sql/0037_revertir.sql` (deja la base igual que con 0036; se verificó con la huella de funciones,
+permisos, políticas, columnas y restricciones antes y después).
+

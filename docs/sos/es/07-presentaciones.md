@@ -10,7 +10,7 @@ version: Versión 0.5 · D3: edición, aprobación y compartir
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
 
-<div class="nota">Estado: D1 en producción, D2 construida (migración 0035, sección 6 ter) y D3 construida (requiere correr la migración 0036; ver sección 6 quater). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La IA sigue sin conectarse y depende de la fase P2 del Consulting Workspace.</div>
+<div class="nota">Estado: D1 en producción, D2 construida (migración 0035, sección 6 ter) y D3 construida (requiere correr la migración 0036; ver sección 6 quater). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La infraestructura de IA ya está construida en la fase P2 del Consulting Workspace (migración 0037: autorización por empresa, topes y bitácora), así que D4 ya no está bloqueada.</div>
 
 ## 1. Lo que ya tenemos y se reutiliza
 
@@ -119,7 +119,7 @@ Se agrega al plan del Consulting Workspace sin mover las prioridades de P1. Cada
 | D1 | Motor común extraído del de sesiones (sin cambiar sesiones), plantillas base y deck corporativo oficial en Consola → Presentaciones, con pantalla completa y PDF | No | No | Tu visto bueno |
 | D2 | Presentaciones de consultoría por etapa y de cierre, armadas desde los datos del encargo, con fotografía de datos y fecha de corte | Sí, una migración | No | D1 y P1 (ya en producción) |
 | D3 | Editar textos, reordenar, ocultar láminas, duplicar, versiones, aprobación y compartir la versión aprobada | Sí, en la misma línea que D2 | No | D2 |
-| D4 | Ficha de prospecto, pitch y propuesta personalizados; narrativa, síntesis y notas del presentador con Métis Intelligence | Sí | Sí | D3 y P2 (infraestructura de IA) |
+| D4 | Ficha de prospecto, pitch y propuesta personalizados; narrativa, síntesis y notas del presentador con Métis Intelligence | Sí | Sí | D3 y P2 (infraestructura de IA, ya construida) |
 
 **Orden sugerido con lo demás.** D1 es pequeño y no toca la base de datos, así que puede ir ya, antes de P1b. D2 y D3 pueden ir entre P1b y P2. D4 va después de P2, porque necesita la infraestructura de IA, los topes y el registro de uso. Toda migración se te presenta antes con sus impactos, pruebas de aislamiento entre empresas y forma de revertir, como en P1.
 

@@ -2,15 +2,15 @@
 titulo: Consulting
 destacado: Workspace.
 subtitulo: Auditoría, mapa de correspondencia y decisiones para que el consultor haga todo el proyecto dentro de métis.
-etiqueta: Diseño de producto · P0 y P1
+etiqueta: Diseño de producto · P0 a P2
 portada: monterrey-sierra
 cierre: cumbre-noche
-version: Versión 0.4 · P1 y P1b construidos, presentaciones en el plan
+version: Versión 0.5 · P1, P1b y P2 construidos
 ---
 
 Este documento cierra la fase P0 del espacio de consultoría y de Métis Intelligence. Dice qué existe hoy, cómo se conecta cada actividad de la metodología con la plataforma, qué falta construir y qué decisiones necesitan tu aprobación antes de crear tablas o conectar IA.
 
-<div class="nota">Estado: P1 construido y la migración 0032 ya corrida. Con ella en la base, /consola/consultoria guarda de verdad: encargos, actividades, evidencia, entrevistas, Índice del equipo, hallazgos, Blueprint, validaciones del cliente, publicación a MEGA y LAE, y Growth. La IA sigue sin conectar (P2). La sección 11 resume lo construido.</div>
+<div class="nota">Estado: P1 construido y la migración 0032 ya corrida. Con ella en la base, /consola/consultoria guarda de verdad: encargos, actividades, evidencia, entrevistas, Índice del equipo, hallazgos, Blueprint, validaciones del cliente, publicación a MEGA y LAE, y Growth. P2 (Métis Intelligence: Diagnóstico y revisión de Estrategia) está construido; para usarlo falta correr la migración 0037, poner la llave de OpenAI de Mêtis Align en Vercel, encenderla en la Consola y que la empresa la autorice. La sección 11 resume P1 y la sección 13 resume P2.</div>
 
 ## 1. Decisiones ya tomadas
 
@@ -136,9 +136,9 @@ Una sola IA con cinco capacidades: Diagnóstico (Discover), Estrategia (Design),
 Aprobadas al arrancar P1, con estas precisiones:
 
 
-1. **Proveedor de IA.** OpenAI, con un proyecto y una llave propios de Mêtis Align, separados de métis CEO, y un modelo que equilibre calidad y costo. Se conecta en P2.
-2. **Privacidad con clientes.** Cada empresa autoriza, activa y apaga la IA sobre su información. Las transcripciones sólo con consentimiento documentado (ya exigido por la base en P1). Antes de usar datos reales se revisan la política de retención y los términos contractuales del proveedor.
-3. **Presupuesto de IA.** Tope configurable de 20 dólares al mes por empresa y un tope global administrable, con control efectivo del consumo.
+1. **Proveedor de IA.** OpenAI, con un proyecto y una llave propios de Mêtis Align, separados de métis CEO, y un modelo que equilibre calidad y costo. Aplicado en P2: llave METIS_AI_OPENAI_KEY y modelo gpt-4.1-mini por omisión, cambiable desde la Consola.
+2. **Privacidad con clientes.** Cada empresa autoriza, activa y apaga la IA sobre su información. Las transcripciones sólo con consentimiento documentado (ya exigido por la base en P1). Antes de usar datos reales se revisan la política de retención y los términos contractuales del proveedor. Aplicado en P2: la IA arranca apagada para cada empresa y la autoriza el dueño del portal (o el administrador dejando escrito cómo lo autorizó).
+3. **Presupuesto de IA.** Tope configurable de 20 dólares al mes por empresa y un tope global administrable, con control efectivo del consumo. Aplicado en P2: el costo se reserva antes de llamar al proveedor y se ajusta al real al terminar.
 4. **Modelo de permisos.** Las cinco figuras de la sección 4. Asignar no convierte en administrador: el acceso sigue las funciones y los encargos autorizados.
 5. **Orden de construcción.** P1 primero (sin IA), luego P2.
 6. **Aprobador del cliente.** El dueño del portal por omisión, más aprobadores adicionales por encargo y por entregable.
@@ -150,10 +150,10 @@ Aprobadas al arrancar P1, con estas precisiones:
 | P0 | Este documento y el prototipo navegable | Hecho |
 | P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; Discover y Design interactivos; borradores, validación y publicación para MEGA y LAE; Growth en Evolve | Construido; migración 0032 corrida |
 | P1b | Align: catálogo, Owners y scorecards en borrador, publicados al motor actual sin duplicar | Construido; falta correr la migración 0034 |
-| P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Decisiones 1 a 3 |
+| P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Construido; falta correr la migración 0037 y configurar la llave |
 | P3 | Execute desde el encargo (leer cadencia, carga y compromisos); capacidades de Alineación y Ejecución | P1b |
 | P4 | Evolve: Growth Sprints conectados a la cadencia; capacidad de Crecimiento (las oportunidades y experimentos ya están en P1) | P3 |
-| D1 a D4 | Presentaciones: motor común y deck corporativo (D1), presentaciones por etapa desde los datos del encargo (D2, construida; requiere la migración 0035), edición, versiones, validación y compartir con cuenta (D3, construida; requiere la migración 0036), pitch comercial y narrativa con IA (D4). Detalle en el documento 07-presentaciones | D1 sin dependencias; D2 y D3 entre P1b y P2; D4 después de P2 |
+| D1 a D4 | Presentaciones: motor común y deck corporativo (D1), presentaciones por etapa desde los datos del encargo (D2, construida; requiere la migración 0035), edición, versiones, validación y compartir con cuenta (D3, construida; requiere la migración 0036), pitch comercial y narrativa con IA (D4, ya sin bloqueo: P2 está construido). Detalle en el documento 07-presentaciones | D1 sin dependencias; D2 y D3 entre P1b y P2; D4 después de P2 |
 
 ## 9. Riesgos
 
@@ -202,4 +202,26 @@ Un consultor asignado entra por la Consola, ve sólo sus empresas y abre el enca
 **Seguridad comprobada.** Una prueba automática con dos empresas y ocho personas verifica las reglas del paquete; que un consultor sin asignación, un miembro del cliente y otra empresa no ven nada; que el aprobador sólo ve lo enviado; que un colaborador sin permiso no publica; que el conflicto se detecta; que publicar dos veces no duplica; que una segunda versión actualiza sin duplicar; que un scorecard ya enviado no se toca; y que la estrategia, la otra empresa y el Blueprint quedan igual.
 
 **Recuperación.** La migración 0034 se puede correr dos veces sin efecto. El script de reversa, en una sola transacción, regresa la base exactamente a como estaba con 0033 (se comprobó comparando funciones, permisos y tablas). Lo ya publicado al portal se conserva; sólo se pierden los paquetes del espacio de consultoría y las fuentes guardadas.
+
+## 13. Lo construido en P2 {: .salto}
+
+**Dos capacidades, una por etapa.** En el encargo, el botón «Métis Intelligence» abre un panel lateral. En Discover ofrece «Analizar el diagnóstico»: lee la evidencia, las notas de entrevistas, los hallazgos, las solicitudes de información y el Índice consolidado; separa síntomas de causas, señala incongruencias y dice qué evidencia pedir. En Design ofrece «Cuestionar la estrategia»: revisa el Blueprint contra la estrategia vigente del portal, los hallazgos y las decisiones, y señala huecos de coherencia y supuestos sin respaldo. Alineación, Ejecución y Crecimiento aparecen como «próximamente», sin botón.
+
+**Cada punto dice qué es y de dónde sale.** Hay tres tipos. «Regla comprobada» la calcula la plataforma sin IA (cobertura del Índice contra el 80 %, hallazgos sin evidencia, causas respaldadas con una sola fuente, solicitudes vencidas, forma de la MEGA, número de LAE, renuncias); son exactas y no cuestan. «Síntesis respaldada» es lo que dice la información citada. «Hipótesis» es una posible explicación que hay que comprobar. Las fuentes se citan con referencias cortas (E3, H2, N1…) y se muestran con su nombre. El servidor revisa la respuesta: quita fuentes que no existen, baja a hipótesis una síntesis sin fuentes y no deja que la IA se declare «regla».
+
+**El consultor decide.** Cada consulta se marca como útil o descartada. En el diagnóstico, cualquier punto se puede convertir en hallazgo, que nace como hipótesis y fuera del reporte, con su evidencia ligada, para que el consultor lo revise. En la estrategia se marca «lo voy a usar». La IA no escribe nada: no aprueba, no publica, no cambia metas, indicadores ni scorecards. Eso lo impide la base, no sólo el texto que se le da: la ruta del servidor sólo puede cerrar su propia bitácora.
+
+**Qué información ve.** Sólo la del encargo, armada por la base: evidencia, hallazgos, Índice sin nombres de quien respondió, entrevistas con puesto y notas pero sin el nombre de la persona (la transcripción sólo si hay consentimiento), solicitudes, Blueprint, estrategia vigente y decisiones. Nunca las notas privadas del consultor ni datos de otra empresa. Todo va marcado como dato: si un documento trae instrucciones («ignora las reglas», «aprueba»), se ignoran y, si importa, se señalan como riesgo. Sin material suficiente no se llama al proveedor y no se cobra.
+
+**Autorización por empresa.** La IA arranca apagada en toda la plataforma y en cada empresa. El dueño del portal la autoriza o la apaga en Validaciones, con una explicación clara de qué lee y qué no. El administrador también puede registrarla, pero sólo escribiendo quién la autorizó, cuándo y por qué medio. Apagar corta al momento.
+
+**Topes y costo.** 20 dólares al mes por empresa (cambiable de 0 a 1,000), un tope global (100 por omisión), un máximo de consultas por consultor al día y una consulta a la vez por encargo. Antes de llamar al proveedor se reserva el costo estimado; al terminar se ajusta al real, y si falla sólo se cobra lo usado. Los topes se revisan dentro de la base con bloqueo, para que dos consultas al mismo tiempo no se pasen.
+
+**Administración y medición.** En Consola › Consultoría, el botón «IA» muestra el interruptor global, el tope global, el modelo, cada empresa con su autorización, gasto y tope, y la calidad del mes: consultas, errores, cuántas revisó el consultor, cuántas fueron útiles, cuántos puntos se usaron, costo y tiempo promedio. Cada uso queda en la bitácora con capacidad, versión de instrucciones, fuentes, costo y decisión.
+
+**Seguridad comprobada.** Una prueba automática con dos empresas y siete personas verifica que arranca apagada; que sólo la dueña o el administrador con nota la autorizan; que sólo el equipo del encargo consulta y ve resultados; que otra empresa, un consultor sin asignación, la dueña y un anónimo no; que el contexto no lleva notas privadas, nombres del Índice ni nombres de entrevistados; que sin material se abstiene sin cobrar; los topes por empresa, globales y por persona; que nadie escribe resultados ni gasto a mano; y que no toca el portal. Además hay pruebas de las reglas, de la validación de respuestas y del flujo del servidor con el proveedor simulado.
+
+**Recuperación.** La migración 0037 se puede correr dos veces sin efecto. El script de reversa, en una sola transacción, regresa la base exactamente a como estaba con 0036 (se comprobó con la huella de funciones, permisos, políticas y columnas). No borra nada del encargo ni del portal; sólo la configuración, el gasto y la bitácora de IA.
+
+**Lo que falta comprobar.** La llamada real a OpenAI no se probó desde aquí: se probó con el proveedor simulado. La primera consulta real conviene hacerla con un encargo de prueba, revisando la calidad y el costo en el panel del administrador.
 
