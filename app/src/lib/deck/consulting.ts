@@ -11,6 +11,7 @@ import { COPY } from "./copy";
 import { levelOf } from "./build";
 import { fit, plain, longDate } from "./text";
 import type { Deck, DeckSlide } from "./types";
+import { applyEdits, type DeckEdits } from "./edits";
 
 export type DeckStage = StageId | "closing";
 export const DECK_STAGES: DeckStage[] = ["discover", "design", "align", "execute", "evolve", "closing"];
@@ -39,7 +40,18 @@ export interface Snapshot {
     status: string; decision: ExpDecision | null; learning: Str; starts_on: Str; ends_on: Str; opportunity: Str }[];
 }
 
-export interface DeckRow { id: string; engagement_id: string; stage: DeckStage; n: number; title: string; cutoff: string; snapshot: Snapshot; created_at: string; created_by: string | null }
+/** Estados de una versión (D3, migración 0036). Sin 0036 todas son borradores. */
+export type DeckStatus = "draft" | "in_review" | "changes" | "approved";
+export const DECK_STATUS_LABEL: Record<DeckStatus, string> = { draft: "Borrador", in_review: "En validación", changes: "Cambios solicitados", approved: "Aprobada" };
+export const DECK_STATUS_TONE: Record<DeckStatus, string> = {
+  draft: "bg-slate-100 text-slate-600", in_review: "bg-sky-soft text-sky", changes: "bg-amber-soft text-amber-800", approved: "bg-mint-soft text-sob",
+};
+
+export interface DeckRow {
+  id: string; engagement_id: string; stage: DeckStage; n: number; title: string; cutoff: string; snapshot: Snapshot; created_at: string; created_by: string | null;
+  /** D3: textos, orden y láminas ocultas. Las cifras siguen saliendo de la fotografía. */
+  edits?: DeckEdits | null; status?: DeckStatus; submitted_at?: string | null; approved_at?: string | null;
+}
 
 const ORDER: StageId[] = ["discover", "design", "align", "execute", "evolve"];
 const KIND: Record<string, string> = { symptom: "Síntoma", problem: "Problema", hypothesis: "Hipótesis", backed_cause: "Causa respaldada" };
@@ -230,4 +242,9 @@ export function buildEngagementDeck(row: DeckRow): Deck {
   });
 
   return { id: `engagement-${row.id}`, kind: "engagement", name: `${plain(row.title)} · v${row.n}`, lang: "es", cutoff: row.cutoff, slides };
+}
+
+/** La presentación tal como se presenta y se imprime: la fotografía armada más las ediciones de D3. */
+export function deckOf(row: DeckRow): Deck {
+  return applyEdits(buildEngagementDeck(row), row.edits);
 }
