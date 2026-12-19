@@ -68,7 +68,8 @@ export interface OfficialStrategy {
   laes: { id: string; objective_id: string | null; name: string; description: string | null }[];
 }
 
-export interface PlanOp { op: "create" | "update" | "same" | "keep"; entity: "mega" | "lae"; id?: string; before?: string; after?: string; before_horizon?: number; after_horizon?: number }
+export interface PlanOp { op: "create" | "update" | "same" | "keep"; entity: "mega" | "lae" | "scope" | "element" | "owner" | "scorecard"; id?: string; before?: string; after?: string; before_horizon?: number; after_horizon?: number; detail?: string }
+export const PLAN_ENTITY: Record<PlanOp["entity"], string> = { mega: "MEGA", lae: "LAE", scope: "Alcance", element: "Indicador", owner: "Owner", scorecard: "Scorecard" };
 export const OP_LABEL: Record<PlanOp["op"], string> = { create: "Se crea", update: "Se actualiza", same: "Sin cambio", keep: "Se conserva" };
 
 // ----------------------------------------------------------------- Índice ---
@@ -164,6 +165,7 @@ export function friendlyError(msg: string | undefined | null): string {
   if (/cw_experiments_decision/.test(m)) return "Para decidir, el experimento debe estar terminado, con resultado y aprendizaje.";
   if (/cw_assignments_one_lead/.test(m)) return "Este encargo ya tiene un consultor líder.";
   if (/duplicate key|unique/i.test(m)) return "Ese registro ya existe.";
+  if (/cw_official_alignment|cw_deliverables_kind_check/.test(m)) return "Falta correr la migración 0034 en Supabase.";
   if (/PGRST202|could not find the function|does not exist/i.test(m)) return "Falta correr la migración 0032 en Supabase.";
   return m || "No se pudo guardar.";
 }

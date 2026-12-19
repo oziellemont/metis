@@ -2,7 +2,7 @@
 /**
  * Validaciones del cliente (P1).
  * El dueño del portal (y quien el líder del encargo agregue como aprobador) ve aquí las versiones que el consultor le envió:
- * su contenido congelado, la evidencia compartida y, si es un Blueprint, qué cambiaría en el portal al publicarse.
+ * su contenido congelado, la evidencia compartida y, si es un Blueprint o un paquete de alineación, qué cambiaría en el portal al publicarse.
  * Aprueba o pide cambios con comentario. Aprobar no publica: publicar lo hace después el consultor autorizado.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -11,6 +11,8 @@ import { supabaseBrowser, hasSupabase } from "@/lib/supabase/client";
 import { db, run, type Evidence, type MyReview, type Review, type Version } from "@/lib/consulting/api";
 import { VERSION_LABEL, VERSION_TONE, type Blueprint, type PlanOp } from "@/lib/consulting/rules";
 import { BlueprintRead, DiagnosisRead, PlanView } from "@/components/consulting/live/Deliverables";
+import { AlignmentRead, useOfficialAlignmentWith } from "@/components/consulting/live/Alignment";
+import { asAlignment } from "@/lib/consulting/align";
 import { EVIDENCE_KIND } from "@/components/consulting/live/Evidence";
 
 const when = (s: string | null) => s ? new Date(s).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -92,7 +94,7 @@ function Detail({ x, onDone }: { x: MyReview; onDone: () => void }) {
     run<Version>(m.from("cw_versions").select("id,deliverable_id,n,content,status,submitted_at,submitted_by,updated_at").eq("id", x.version_id).single()).then((r) => r.ok ? setV(r.data) : setErr(r.error));
     run<Evidence[]>(m.from("cw_evidence").select("id,activity_id,kind,title,body,source,url,visibility,created_at").eq("engagement_id", x.engagement_id).order("created_at")).then((r) => r.ok && setEv(r.data));
     run<Review[]>(m.from("cw_reviews").select("id,version_id,reviewer_id,decision,comment,created_at").eq("version_id", x.version_id).order("created_at")).then((r) => r.ok && setReviews(r.data));
-    if (x.kind === "blueprint") run<{ ops: PlanOp[]; conflict: boolean; errors: string[] }>(m.rpc("cw_plan", { p_version: x.version_id })).then((r) => r.ok && setPlan(r.data));
+    if (x.kind === "blueprint" || x.kind === "alignment") run<{ ops: PlanOp[]; conflict: boolean; errors: string[] }>(m.rpc("cw_plan", { p_version: x.version_id })).then((r) => r.ok && setPlan(r.data));
   }, [sb, x]);
 
   const decide = async (decision: "approved" | "changes") => {
@@ -105,11 +107,13 @@ function Detail({ x, onDone }: { x: MyReview; onDone: () => void }) {
   };
 
   const c = (v?.content ?? {}) as Record<string, unknown>;
+  const { off } = useOfficialAlignmentWith(x.kind === "alignment" ? sb : null, x.engagement_id, typeof c.year === "number" ? c.year : null);
   return (
     <div className="border-t border-slate-100 px-5 py-4 space-y-4 detail-in">
       {!v && !err && <div className="text-sm text-slate-500">Cargando…</div>}
       {v && x.kind === "blueprint" && <BlueprintRead b={c as unknown as Blueprint} />}
       {v && x.kind === "diagnosis" && <DiagnosisRead c={c as never} />}
+      {v && x.kind === "alignment" && <AlignmentRead a={asAlignment(c)} off={off} />}
       {v && x.kind === "generic" && (String(c.body ?? "") ? <p className="text-sm whitespace-pre-line">{String(c.body)}</p> : <p className="text-sm text-slate-400">Versión vacía.</p>)}
       {plan && <PlanView plan={plan} />}
 
