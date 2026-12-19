@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, Copy, Check, LogIn, Plus, Shield, Users, ClipboardList, ArrowLeft, Link2, Trash2, Download, Receipt } from "lucide-react";
+import { Building2, Copy, Check, LogIn, Plus, Shield, Users, ClipboardList, ArrowLeft, Link2, Trash2, Download, Receipt, Compass } from "lucide-react";
 import { Dropdown } from "@/components/ui/motion";
 import { monthlyEstimate, mxn, MIN_SEATS } from "@/lib/billing";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -124,7 +124,8 @@ export default function Consola() {
       <header className="border-b border-slate-100 bg-white px-6 py-4 flex items-center gap-4">
         <Logo height={28} priority />
         <span className="chip bg-indigo-soft text-indigo"><Shield size={12} /> Consola mêtis</span>
-        <Link href="/inicio" className="ml-auto btn-ghost !py-1.5"><ArrowLeft size={14} /> Volver al portal</Link>
+        <Link href="/consola/consultoria" className="ml-auto btn-ghost !py-1.5"><Compass size={14} /> Espacio de consultoría</Link>
+        <Link href="/inicio" className="btn-ghost !py-1.5"><ArrowLeft size={14} /> Volver al portal</Link>
       </header>
 
       <div className="max-w-6xl mx-auto px-6 py-8">

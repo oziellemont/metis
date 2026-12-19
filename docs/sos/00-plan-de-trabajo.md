@@ -22,6 +22,7 @@ Huecos principales detectados: no existe un documento rector de metodología (la
 | P3 | Plataforma UX | Ajustes de la sección 10 | Sí, los que no tocan base de datos |
 | P3 | Navegación | Seis secciones (Inicio, Estrategia, Desempeño, Ejecución, Mi equipo, Academy) y configuración aparte | Inventario y propuesta hoy; cambio después de tu visto bueno |
 | P4 | Métricas | Biblioteca de métricas: manual, conectada y calculada, con historial, auditoría y cierre de periodo | Etapas 1 (historial y cierre), 2 (calculados) y 5 (API con llaves por empresa, migración 0030) construidas; etapas 3 y 4 esperan el registro de la aplicación con Google y Microsoft |
+| P5 | Consulting Workspace | Espacio de consultoría y Métis Intelligence: encargos por empresa, ruta Discover–Evolve, actividades, validación y publicación | P0 hecho: documento 06-consulting-workspace y prototipo con datos ficticios en /consola/consultoria; P1 espera tu aprobación de las decisiones |
 
 ## 3. Detalle por entregable
 
