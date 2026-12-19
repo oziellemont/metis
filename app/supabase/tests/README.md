@@ -19,3 +19,17 @@ de recuperación devuelve la partida guardada. Se corre igual y también se omit
 ```bash
 METIS_PG_TEST="postgresql://postgres@localhost:5432/postgres" npx vitest run src/lib/ceo/metis2/respaldo.it.test.ts
 ```
+
+## Espacio de consultoría (migración 0032)
+
+`consulting_test.sql` corre sobre el shim y las migraciones 0001–0032, dentro de una transacción que se deshace al final.
+Crea dos empresas y nueve personas y verifica el aislamiento del espacio de consultoría: un consultor sin asignación y un
+miembro del cliente no ven nada; asignar no crea membresía; el aprobador sólo ve versiones enviadas y evidencia compartida;
+nadie valida lo que envió; publicar exige aprobación y permiso, no duplica, detecta conflictos y sólo toca a la empresa del encargo.
+Imprime `OK: consulting`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/consulting_test.sql
+```
+
+La reversa está en `docs/sql/0032_revertir.sql` (una transacción; quita sólo las tablas y funciones `cw_*`).

@@ -2,15 +2,15 @@
 titulo: Consulting
 destacado: Workspace.
 subtitulo: Auditoría, mapa de correspondencia y decisiones para que el consultor haga todo el proyecto dentro de métis.
-etiqueta: Diseño de producto · P0
+etiqueta: Diseño de producto · P0 y P1
 portada: monterrey-sierra
 cierre: cumbre-noche
-version: Versión 0.1 · Para aprobación
+version: Versión 0.2 · P1 construido, migración por correr
 ---
 
 Este documento cierra la fase P0 del espacio de consultoría y de Métis Intelligence. Dice qué existe hoy, cómo se conecta cada actividad de la metodología con la plataforma, qué falta construir y qué decisiones necesitan tu aprobación antes de crear tablas o conectar IA.
 
-<div class="nota">Estado: prototipo navegable con datos ficticios en /consola/consultoria, sólo para el equipo métis. No guarda nada, no tiene IA conectada y no toca los portales de los clientes. Todo lo demás de este documento está [Diseñado, no implementado].</div>
+<div class="nota">Estado: P1 construido. Con la migración 0032 en la base, /consola/consultoria guarda de verdad: encargos, actividades, evidencia, entrevistas, Índice del equipo, hallazgos, Blueprint, validaciones del cliente, publicación a MEGA y LAE, y Growth. Mientras la migración no se corra, sigue mostrando el prototipo de P0 sólo al equipo métis. La IA sigue sin conectar (P2). La sección 11 resume lo construido.</div>
 
 ## 1. Decisiones ya tomadas
 
@@ -107,7 +107,7 @@ La conclusión del mapa: Execute y casi todo Evolve ya existen. El trabajo nuevo
 
 **Cómo se arma.** Una tabla nueva de consultores (persona, activo o no, puede publicar o no) y una de asignaciones (consultor, empresa, encargo, líder o colaborador). Todo se revisa en la base de datos, no sólo en la pantalla: un consultor sin asignación no ve la empresa ni por URL directa, ni sus documentos, ni lo que haya producido la IA. Si quitas a un consultor, pierde el acceso en ese momento.
 
-**Lo que cambia para ti.** Hoy, al entrar a un portal desde la Consola, quedas como administrador de esa empresa. Se propone que tus consultores entren igual, pero sólo a las empresas que les asignaste. Tú sigues viendo todo.
+**Lo que cambia para ti (decidido en P1).** Asignar una empresa a un consultor no lo hace administrador ni miembro del portal del cliente. Trabaja dentro del espacio de consultoría, sobre los encargos que le asignaste y según su papel (líder o colaborador). Lo oficial del portal sólo cambia cuando el cliente aprueba y un consultor con permiso de publicar publica. Tú sigues viendo todo.
 
 ## 5. Arquitectura técnica
 
@@ -131,25 +131,28 @@ Una sola IA con cinco capacidades: Diagnóstico (Discover), Estrategia (Design),
 
 **Datos.** Nunca se usan datos de una empresa para responder sobre otra. Se registra cada uso (capacidad, versión, fuentes, costo aproximado y qué decidió el consultor), sin guardar datos sensibles en el registro.
 
-## 7. Lo que necesita tu aprobación {: .salto}
+## 7. Decisiones aprobadas {: .salto}
 
-1. **Proveedor de IA.** Propuesta: usar la llave de OpenAI que ya existe en el servidor, con un modelo de costo bajo para empezar. Alternativa: otro proveedor, que implica contratar.
-2. **Privacidad con clientes.** Propuesta: una cláusula en el contrato de consultoría que autorice procesar documentos del cliente con IA, sin entrenamiento con sus datos, y que cada empresa se pueda apagar. Las transcripciones de entrevistas sólo con consentimiento escrito.
-3. **Presupuesto de IA.** Propuesta: un tope mensual por empresa (por ejemplo, 20 dólares) y uno global; al llegar al tope la IA se pausa y avisa.
-4. **Modelo de permisos.** Las cinco figuras de la sección 4, y que tus consultores entren como administradores sólo de sus empresas asignadas.
+Aprobadas al arrancar P1, con estas precisiones:
+
+
+1. **Proveedor de IA.** OpenAI, con un proyecto y una llave propios de Mêtis Align, separados de métis CEO, y un modelo que equilibre calidad y costo. Se conecta en P2.
+2. **Privacidad con clientes.** Cada empresa autoriza, activa y apaga la IA sobre su información. Las transcripciones sólo con consentimiento documentado (ya exigido por la base en P1). Antes de usar datos reales se revisan la política de retención y los términos contractuales del proveedor.
+3. **Presupuesto de IA.** Tope configurable de 20 dólares al mes por empresa y un tope global administrable, con control efectivo del consumo.
+4. **Modelo de permisos.** Las cinco figuras de la sección 4. Asignar no convierte en administrador: el acceso sigue las funciones y los encargos autorizados.
 5. **Orden de construcción.** P1 primero (sin IA), luego P2.
-6. **Aprobador del cliente.** Propuesta: el dueño del portal del cliente es el aprobador por omisión; se pueden agregar otros por encargo.
+6. **Aprobador del cliente.** El dueño del portal por omisión, más aprobadores adicionales por encargo y por entregable.
 
 ## 8. Plan por fases
 
 | Fase | Qué se entrega | Necesita |
 |---|---|---|
 | P0 | Este documento y el prototipo navegable | Hecho |
-| P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; borradores, validación y publicación para MEGA y LAE; recorrido completo Discover → Design con Grupo Andes de prueba | Migraciones, que tú corres |
+| P1 | Consultores y asignaciones; encargos; actividades con estado y evidencia; Discover y Design interactivos; borradores, validación y publicación para MEGA y LAE; Growth en Evolve | Construido. Falta correr la migración 0032 |
 | P1b | Align: catálogo, Owners y scorecards en borrador, publicados al motor actual sin duplicar | P1 |
 | P2 | Métis Intelligence: Diagnóstico y revisión de Estrategia, con citas y revisión humana | Decisiones 1 a 3 |
 | P3 | Execute desde el encargo (leer cadencia, carga y compromisos); capacidades de Alineación y Ejecución | P1b |
-| P4 | Evolve: oportunidades, Growth Sprints y experimentos; capacidad de Crecimiento | P3 |
+| P4 | Evolve: Growth Sprints conectados a la cadencia; capacidad de Crecimiento (las oportunidades y experimentos ya están en P1) | P3 |
 
 ## 9. Riesgos
 
@@ -164,3 +167,21 @@ Una sola IA con cinco capacidades: Diagnóstico (Discover), Estrategia (Design),
 ## 10. Criterios de aceptación de P1
 
 Un consultor asignado entra por la Consola, ve sólo sus empresas y abre el encargo; uno no asignado no lo ve ni por URL. Una etapa se contrata sola y se puede reabrir. Una actividad se guarda, se recarga y conserva estado, responsable y evidencia. Compartir una versión no muestra las notas privadas. Pedir cambios no publica. Una versión editada pide nueva aprobación. Publicar la MEGA y las LAE aprobadas las muestra en Configuración → Estrategia y en el Mapa, y publicar dos veces no duplica. Inicio, Estrategia, Mapa, Desempeño, Scorecards, Sesiones y Compromisos siguen igual.
+
+## 11. Lo construido en P1 {: .salto}
+
+**Cartera y alta de consultores.** El administrador métis da de alta consultores por correo (la persona debe haber entrado una vez a métis), decide si cada uno puede publicar, los desactiva cuando hace falta y crea encargos para una empresa con su líder y colaboradores. Cada consultor ve sólo sus encargos.
+
+**Discover como herramienta.** Solicitudes de información con responsable, fecha y estado. Entrevistas con notas, citas que se vuelven evidencia y transcripción, que la base sólo acepta si se registra el consentimiento. Índice de Alineación del equipo directivo: se captura cada respuesta con las mismas 21 preguntas de la versión 2 y la plataforma consolida promedio, mínimo, máximo y dispersión por dimensión, la dimensión más débil y la de mayor desacuerdo, y avisa si la cobertura del equipo es menor al 80 %. Hallazgos clasificados (síntoma, problema, hipótesis, causa respaldada) con impacto, prioridad, incertidumbre y evidencia ligada. El diagnóstico no se puede enviar si un hallazgo incluido no tiene evidencia.
+
+**Design como herramienta.** El Blueprint parte de la estrategia oficial del portal, pide una MEGA con año, de 3 a 5 LAE y las renuncias, y valida en pantalla y en la base lo mismo. Antes de publicar muestra qué se crea y qué se actualiza.
+
+**Validación y publicación.** El consultor envía una versión; queda congelada. El dueño del portal (y los aprobadores que agregue el líder por encargo o por entregable) la ve en Validaciones, con la evidencia compartida, y aprueba o pide cambios con comentario. Nadie valida lo que él mismo envió. Publicar es un paso aparte, sólo para consultores con permiso, de una sola vez, sin duplicar y sin borrar; si la estrategia del portal cambió desde el envío, se bloquea y pide versión nueva. Todo queda en bitácora.
+
+**Growth en Evolve.** Distinto del seguimiento estratégico: oportunidades por palanca (adquisición, activación, retención, monetización, referidos, eficiencia), priorizadas por impacto, confianza y facilidad, ligadas a una LAE cuando aplica. Experimentos con hipótesis, métrica, línea base, meta, responsable y fechas; al terminar se registra el resultado y el aprendizaje, y sólo entonces se decide escalar, iterar, pausar o descartar.
+
+**Seguridad comprobada.** Una prueba automática con dos empresas y nueve personas verifica, entre otras cosas, que un consultor sin asignación y un miembro del cliente no ven nada; que la asignación no crea membresía; que el aprobador no ve notas, entrevistas, hallazgos ni evidencia confidencial; que no se puede apuntar a datos de otra empresa; y que publicar sólo toca a la empresa del encargo.
+
+**Recuperación.** La migración se puede correr dos veces sin efecto. Hay un script de reversa, en una sola transacción, que quita sólo lo nuevo; la MEGA y las LAE ya publicadas se conservan.
+
+**Diseñado para P2 (sin construir).** Interruptor de IA por empresa con registro de autorización, tope mensual por empresa y global, bitácora de cada uso con costo, y proyecto y llave de OpenAI exclusivos de Mêtis Align.
