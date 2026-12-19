@@ -228,7 +228,10 @@ describe("inglés con estándar editorial", () => {
     const shell = comp("components", "app", "Shell.tsx");
     expect(shell).toContain('className="plataforma min-h-screen"');
     expect(shell).toContain('id="metis-layer"');
-    expect(shell).toContain("/sitio/cumbre-noche.webp");
+    // barra superior blanca con el logo y la cápsula morada en la sección activa
+    expect(shell).toContain("bg-white/95");
+    expect(shell).toContain("rounded-full bg-indigo");
+    expect(shell).not.toContain("<aside");
     expect(shell).toContain('aria-label="Abrir menú"');
     expect(shell).toContain("setMenu(false); }, [path]");
     const css = comp("app", "globals.css");

@@ -7,7 +7,7 @@ import { Aparece } from "../Aparece";
 import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre } from "../piezas";
 import { CONTENIDO } from "../contenido";
 import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
-import { HeroStory } from "@/components/site/HeroStory";
+import { PlatformGlimpse } from "@/components/deck/PlatformGlimpse";
 import { PRICE_TIERS, MIN_SEATS } from "@/lib/billing";
 
 export const META_PLATAFORMA: Record<Idioma, Metadata> = {
@@ -32,8 +32,9 @@ const T: Record<Idioma, Textos> = {
     demo: "Solicita una demo", verPrecios: "Ver precios",
     como: "Cómo funciona", comoTitulo: <>Un solo hilo, de la estrategia <strong className="font-semibold">al resultado.</strong></>,
     comoTexto: "Cada paso alimenta al siguiente: si cambia una prioridad, sabes qué objetivos, indicadores y personas se ven afectados.",
-    vista: "Vista previa", vistaTitulo: <>Cada quien sabe <strong className="font-semibold">a qué contribuye su trabajo.</strong></>,
-    vistaTexto: "La dirección ve el avance de toda la organización; cada colaborador ve su scorecard y cómo mueve los resultados de la empresa.",
+    vista: "Vista previa", vistaTitulo: <>Todo en un solo lugar. <strong className="font-semibold">Y se mueve solo.</strong></>,
+    vistaTexto: "La estrategia, los scorecards, los datos y las sesiones conectados: capturas una vez y lo demás se actualiza.",
+    tambien: "También:", ejemplo: "Pantallas con datos de ejemplo.",
     explorar: "Explorar la plataforma en modo demo",
     modulos: "Módulos", modulosTitulo: <>Todo lo que tu gestión estratégica necesita, <strong className="font-semibold">conectado.</strong></>,
     retos: <>¿Quieres verla con <strong className="font-semibold">los retos de tu empresa?</strong></>,
@@ -67,8 +68,9 @@ const T: Record<Idioma, Textos> = {
     demo: "Request a demo", verPrecios: "View pricing",
     como: "How it works", comoTitulo: <>One connected journey <strong className="font-semibold">from strategy to results.</strong></>,
     comoTexto: "Each step feeds the next. When a priority changes, you know exactly which objectives, KPIs, and people are affected.",
-    vista: "Preview", vistaTitulo: <>Everyone understands how their work <strong className="font-semibold">contributes to the bigger picture.</strong></>,
-    vistaTexto: "Leadership sees progress across the entire organization. Every team member sees their scorecard and how it drives company results.",
+    vista: "Preview", vistaTitulo: <>Everything in one place. <strong className="font-semibold">And it runs itself.</strong></>,
+    vistaTexto: "Strategy, scorecards, data and reviews, connected: enter a number once and everything else updates.",
+    tambien: "Also:", ejemplo: "Screens shown with sample data.",
     explorar: "Explore the platform in demo mode",
     modulos: "Modules", modulosTitulo: <>Everything you need to manage and execute your strategy, <strong className="font-semibold">connected.</strong></>,
     retos: <>Want to see it applied to <strong className="font-semibold">your company’s challenges?</strong></>,
@@ -97,11 +99,16 @@ const T: Record<Idioma, Textos> = {
   },
 };
 
+/** Pantallas del vistazo animado, en el mismo orden que la lámina de la presentación comercial. */
+const VISTAZO = ["estrategia", "scorecards", "datos", "ritmo", "compensacion"];
+
 export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
   const t = T[idioma];
   const c = CONTENIDO[idioma];
   const DEMO = demoHref(idioma);
   const fmt = (n: number) => n.toLocaleString(idioma === "en" ? "en-US" : "es-MX");
+  const vistazo = VISTAZO.map((id) => c.modulos.find((m) => m.id === id)).filter((m): m is (typeof c.modulos)[number] => Boolean(m));
+  const otros = c.modulos.filter((m) => !VISTAZO.includes(m.id)).map((m) => m.nombre);
   const setup = (s: string) => (idioma === "en" && s === "Cotización" ? "Custom quote" : s);
   return (
     <>
@@ -144,15 +151,22 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
           </div>
         </section>
 
-        <section className="bg-[#0E1030] text-white overflow-hidden">
-          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32 grid lg:grid-cols-[1fr_1.1fr] gap-14 items-center">
-            <Aparece>
-              <Etiqueta claro>{t.vista}</Etiqueta>
-              <Titulo className="mt-5">{t.vistaTitulo}</Titulo>
-              <p className="mt-6 text-white/75 text-[17px] leading-relaxed">{t.vistaTexto}</p>
-              <div className="mt-8"><EnlaceFlecha href="/inicio" claro>{t.explorar}</EnlaceFlecha></div>
+        <section className="bg-canvas border-y border-slate-200/70 overflow-hidden">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
+            <Aparece className="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
+              <div>
+                <Etiqueta>{t.vista}</Etiqueta>
+                <Titulo className="mt-5">{t.vistaTitulo}</Titulo>
+              </div>
+              <p className="text-[17px] leading-relaxed text-slate-600">{t.vistaTexto}</p>
             </Aparece>
-            <Aparece retraso={120}><HeroStory idioma={idioma} /></Aparece>
+            <Aparece retraso={120} className="mt-14 lg:mt-16">
+              <PlatformGlimpse lang={idioma} surface="canvas" screens={vistazo.map((m) => ({ id: m.id, name: m.nombre, text: m.texto }))} />
+            </Aparece>
+            <div className="mt-14 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs leading-relaxed text-slate-500">{otros.length > 0 && <>{t.tambien} {otros.join(" · ")}. </>}{t.ejemplo}</p>
+              <EnlaceFlecha href="/inicio">{t.explorar}</EnlaceFlecha>
+            </div>
           </div>
         </section>
 

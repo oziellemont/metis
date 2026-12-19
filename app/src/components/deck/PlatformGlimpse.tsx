@@ -9,6 +9,7 @@ import clsx from "clsx";
 import { Check, Target, Bell, Presentation, Sparkles, ArrowDown, CalendarClock, Users } from "lucide-react";
 import type { Lang } from "@/lib/deck/types";
 import { useSteps, useCount } from "./motion";
+import { Logo } from "@/components/ui/Logo";
 
 const MS = 6200;
 
@@ -232,7 +233,11 @@ function Compensacion({ tx, still }: { tx: Tx; still: boolean }) {
 const VIEWS = [Estrategia, Scorecard, Dato, Ritmo, Compensacion];
 const ICONS = [Bell, Check, Bell, Sparkles, Sparkles];
 
-export function PlatformGlimpse({ lang, screens, still = false }: { lang: Lang; screens: { id: string; name: string; text: string }[]; still?: boolean }) {
+/**
+ * surface: color del fondo donde vive el componente. En la presentación es blanco (la pantalla activa
+ * se marca en canvas); en el sitio va sobre canvas, así que la activa se marca en blanco.
+ */
+export function PlatformGlimpse({ lang, screens, still = false, surface = "white" }: { lang: Lang; screens: { id: string; name: string; text: string }[]; still?: boolean; surface?: "white" | "canvas" }) {
   const tx = TX[lang];
   const n = Math.min(screens.length, VIEWS.length);
   const [i, setI] = useState(0);
@@ -253,7 +258,7 @@ export function PlatformGlimpse({ lang, screens, still = false }: { lang: Lang; 
       <ol className="order-2 space-y-1 lg:order-1">
         {screens.slice(0, n).map((s, j) => (
           <li key={s.id}>
-            <button type="button" onClick={() => go(j)} disabled={still} className={clsx("group w-full rounded-xl px-3 py-2.5 text-left transition-colors", j === i ? "bg-canvas" : "hover:bg-canvas/60")} aria-current={j === i ? "true" : undefined}>
+            <button type="button" onClick={() => go(j)} disabled={still} className={clsx("group w-full rounded-xl px-3 py-2.5 text-left transition-colors", j === i ? (surface === "canvas" ? "bg-white shadow-sm ring-1 ring-slate-200/70" : "bg-canvas") : (surface === "canvas" ? "hover:bg-white/60" : "hover:bg-canvas/60"))} aria-current={j === i ? "true" : undefined}>
               <div className="flex items-center gap-3">
                 <span className={clsx("text-[11px] tabular-nums", j === i ? "text-indigo" : "text-slate-300")}>{String(j + 1).padStart(2, "0")}</span>
                 <span className={clsx("text-[clamp(14px,1.25vw,17px)] transition-colors", j === i ? "font-medium text-ink" : "text-slate-400 group-hover:text-slate-600")}>{s.name}</span>
@@ -282,7 +287,7 @@ export function PlatformGlimpse({ lang, screens, still = false }: { lang: Lang; 
           </div>
           <div className="flex">
             <div className="hidden w-[46px] shrink-0 flex-col items-center gap-2 border-r border-slate-100 bg-[#0E1030] py-3 sm:flex">
-              <span className="mb-1 text-[11px] font-semibold text-white">m</span>
+              <Logo variant="icon" height={22} className="mb-1" />
               {screens.slice(0, n).map((s, j) => <span key={s.id} className={clsx("h-6 w-6 rounded-md transition-colors duration-500", j === i ? "bg-indigo" : "bg-white/10")} />)}
             </div>
             <div className="min-w-0 flex-1 bg-canvas p-4 pb-12">
