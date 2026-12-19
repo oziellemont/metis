@@ -129,12 +129,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       <header className="no-print sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6 xl:gap-5">
+        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-5">
           <button onClick={() => setMenu(true)} className="md:hidden -ml-1 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-100" aria-label="Abrir menú" aria-expanded={menu}><CrossIcon on={menu} a={<Menu size={20} />} b={<X size={20} />} /></button>
-          <Link href="/inicio" className="flex shrink-0 items-center" aria-label="Ir a inicio"><Logo height={26} priority /></Link>
+          <Link href="/inicio" className="flex w-fit shrink-0 items-center" aria-label="Ir a inicio"><Logo variant="icon" height={34} priority /></Link>
+          {/* menú centrado en la barra; si el lado derecho crece, se recorre sin encimarse */}
           <div className="hidden min-w-0 overflow-x-auto py-0.5 xl:block [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <GlobalSearch pages={searchPages} />
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-2">
+            <GlobalSearch pages={searchPages} overlay />
             {s.saving && <span className="hidden sm:inline-flex items-center gap-1 text-xs text-slate-400"><Loader2 size={12} className="animate-spin" /> Guardando…</span>}
             {s.tenants.length > 1 ? (
               <SelectMenu className="hidden sm:block" label="Empresa" title="Cambiar de empresa" value={s.tenant.id} onChange={(v) => s.switchTenant(v)} options={s.tenants.map((t) => ({ value: t.id, label: t.name }))} />
@@ -148,7 +149,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         {/* en pantallas medianas la barra de pestañas baja a su propia fila para no apretarse */}
-        <div className="hidden overflow-x-auto px-4 pb-2.5 sm:px-6 md:block xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{nav(false)}</div>
+        <div className="hidden overflow-x-auto px-4 pb-2.5 sm:px-6 md:block xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><div className="mx-auto w-fit">{nav(false)}</div></div>
       </header>
       <div className="flex-1 min-w-0 flex flex-col">
         {!real && (
