@@ -24,7 +24,11 @@ type Hit = {
 const GROUP_ORDER: Hit["group"][] = ["Páginas", "Indicadores", "Proyectos", "Colaboradores", "Estrategia"];
 const MAX_PER_GROUP = 5;
 
-export function GlobalSearch({ pages }: { pages: NavPage[] }) {
+/**
+ * overlay: el botón ocupa siempre su lugar (un círculo) y al abrirse crece hacia la izquierda por encima
+ * de lo que tenga al lado, sin empujar el resto de la barra (así el menú centrado no se mueve).
+ */
+export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; overlay?: boolean }) {
   const s = useMetis();
   const router = useRouter();
   const path = usePathname();
@@ -155,11 +159,11 @@ export function GlobalSearch({ pages }: { pages: NavPage[] }) {
 
   let idx = -1;
   return (
-    <div ref={boxRef} className="relative hidden md:block">
+    <div ref={boxRef} className={clsx("relative hidden md:block", overlay && "h-10 w-10")}>
       <label
-        className={clsx("search-expand relative flex h-10 items-center rounded-full text-sm cursor-text overflow-hidden",
+        className={clsx("search-expand flex h-10 items-center", overlay ? "absolute right-0 top-0 z-30" : "relative", "rounded-full text-sm cursor-text overflow-hidden",
           expanded ? "bg-white shadow-md shadow-slate-900/5 ring-2 ring-indigo/25" : "bg-white/70 ring-1 ring-slate-200 hover:bg-white hover:ring-slate-300 cursor-pointer")}
-        style={{ width: expanded ? "min(30rem, calc(100vw - 34rem))" : "2.5rem" }}
+        style={{ width: expanded ? (overlay ? "min(30rem, calc(100vw - 30rem))" : "min(30rem, calc(100vw - 34rem))") : "2.5rem" }}
         title={expanded ? undefined : `Buscar (${isMac ? "⌘K" : "Ctrl K"})`}
         onMouseDown={(e) => { if (!expanded) { e.preventDefault(); setOpen(true); requestAnimationFrame(() => inputRef.current?.focus()); } }}
       >
@@ -193,7 +197,7 @@ export function GlobalSearch({ pages }: { pages: NavPage[] }) {
       </label>
 
       {showPanel && (
-        <div className="help-in absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-900/5 overflow-hidden z-30">
+        <div style={overlay ? { width: "min(30rem, calc(100vw - 30rem))" } : undefined} className={clsx("help-in absolute right-0 top-full mt-2 rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-900/5 overflow-hidden z-30", !overlay && "left-0")}>
           {hits.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500">
               Sin resultados para <span className="font-medium text-ink">“{q.trim()}”</span>

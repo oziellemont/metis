@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Check, Target, Bell, Presentation, Sparkles, ArrowDown, CalendarClock, Users } from "lucide-react";
+import { Check, Target, GitBranch, Bell, Presentation, Sparkles, ArrowDown, CalendarClock, Users } from "lucide-react";
 import type { Lang } from "@/lib/deck/types";
 import { useSteps, useCount } from "./motion";
 import { Logo } from "@/components/ui/Logo";
@@ -17,6 +17,7 @@ const TX = {
   es: {
     url: "app.metisalign.mx",
     meta: "Gran meta · Líder del norte en 2030", alineacion: "Alineación",
+    baja: "La estrategia baja a cada persona", contribuye: "Cada quien sabe a qué contribuye su trabajo.",
     laes: [["Crecer en mercado", 82], ["Excelencia operativa", 74], ["Talento y cultura", 88]] as [string, number][],
     kpis: [["Ventas nuevas", 91], ["OTIF", 68], ["Rotación", 84]] as [string, number][],
     persona: "Karla Ruiz", puesto: "Gerente comercial · Región Norte",
@@ -42,6 +43,7 @@ const TX = {
   en: {
     url: "app.metisalign.mx",
     meta: "Strategic ambition · #1 in the North by 2030", alineacion: "Alignment",
+    baja: "The strategy reaches every role", contribuye: "Everyone understands how their work contributes.",
     laes: [["Market growth", 82], ["Operational excellence", 74], ["Talent and culture", 88]] as [string, number][],
     kpis: [["New sales", 91], ["OTIF", 68], ["Turnover", 84]] as [string, number][],
     persona: "Karla Ruiz", puesto: "Sales manager · North Region",
@@ -69,44 +71,58 @@ type Tx = (typeof TX)["es"];
 
 const tone = (p: number) => (p >= 100 ? "bg-sob" : p >= 85 ? "bg-sat" : "bg-min");
 const toneText = (p: number) => (p >= 100 ? "text-sob" : p >= 85 ? "text-sat" : "text-min");
+/** Quiénes participan en cada línea de acción (iniciales de ejemplo: Karla Ruiz, Jorge Mena, Diego Salas…). */
+const EQUIPOS = [["KR", "JM"], ["DS", "AT", "LP"], ["MG"]];
+
 const show = (on: boolean) => (on ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2");
 
 function Estrategia({ tx, still }: { tx: Tx; still: boolean }) {
-  const k = useSteps(6, 330, 200, still);
+  const k = useSteps(7, 330, 200, still);
   const pct = useCount(81, 1400, 300, still);
   return (
-    <div className="grid h-full grid-cols-[1fr_auto] gap-4">
-      <div>
-        <div className={clsx("flex w-fit items-center gap-2 rounded-lg bg-indigo px-3 py-1.5 text-[11px] font-semibold text-white transition-all duration-500", show(k >= 1))}><Target size={12} /> {tx.meta}</div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {tx.laes.map(([l, p], i) => (
-            <div key={l} className={clsx("rounded-lg border border-slate-100 bg-white p-2.5 transition-all duration-500", show(k >= 2 + i))}>
-              <div className="min-h-[28px] text-[10.5px] font-medium leading-tight text-ink">{l}</div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo transition-all duration-1000 ease-out" style={{ width: k >= 2 + i ? `${p}%` : "0%" }} /></div>
-              <div className="mt-1 text-right text-[10px] tabular-nums text-slate-500">{p}%</div>
-            </div>
-          ))}
+    <div>
+      <div className={clsx("mb-2.5 flex items-center gap-1.5 text-[10.5px] font-medium text-indigo transition-all duration-500", show(k >= 1))}><GitBranch size={12} /> {tx.baja}</div>
+      <div className="grid grid-cols-[1fr_auto] gap-4">
+        <div className="min-w-0">
+          <div className={clsx("flex w-fit items-center gap-2 rounded-lg bg-indigo px-3 py-1.5 text-[11px] font-semibold text-white transition-all duration-500", show(k >= 1))}><Target size={12} /> {tx.meta}</div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {tx.laes.map(([l, p], i) => (
+              <div key={l} className={clsx("rounded-lg border border-slate-100 bg-white p-2.5 transition-all duration-500", show(k >= 2 + i))}>
+                <div className="min-h-[28px] text-[10.5px] font-medium leading-tight text-ink">{l}</div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo transition-all duration-1000 ease-out" style={{ width: k >= 2 + i ? `${p}%` : "0%" }} /></div>
+                <div className="mt-1.5 flex items-center justify-between">
+                  <div className="flex -space-x-1">
+                    {EQUIPOS[i].map((ini, j) => (
+                      <span key={ini} className={clsx("grid h-[18px] w-[18px] place-items-center rounded-full bg-indigo-soft text-[7.5px] font-semibold text-indigo ring-[1.5px] ring-white transition-all duration-300", k >= 6 ? "scale-100 opacity-100" : "scale-50 opacity-0")} style={{ transitionDelay: `${(i * 2 + j) * 80}ms` }}>{ini}</span>
+                    ))}
+                  </div>
+                  <span className="text-[10px] tabular-nums text-slate-500">{p}%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 space-y-1.5">
+            {tx.kpis.map(([l, p], i) => (
+              <div key={l} className={clsx("flex items-center gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[10.5px] transition-all duration-500", show(k >= 5))} style={{ transitionDelay: `${i * 120}ms` }}>
+                <span className={clsx("h-2 w-2 rounded-full", tone(p))} />
+                <span className="flex-1 text-ink">{l}</span>
+                <span className="tabular-nums text-slate-500">{p}%</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="mt-3 space-y-1.5">
-          {tx.kpis.map(([l, p], i) => (
-            <div key={l} className={clsx("flex items-center gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[10.5px] transition-all duration-500", show(k >= 5))} style={{ transitionDelay: `${i * 120}ms` }}>
-              <span className={clsx("h-2 w-2 rounded-full", tone(p))} />
-              <span className="flex-1 text-ink">{l}</span>
-              <span className="tabular-nums text-slate-500">{p}%</span>
-            </div>
-          ))}
+        <div className="flex w-[92px] flex-col items-center pt-1">
+          <div className="relative h-[84px] w-[84px]">
+            <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#EEF0FA" strokeWidth="3.5" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#4F3FE0" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * 97.4} 97.4`} />
+            </svg>
+            <div className="absolute inset-0 grid place-items-center text-[18px] font-semibold tabular-nums text-indigo">{pct}%</div>
+          </div>
+          <div className="mt-1.5 text-[10px] text-slate-400">{tx.alineacion}</div>
         </div>
       </div>
-      <div className="flex w-[92px] flex-col items-center pt-1">
-        <div className="relative h-[84px] w-[84px]">
-          <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#EEF0FA" strokeWidth="3.5" />
-            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#4F3FE0" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * 97.4} 97.4`} />
-          </svg>
-          <div className="absolute inset-0 grid place-items-center text-[18px] font-semibold tabular-nums text-indigo">{pct}%</div>
-        </div>
-        <div className="mt-1.5 text-[10px] text-slate-400">{tx.alineacion}</div>
-      </div>
+      <p className={clsx("mt-3 text-center text-[11px] text-slate-500 transition-opacity duration-500", k >= 7 ? "opacity-100" : "opacity-0")}>{tx.contribuye}</p>
     </div>
   );
 }
