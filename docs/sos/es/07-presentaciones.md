@@ -10,7 +10,7 @@ version: Versión 0.5 · D3: edición, aprobación y compartir
 
 Este documento propone cómo agregar a métis una capacidad de presentaciones que sirva para todo el ciclo: el primer pitch a un prospecto, la propuesta comercial, la presentación de cada etapa del encargo y el cierre ante el director general. Antes de proponer revisé el motor de presentaciones que ya usan las sesiones, el sitio metisalign.mx y la plantilla de documentos oficiales. La idea central es no construir una herramienta nueva, sino extender lo que ya existe.
 
-<div class="nota">Estado: D1 en producción, D2 construida (migración 0035, sección 6 ter) y D3 construida (requiere correr la migración 0036; ver sección 6 quater). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. La infraestructura de IA ya está construida en la fase P2 del Consulting Workspace (migración 0037: autorización por empresa, topes y bitácora), así que D4 ya no está bloqueada.</div>
+<div class="nota">Estado: D1 en producción, D2 construida (migración 0035, sección 6 ter) D3 construida (migración 0036, sección 6 quater) y D4 construida (requiere correr la migración 0038; ver sección 6 quinquies). Las nueve láminas de ejemplo de la sección 5 son una muestra visual con datos ficticios, hecha fuera de la aplicación. D4 usa la infraestructura de IA de la fase P2 (migración 0037: autorización por empresa, topes y bitácora).</div>
 
 ## 1. Lo que ya tenemos y se reutiliza
 
@@ -173,14 +173,30 @@ D1 ya está hecho y se agregó lo que pediste: cuando alguien termina el Índice
 
 **Para activarlo en producción.** Hay que correr la migración 0036 en Supabase. Agrega columnas a la tabla de presentaciones (las de D2 quedan como borradores sin ajustes y se ven igual), dos tablas nuevas y funciones nuevas; reemplaza las dos reglas de lectura y borrado de presentaciones. No toca P1, el portal del cliente ni métis CEO. Mientras no se corra, la sección avisa «Falta correr la migración 0036» y se puede seguir creando, presentando y bajando en PDF como en D2. La prueba de aislamiento está en app/supabase/tests/decks_d3_test.sql y la reversa en docs/sql/0036_revertir.sql.
 
+## 6 quinquies. Lo construido en D4
+
+**Versiones guardadas de pitch y propuesta.** En la ficha de cada prospecto (Consola › Prospectos) hay una sección nueva, «Versiones guardadas». «Guardar pitch» y «Nueva propuesta» toman la ficha como está ese día y la congelan con su fecha de corte, igual que las versiones de consultoría. La fotografía no lleva el correo, el consentimiento ni las notas internas. La ficha puede seguir cambiando sin mover lo ya guardado. El pitch en vivo de D1 sigue arriba, sin cambios.
+
+**La propuesta comercial.** Es una presentación nueva con portada, contexto, lo que buscan, alcance propuesto (la ruta de cinco etapas con las elegidas encendidas), qué incluye cada etapa (su pregunta y su criterio de «listo», tomados del método mêtis), siguientes pasos y cierre. Si no se eligen etapas, se encienden las que sugiere el resultado del Índice y el pie lo aclara. Los siguientes pasos los escribe el equipo, hasta seis. No lleva precios (decisión 6 sigue abierta).
+
+**Editar, notas del presentador y audiencia.** Se edita con el mismo editor de D3: textos, orden y láminas ocultas; las cifras no. Cada lámina tiene ahora notas del presentador, privadas: no salen en el PDF ni en el enlace. Se elige la audiencia (consejo, director general o mandos medios). Las presentaciones de consultoría también tienen ya notas del presentador.
+
+**Métis Intelligence como borrador.** El botón «IA: proponer borrador» manda las láminas de esa versión al modelo y recibe narrativa, orden, láminas que conviene ocultar, textos y notas para la audiencia elegida. Nada cambia hasta que la persona lo revisa, elige qué aplicar (textos, notas, orden, ocultar) y guarda. Cualquier texto, nota o narrativa que traiga una cifra que no está ya en la presentación se descarta y se avisa. La IA no recibe el correo, las notas internas ni precios, y no puede tocar portada, cierre, cifras, listas ni pies de fuente. Para prospectos se paga del presupuesto del equipo mêtis, con su propio interruptor (apagado al inicio) y tope mensual (20 dólares) en Consola › Consultoría › Métis Intelligence, sin cobrar a ninguna empresa. En consultoría usa la autorización y el tope de la empresa (P2). Una consulta a la vez por versión, mismo límite diario por persona y bitácora de cada uso con su costo real.
+
+**Revisada y enlace con vencimiento.** Se aplicó la decisión 4 para pitches: «Marcar como revisada» congela la versión; sólo una versión revisada se puede mandar por enlace. «Crear enlace» pide los días de vigencia (14 por omisión, de 1 a 30) y, opcional, para quién es. El enlace se muestra una sola vez para copiarlo: la base sólo guarda su huella, no el enlace. Quien lo abre ve esa versión en metisalign.mx/presentacion/…, la puede presentar y bajar en PDF, sin iniciar sesión, sin notas del presentador y sin datos de contacto. La página no se indexa en buscadores. Cada enlace cuenta sus vistas y su última fecha, se puede revocar en cualquier momento y hay máximo cinco activos por versión.
+
+**Qué no se puede.** Sólo el administrador mêtis ve y usa todo esto (lo decide la base). Una versión revisada no se edita ni se borra; para cambiarla se duplica. Nadie escribe resultados de la IA ni gasto a mano: sólo el servidor con la llave de servicio. Todo queda en la bitácora: crear, guardar, duplicar, revisar, crear y revocar enlaces y cada uso de la IA con su decisión.
+
+**Para activarlo en producción.** Hay que correr la migración 0038 en Supabase. Crea seis tablas nuevas y sus funciones; no cambia tablas existentes, ni P1, ni el portal del cliente, ni métis CEO. Mientras no se corra, la sección avisa «Falta correr la migración 0038» y el pitch en vivo funciona como hoy. Para la IA hacen falta además la llave de OpenAI en Vercel (METIS_AI_OPENAI_KEY y METIS_AI_ENABLED=1, las mismas de P2), la IA encendida para toda la plataforma y el interruptor de pitches. La prueba de aislamiento está en app/supabase/tests/decks_d4_test.sql y la reversa en docs/sql/0038_revertir.sql.
+
 ## 7. Decisiones que necesito de ti
 
 1. **Empezar por D1.** El deck corporativo oficial y el motor común, sin base de datos ni IA.
 2. **Ficha de prospecto.** Propongo un registro ligero de prospecto en la Consola (empresa, industria, contexto, necesidades, objetivos), separado de los clientes, que nunca crea un portal. Si después se vuelve cliente, sus datos pasan al alta.
 3. **Uso de los leads del Índice.** Mostrar en un pitch el resultado del Índice que un prospecto contestó en el sitio, sólo si dio su consentimiento y sólo para el equipo métis.
-4. **Cómo se comparte.** (Aplicado en D3 para clientes: con cuenta. El enlace con vencimiento para pitches queda pendiente para D4.) Propongo compartir con cuenta (el destinatario entra a métis, como el aprobador de P1). La alternativa es un enlace con vencimiento, más práctico para prospectos pero menos controlado. Mi recomendación: cuenta para clientes y enlace con vencimiento sólo para pitches comerciales.
-5. **PDF.** Propongo que el PDF lo genere el servidor con el mismo diseño de las láminas, en lugar de la impresión del navegador, para que se vea igual en cualquier equipo.
-6. **Precios en la propuesta comercial.** El sitio no muestra precios de consultoría. Confirmar si la propuesta comercial los lleva o si van en un documento aparte.
+4. **Cómo se comparte.** (Aplicado: con cuenta para clientes en D3 y enlace con vencimiento para pitches en D4.) Propongo compartir con cuenta (el destinatario entra a métis, como el aprobador de P1). La alternativa es un enlace con vencimiento, más práctico para prospectos pero menos controlado. Mi recomendación: cuenta para clientes y enlace con vencimiento sólo para pitches comerciales.
+5. **PDF.** (Pendiente: por ahora sigue saliendo de la impresión del navegador, también en el enlace.) Propongo que el PDF lo genere el servidor con el mismo diseño de las láminas, en lugar de la impresión del navegador, para que se vea igual en cualquier equipo.
+6. **Precios en la propuesta comercial.** (Pendiente: la propuesta de D4 se construyó sin precios.) El sitio no muestra precios de consultoría. Confirmar si la propuesta comercial los lleva o si van en un documento aparte.
 
 ## 8. Riesgos
 

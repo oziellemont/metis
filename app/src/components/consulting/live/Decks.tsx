@@ -39,6 +39,8 @@ export function Decks({ eng, stage, people }: { eng: string; stage: StageId; peo
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<{ id: string; play: boolean } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  /** Notas del presentador del encargo (0038). null = la migración aún no está: el editor funciona como en D3. */
+  const [edNotes, setEdNotes] = useState<Record<string, string> | null | undefined>(undefined);
   const [sharing, setSharing] = useState<string | null>(null);
   const [shares, setShares] = useState<Share[]>([]);
   const [reviews, setReviews] = useState<DReview[]>([]);
@@ -91,13 +93,27 @@ export function Decks({ eng, stage, people }: { eng: string; stage: StageId; peo
     if (open?.id === d.id) setOpen(null);
     load();
   };
-  const saveEdits = async (d: DeckRow, e: DeckEdits) => {
+  const saveEdits = async (d: DeckRow, e: DeckEdits, notes?: Record<string, string>) => {
     if (!sb) return "Sin conexión.";
     const r = await db(sb).rpc("cw_deck_save", { p_deck: d.id, p_edits: e });
     if (r.error) return NO_D3_FN.test(r.error.message) ? "Falta correr la migración 0036 en Supabase para editar presentaciones." : friendlyError(r.error.message);
+    if (notes && edNotes !== null) {
+      const n = await db(sb).rpc("cw_deck_notes_save", { p_deck: d.id, p_notes: notes });
+      if (n.error) return friendlyError(n.error.message);
+    }
     await load();
     return null;
   };
+  useEffect(() => {
+    if (!sb || !editing) { setEdNotes(undefined); return; }
+    let live = true;
+    db(sb).from("cw_deck_notes").select("notes").eq("deck_id", editing).maybeSingle().then((r) => {
+      if (!live) return;
+      setEdNotes(r.error ? null : ((r.data as { notes?: Record<string, string> } | null)?.notes ?? {}));
+    });
+    return () => { live = false; };
+  }, [sb, editing]);
+  const decideAi = async (run: string, decision: "applied" | "discarded") => { if (sb) await db(sb).rpc("deck_ai_decide", { p_run: run, p_decision: decision }); };
 
   const sel = rows?.find((d) => d.id === open?.id) ?? null;
   const deck = useMemo(() => (sel ? deckOf(sel) : null), [sel]);
@@ -203,7 +219,10 @@ export function Decks({ eng, stage, people }: { eng: string; stage: StageId; peo
       )}
       {deck && open?.play && <DeckPlayer deck={deck} onExit={() => setOpen({ id: open.id, play: false })} onPrint={() => printDeck(deck.name)} />}
       {deck && <PrintDeck deck={deck} />}
-      {edRow && edDeck && <DeckEditor deck={edDeck} edits={edRow.edits ?? {}} onSave={(e) => saveEdits(edRow, e)} onClose={() => setEditing(null)} />}
+      {edRow && edDeck && edNotes !== undefined && (
+        <DeckEditor deck={edDeck} edits={edRow.edits ?? {}} onSave={(e, x) => saveEdits(edRow, e, x.notes)} onClose={() => setEditing(null)}
+          {...(edNotes !== null ? { notes: edNotes, ai: { type: "engagement" as const, deckId: edRow.id, onDecide: decideAi } } : {})} />
+      )}
     </Section>
   );
 }

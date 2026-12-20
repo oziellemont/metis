@@ -107,3 +107,22 @@ psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/ai_test.sql
 La reversa está en `docs/sql/0037_revertir.sql` (deja la base igual que con 0036; se verificó con la huella de funciones,
 permisos, políticas, columnas y restricciones antes y después).
 
+## Presentaciones comerciales e IA en presentaciones (migración 0038)
+
+`decks_d4_test.sql` corre sobre el shim y las migraciones 0001–0038, dentro de una transacción que se deshace al final.
+Verifica que sólo el administrador mêtis ve y usa pitches y propuestas guardadas; que la fotografía no lleva correo,
+consentimiento ni notas internas; las validaciones de ediciones, notas y alcance (sin campo de precio); que la IA de pitches
+arranca apagada, cobra al presupuesto mêtis y no a una empresa, permite una consulta a la vez, ajusta al costo real y se
+corta con tope 0; que sólo el servidor cierra consultas; que sólo una versión revisada da enlace; que el enlace público no
+regresa notas ni datos de contacto, vence, se revoca y cuenta vistas; que sólo se borran borradores; que las notas del
+presentador de consultoría no las ve el cliente; que la IA en consultoría necesita la autorización de la empresa y sólo
+cobra a esa empresa; que un error no cobra; que lo enviado a validación no recibe IA; y que todo queda en la bitácora.
+Imprime `OK: decks D4`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d PRUEBA -f app/supabase/tests/decks_d4_test.sql
+```
+
+La reversa está en `docs/sql/0038_revertir.sql` (una transacción; devuelve lo reservado de consultas en curso y deja la base
+igual que con 0037; se verificó con la huella de funciones, permisos, políticas, columnas y restricciones antes y después).
+

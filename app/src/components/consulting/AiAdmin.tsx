@@ -36,10 +36,55 @@ export function AiAdmin({ sb, onClose }: { sb: Sb; onClose: () => void }) {
     if (r.error) { setErr(aiError(r.error.message)); return false; }
     setErr(""); load(); return true;
   };
-  return <AiAdminView d={d} err={err} onClose={onClose}
+  return <><AiAdminView d={d} err={err} onClose={onClose}
     onGlobal={(enabled, cap, model) => call("cw_ai_global_set", { p_enabled: enabled, p_cap: cap, p_model: model })}
     onCap={(t, cap) => call("cw_ai_cap_set", { p_tenant: t, p_cap: cap })}
-    onSet={(t, on, note) => call("cw_ai_set", { p_tenant: t, p_enabled: on, p_note: note })} />;
+    onSet={(t, on, note) => call("cw_ai_set", { p_tenant: t, p_enabled: on, p_note: note })} />
+    <PitchAi sb={sb} /></>;
+}
+
+/** IA para pitches y propuestas (D4, 0038): interruptor y tope propio del equipo mêtis (no se cobra a ninguna empresa). */
+export function PitchAi({ sb }: { sb: Sb }) {
+  const [s, setS] = useState<{ enabled: boolean; cap_usd: number; spent_usd: number } | null | "missing">(null);
+  const [cap, setCap] = useState("");
+  const [err, setErr] = useState("");
+  const load = useCallback(async () => {
+    const r = await db(sb).rpc("deck_ai_status", { p_type: "prospect", p_deck: null });
+    if (r.error) { if (/deck_ai|PGRST202|could not find/i.test(r.error.message)) setS("missing"); else setErr(aiError(r.error.message)); return; }
+    const d = r.data as { enabled: boolean; cap_usd: number; spent_usd: number };
+    setS(d); setCap(String(d.cap_usd)); setErr("");
+  }, [sb]);
+  useEffect(() => { load(); }, [load]);
+  const set = async (enabled: boolean) => {
+    const r = await db(sb).rpc("deck_ai_set", { p_enabled: enabled, p_cap: Number(cap) });
+    if (r.error) setErr(aiError(r.error.message)); else load();
+  };
+  return <PitchAiView s={s} cap={cap} setCap={setCap} err={err} onSet={set} />;
+}
+
+export function PitchAiView({ s, cap, setCap, err, onSet }: {
+  s: { enabled: boolean; cap_usd: number; spent_usd: number } | null | "missing"; cap: string; setCap: (v: string) => void; err: string; onSet: (enabled: boolean) => void;
+}) {
+  return (
+    <div className="card p-5 mt-3">
+      <h2 className="font-semibold">IA para pitches y propuestas</h2>
+      <p className="text-sm text-slate-500 mt-1 max-w-3xl">Propone narrativa, orden, textos y notas del presentador según la audiencia. Sólo la usa el equipo mêtis en Prospectos y se paga del presupuesto de mêtis, no de una empresa. No agrega cifras ni precios y siempre queda como borrador. También necesita que la IA esté encendida para toda la plataforma.</p>
+      {err && <p className="text-sm text-coral mt-2" role="alert">{err}</p>}
+      {s === "missing" && <p className="text-sm text-amber-800 mt-3">Falta correr la migración 0038 en Supabase.</p>}
+      {s === null && !err && <p className="text-sm text-slate-500 mt-3">Cargando…</p>}
+      {s && s !== "missing" && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-[auto_200px_auto] items-end">
+          <div><span className="label">Estado</span><span className={"chip " + (s.enabled ? "bg-mint-soft text-sob" : "bg-slate-100 text-slate-500")}>{s.enabled ? "Encendida" : "Apagada"}</span></div>
+          <label><span className="label">Tope mensual (USD)</span><input className="input" type="number" min={0} max={1000} value={cap} onChange={(e) => setCap(e.target.value)} /></label>
+          <div className="flex gap-2">
+            <button className="btn-ghost !py-2 text-sm" onClick={() => onSet(s.enabled)}>Guardar</button>
+            <button className={(s.enabled ? "btn-ghost" : "btn-primary") + " !py-2 text-sm"} onClick={() => onSet(!s.enabled)}>{s.enabled ? "Apagar" : "Encender"}</button>
+          </div>
+          <p className="sm:col-span-3 text-[12px] text-slate-500">Gasto de este mes: {usd(s.spent_usd)} de {usd(s.cap_usd)}.</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function AiAdminView({ d, err, onClose, onGlobal, onCap, onSet }: {
