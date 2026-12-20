@@ -7,6 +7,7 @@ import { Play, Printer, Save, Trash2 } from "lucide-react";
 import { AdminGate, useAdmin } from "@/components/consola/AdminGate";
 import { DeckPlayer } from "@/components/deck/DeckPlayer";
 import { PrintDeck, printDeck } from "@/components/deck/PrintDeck";
+import { CommercialDecks } from "@/components/deck/CommercialDecks";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown } from "@/components/ui/motion";
 import { buildProspectDeck, levelOf } from "@/lib/deck/build";
@@ -36,6 +37,7 @@ function Body() {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [del, setDel] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!sb || !isUuid(id)) { setRow(null); return; }
@@ -147,16 +149,18 @@ function Body() {
             )}
           </section>
           <section className="card p-6">
-            <h2 className="font-semibold">La presentación</h2>
-            <p className="mt-2 text-sm text-slate-500">{deck.slides.length} láminas, armadas con la ficha y el resultado del Índice, sin IA.</p>
+            <h2 className="font-semibold">El pitch en vivo</h2>
+            <p className="mt-2 text-sm text-slate-500">{deck.slides.length} láminas, armadas con la ficha y el resultado del Índice, sin IA. Cambia cada vez que cambias la ficha; para editarla o mandarla, guarda una versión abajo.</p>
             <ol className="mt-3 space-y-1 text-sm text-slate-600">{deck.slides.map((s, i) => <li key={i} className="flex gap-2"><span className="w-5 text-right tabular-nums text-slate-300">{i + 1}</span>{s.label}</li>)}</ol>
           </section>
         </aside>
       </div>
 
+      {sb && <div className="mt-4"><CommercialDecks sb={sb} prospect={row} dirty={dirty} onOpen={setVersionOpen} /></div>}
+
       <ConfirmDialog open={del} title="Eliminar prospecto" message={<>Se borra la ficha de <strong>{row.company}</strong>. La respuesta original del Índice se conserva.</>} confirmLabel="Eliminar" destructive busy={busy} onConfirm={remove} onCancel={() => setDel(false)} />
       {playing && <DeckPlayer deck={deck} onExit={() => setPlaying(false)} onPrint={() => printDeck(deck.name)} />}
-      <PrintDeck deck={deck} />
+      {!versionOpen && <PrintDeck deck={deck} />}
     </div>
   );
 }
