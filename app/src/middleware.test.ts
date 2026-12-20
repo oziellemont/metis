@@ -21,7 +21,7 @@ const call = (url: string) => middleware(new NextRequest(url, { headers: { host:
 const loc = (r: Response) => { const l = r.headers.get("location"); return l ? new URL(l).pathname + new URL(l).search : null; };
 const rewrittenTo = (r: Response) => { const h = r.headers.get("x-middleware-rewrite"); return h ? new URL(h).pathname : null; };
 
-beforeEach(() => { currentUser = null; memberships = []; delete process.env.CEO_REQUIRE_LOGIN; delete process.env.VERCEL_ENV; });
+beforeEach(() => { currentUser = null; memberships = []; delete process.env.CEO_REQUIRE_LOGIN; delete process.env.VERCEL_ENV; process.env.CEO_ENABLED = "1"; });
 
 describe("MÊTIS Assess vive aparte de CEO", () => {
   it("/assess no se reescribe a /ceo ni pide la sesión del simulador (el candidato entra con su enlace)", async () => {
@@ -114,5 +114,36 @@ describe("mêtis Align no cambia", () => {
   });
   it("/ceo en el dominio de Align también exige sesión y usa la entrada de CEO", async () => {
     expect(loc(await call("https://app.metis.mx/ceo/bandeja"))).toBe("/entrar?next=%2Fceo%2Fbandeja");
+  });
+});
+
+describe("métis CEO apagado (sin CEO_ENABLED)", () => {
+  beforeEach(() => { delete process.env.CEO_ENABLED; });
+  it("metis.ceo y metisalign.app mandan a la página principal de metisalign.mx", async () => {
+    for (const u of ["https://metis.ceo/", "https://www.metis.ceo/bandeja", "https://metis.ceo/en", "https://metis.ceo/entrar", "https://metisalign.app/", "https://metisalign.app/ceo/carrera"]) {
+      const r = await call(u);
+      expect(r.status, u).toBe(302);
+      expect(r.headers.get("location"), u).toBe("https://www.metisalign.mx/");
+    }
+  });
+  it("/ceo, /simulador, /entrar y /mudanza en metisalign.mx regresan a la portada", async () => {
+    for (const u of ["https://www.metisalign.mx/ceo", "https://www.metisalign.mx/ceo/bandeja", "https://www.metisalign.mx/simulador", "https://www.metisalign.mx/entrar", "https://www.metisalign.mx/mudanza"]) {
+      const r = await call(u);
+      expect(r.status, u).toBe(302);
+      expect(loc(r), u).toBe("/");
+    }
+  });
+  it("la API del simulador responde 410", async () => {
+    const r = await call("https://www.metisalign.mx/api/ceo/estado");
+    expect(r.status).toBe(410);
+  });
+  it("los avisos legales y Assess siguen abiertos en metis.ceo", async () => {
+    expect(rewrittenTo(await call("https://metis.ceo/privacidad"))).toBe("/legal/privacidad");
+    expect(loc(await call("https://metis.ceo/legal/terminos"))).toBeNull();
+    expect(loc(await call("https://metis.ceo/assess/c/abc"))).toBeNull();
+  });
+  it("métis Align no cambia", async () => {
+    expect(loc(await call("https://www.metisalign.mx/"))).toBeNull();
+    expect(loc(await call("https://www.metisalign.mx/inicio"))).toBe("/login?next=%2Finicio");
   });
 });

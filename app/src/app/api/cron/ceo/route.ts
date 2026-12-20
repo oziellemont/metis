@@ -1,4 +1,5 @@
 import { CEO_URL } from "@/lib/site";
+import { ceoEnabled } from "@/lib/ceo/off";
 /**
  * mêtis CEO · cron de correos.
  * Para cada jugador decide qué toca mandar (reglas en lib/ceo/schedule) y lo envía con Resend.
@@ -39,6 +40,22 @@ export async function GET(req: NextRequest) {
   const plan = req.nextUrl.searchParams.get("plan") === "1" || (req.headers.get("user-agent") ?? "").includes("vercel-cron");
   const sb = supabaseCeoAdmin();
   if (!sb) return NextResponse.json({ error: "Supabase no configurado (SUPABASE_SERVICE_ROLE_KEY)" }, { status: 503 });
+
+  // CEO apagado: no se manda nada y se cancelan en Resend los correos que hubieran quedado programados.
+  if (!ceoEnabled()) {
+    const { data: ps, error: e } = await sb.from("players").select("user_id, sent").limit(2000);
+    if (e) return NextResponse.json({ ok: true, off: true, error: e.message });
+    let cancelled = 0;
+    for (const p of ps ?? []) {
+      const u = unscheduleAll((p.sent ?? {}) as Sent, Date.now());
+      if (!u.changed) continue;
+      if (!dry) {
+        for (const id of u.ids) { await cancelMail(id); cancelled++; }
+        await sb.from("players").update({ sent: u.sent }).eq("user_id", p.user_id);
+      }
+    }
+    return NextResponse.json({ ok: true, off: true, dry, cancelled });
+  }
 
   const appUrl = process.env.CEO_APP_URL ?? (process.env.CEO_MOVED !== "0" ? CEO_URL : "https://metisalign.app");
   const real = Date.now();
