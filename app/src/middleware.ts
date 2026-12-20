@@ -7,6 +7,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { normalizeSupabaseUrl } from "@/lib/supabase/env";
+import { SITE_URL } from "@/lib/site";
+import { CEO_LEGAL_SHORT, ceoEnabled, isCeoApi, isCeoPage, keepOnCeoHost } from "@/lib/ceo/off";
 import { CEO_HOME, ceoGate, ceoLoginRequired, ceoLoginHref, ceoSafeNext, isCeoLoginPath, isCeoPrivatePath } from "@/lib/ceo/auth-routes";
 
 const APP_PREFIXES = ["/inicio", "/scorecard", "/carga", "/mapa", "/equipo", "/indicadores", "/proyectos", "/reportes", "/sesiones", "/compromisos", "/config", "/academy", "/validaciones"];
@@ -24,6 +26,17 @@ const toCeoPath = (p: string) => (p === "/" ? "/ceo" : p === "/ceo" || p.startsW
 export async function middleware(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const p = req.nextUrl.pathname;
+
+  // métis CEO apagado (dic-2026). Se vuelve a encender con CEO_ENABLED=1 en Vercel. Ver lib/ceo/off.ts.
+  if (isCeoApi(p)) return ceoEnabled() ? NextResponse.next() : NextResponse.json({ error: "métis CEO no está disponible." }, { status: 410 });
+  if (!ceoEnabled()) {
+    if (CEO_HOSTS.includes(host) || OLD_CEO_HOSTS.includes(host)) {
+      if (CEO_LEGAL_SHORT[p]) { const u = req.nextUrl.clone(); u.pathname = CEO_LEGAL_SHORT[p]; return NextResponse.rewrite(u); }
+      if (keepOnCeoHost(p)) return NextResponse.next();
+      return NextResponse.redirect(SITE_URL + "/", 302);
+    }
+    if (isCeoPage(p)) { const u = req.nextUrl.clone(); u.pathname = "/"; u.search = ""; return NextResponse.redirect(u, 302); }
+  }
 
   // metisalign.app → metis.ceo. Pasa por /mudanza para llevarse el avance de quien juega sin cuenta.
   // metis.ceo ya responde: la mudanza está activa. (CEO_MOVED=0 en Vercel la apaga si hiciera falta.)
@@ -134,5 +147,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)", "/api/ceo/:path*"],
 };
