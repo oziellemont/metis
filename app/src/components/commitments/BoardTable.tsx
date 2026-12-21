@@ -168,8 +168,8 @@ function Row({ c, onOpen, onError }: { c: Commitment; onOpen: (id: string) => vo
         <div className="fold" data-open={open ? "1" : "0"}>
           <div>
             {open && (
-              <div className="border-t border-dashed border-slate-100 bg-slate-50/50 py-1.5 pl-[2.35rem] pr-4 md:max-w-[min(100%,46rem)]">
-                <StepList c={c} onError={onError} dense autoFocus={steps.length === 0} />
+              <div className="border-t border-dashed border-slate-100 bg-slate-50/50 py-1.5 pl-[2.35rem] pr-4">
+                <div className="max-w-2xl"><StepList c={c} onError={onError} dense autoFocus={steps.length === 0} /></div>
               </div>
             )}
           </div>
