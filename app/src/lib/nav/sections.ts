@@ -5,7 +5,7 @@
  * pestañas (tab pill). Las rutas no cambian: sólo se agrupan. Los permisos los decide quien
  * llama (ver `visibleSections`).
  */
-export type SectionKey = "inicio" | "estrategia" | "desempeno" | "ejecucion" | "config";
+export type SectionKey = "inicio" | "estrategia" | "desempeno" | "ejecucion" | "compromisos" | "config";
 export type BadgeKey = "carga" | "sesiones" | "compromisos";
 
 export type NavTab = { href: string; label: string; badge?: BadgeKey; requiresCadence?: boolean; requiresTeam?: boolean };
@@ -31,11 +31,12 @@ export const SECTIONS: NavSection[] = [
   },
   {
     key: "ejecucion", label: "Ejecución", tabs: [
-      // sesiones (próxima, lo que sigue y calendario) y, aparte, el tablero de compromisos
-      { href: "/sesiones", label: "Sesiones", badge: "sesiones" },
-      { href: "/compromisos", label: "Compromisos", badge: "compromisos" },
+      // sesiones: la próxima, lo que sigue y el calendario con cómo prepararse
+      { href: "/sesiones", label: "Ejecución", badge: "sesiones" },
     ],
   },
+  // el seguimiento de compromisos tiene su propia sección en la barra superior
+  { key: "compromisos", label: "Compromisos", tabs: [{ href: "/compromisos", label: "Compromisos", badge: "compromisos" }] },
   {
     key: "config", label: "Configuración", tabs: [
       { href: "/config/catalogo", label: "Catálogo de elementos" },
