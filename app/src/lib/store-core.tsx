@@ -9,7 +9,7 @@
 import { createContext, useContext } from "react";
 import type { DemoData } from "./demo/seed";
 import type {
-  Commitment, CommitmentEvent, MetricFormula, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, CommitmentStep, MetricFormula, Session, Element, ElementScope, Invitation, LAE, ReminderSettings, RvSettings, Result, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { REVIEW_MAX_ACTIONS, REVIEW_MAX_TAKEAWAYS } from "./domain/types";
@@ -107,6 +107,9 @@ export interface MetisStore extends StoreData {
   /** Comentario o enlace (adjunto por liga) en un compromiso. Requiere la migración 0027. */
   addCommitmentNote: (commitmentId: string, note: { kind: "comment" | "link"; body?: string; url?: string }) => void;
   removeCommitmentNote: (eventId: string) => void;
+  /** Subcompromisos (pasos) de un compromiso. Requiere la migración 0039. */
+  upsertStep: (x: CommitmentStep) => void;
+  removeStep: (id: string) => void;
   /** Key Takeaways / Key Actions de un indicador o proyecto en una sesión (migración 0028). */
   saveElementReview: (sessionId: string, elementScopeId: string, patch: { takeaways: string[]; actions: string[] }) => void;
   /** El líder aprueba la sesión: queda cerrada y sus borradores se vuelven tareas. */

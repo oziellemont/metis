@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "./supabase/client";
-import type { CommitmentEvent, ElementReview, Invitation, MetricFormula, Result, Scorecard, ScorecardItem } from "./domain/types";
+import type { CommitmentEvent, CommitmentStep, ElementReview, Invitation, MetricFormula, Result, Scorecard, ScorecardItem } from "./domain/types";
 import { calculatedEsIds, formulaError, recalcResults, wouldCycle } from "./domain/formulas";
 import { MetisCtx, cleanReview, deriveHelpers, newId, type MetisStore, type StoreData, type TenantOption } from "./store-core";
 import { EMPTY, REALTIME_TABLES, dbRoleFor, friendlyDbError, loadTenant, loadTenantList, randomToken, toDb } from "./portal-data";
@@ -114,6 +114,8 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
   }, [activeId, reload]);
 
   const T = activeId;
+  /** Guardados de compromisos en curso (por id): sus subcompromisos esperan a que terminen. */
+  const commitSaves = useRef(new Map<string, Promise<unknown>>());
   const year = data.tenant.fiscalYear ?? now.getFullYear();
 
   // ------------------------------------------------------------- mutaciones
@@ -465,10 +467,14 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     });
     // sin la migración 0027 no existe la columna «progress»: no se manda
     const row = dataRef.current.tenant.features?.commitmentBoard ? x : { ...x, progress: undefined };
-    run("No se guardó el compromiso", () => db.from("commitments").upsert(toDb.commitment(T, row)));
+    // los subcompromisos que se creen junto con el compromiso esperan a que éste exista en la base
+    const p = Promise.resolve(db.from("commitments").upsert(toDb.commitment(T, row)));
+    commitSaves.current.set(x.id, p);
+    p.finally(() => { if (commitSaves.current.get(x.id) === p) commitSaves.current.delete(x.id); });
+    run("No se guardó el compromiso", () => p);
   }, [db, T, run, me]);
   const removeCommitment: MetisStore["removeCommitment"] = useCallback((id) => {
-    setData((d) => ({ ...d, commitments: d.commitments.filter((c) => c.id !== id), commitmentEvents: d.commitmentEvents.filter((e) => e.commitmentId !== id) }));
+    setData((d) => ({ ...d, commitments: d.commitments.filter((c) => c.id !== id), commitmentEvents: d.commitmentEvents.filter((e) => e.commitmentId !== id), commitmentSteps: d.commitmentSteps.filter((x) => x.commitmentId !== id) }));
     run("No se borró el compromiso", () => db.from("commitments").delete().eq("id", id));
   }, [db, run]);
   const addCommitmentNote: MetisStore["addCommitmentNote"] = useCallback((commitmentId, note) => {
@@ -484,6 +490,19 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, elementReviews: prev ? d.elementReviews.map((r) => (r.id === prev.id ? x : r)) : [...d.elementReviews, x] }));
     run("No se guardaron los Key Takeaways", () => db.from("session_element_reviews").upsert(toDb.elementReview(T, x), { onConflict: "session_id,element_scope_id" }));
   }, [db, T, run, me]);
+  const upsertStep: MetisStore["upsertStep"] = useCallback((x: CommitmentStep) => {
+    if (!dataRef.current.tenant.features?.commitmentSteps) { setSyncError("Los subcompromisos se activan cuando tu administrador aplique la actualización 0039."); return; }
+    setData((d) => ({ ...d, commitmentSteps: d.commitmentSteps.some((y) => y.id === x.id) ? d.commitmentSteps.map((y) => (y.id === x.id ? x : y)) : [...d.commitmentSteps, x] }));
+    const before = commitSaves.current.get(x.commitmentId);
+    run("No se guardó el subcompromiso", async () => {
+      if (before) await before.catch(() => undefined);
+      return db.from("commitment_steps").upsert(toDb.commitmentStep(T, x));
+    });
+  }, [db, T, run]);
+  const removeStep: MetisStore["removeStep"] = useCallback((id) => {
+    setData((d) => ({ ...d, commitmentSteps: d.commitmentSteps.filter((x) => x.id !== id) }));
+    run("No se borró el subcompromiso", () => db.from("commitment_steps").delete().eq("id", id));
+  }, [db, run]);
   const removeCommitmentNote: MetisStore["removeCommitmentNote"] = useCallback((id) => {
     setData((d) => ({ ...d, commitmentEvents: d.commitmentEvents.filter((e) => e.id !== id) }));
     run("No se borró", () => db.from("commitment_events").delete().eq("id", id));
@@ -513,11 +532,11 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
     saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
     upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession,
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, saveElementReview, approveSession,
   }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
     invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
-    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, saveElementReview, approveSession]);
+    upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, saveElementReview, approveSession]);
 
   if (status === "no-tenant") {
     return <Gate title="Aún no perteneces a ninguna empresa" body="Captura el código de tu empresa o abre la invitación que te enviaron." href="/unirme" cta="Unirme a mi empresa" extra={isPlatformAdmin ? { href: "/consola", cta: "Ir a la consola mêtis" } : undefined} />;

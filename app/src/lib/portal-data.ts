@@ -8,7 +8,7 @@ import { DEFAULT_RV } from "./sessions/rv";
 import { sanitizeLinks } from "./strategy/causal";
 import { sanitizeDecisions } from "./sessions/cadence";
 import type {
-  Commitment, CommitmentEvent, ElementReview, FormulaOp, MetricFormula, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
+  Commitment, CommitmentEvent, CommitmentStep, ElementReview, FormulaOp, MetricFormula, Session, Element, ElementScope, Invitation, LAE, Period, PeriodEvent, ReminderSettings, RvSettings, Result, ResultChange, Scope, ScopeType, Scorecard, ScorecardItem,
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { initialsOf, type StoreData, type TenantOption } from "./store-core";
@@ -17,6 +17,7 @@ export const REALTIME_TABLES = [
   "tenants", "memberships", "objectives", "laes", "scope_types", "scopes", "units", "elements",
   "element_allowed_scope_types", "element_scopes", "scorecards", "scorecard_items", "scorecard_events", "results", "invitations",
   "sessions", "commitments", "period_closes", "result_history", "commitment_events", "session_element_reviews", "metric_formulas",
+  "commitment_steps",
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,7 +26,7 @@ type Row = Record<string, any>;
 export const EMPTY: StoreData = {
   tenant: { id: "", name: "", plan: "crece" }, units: [], users: [], objectives: [], laes: [], scopeTypes: [], scopes: [],
   elements: [], elementScopes: [], scorecards: [], scorecardItems: [], results: [], invitations: [], sessions: [], commitments: [],
-  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [], formulas: [],
+  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [], formulas: [], commitmentSteps: [],
 };
 
 // ---------------------------------------------------------------- mapeos DB ↔ UI
@@ -101,6 +102,10 @@ export const toDb = {
   commitmentEvent: (T: string, e: CommitmentEvent) => ({
     id: e.id, tenant_id: T, commitment_id: e.commitmentId, actor_id: e.actorId ?? null, kind: e.kind, body: e.body ?? null, url: e.url ?? null,
   }),
+  commitmentStep: (T: string, x: CommitmentStep) => ({
+    id: x.id, tenant_id: T, commitment_id: x.commitmentId, title: x.title, done: x.done, done_at: x.done ? x.doneAt ?? new Date().toISOString() : null,
+    sort_order: x.sortOrder, created_by: x.createdBy ?? null,
+  }),
   elementReview: (T: string, r: ElementReview) => ({
     id: r.id, tenant_id: T, session_id: r.sessionId, element_scope_id: r.elementScopeId, takeaways: r.takeaways, actions: r.actions,
     updated_by: r.updatedBy ?? null, updated_at: r.updatedAt ?? new Date().toISOString(),
@@ -149,13 +154,15 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   // ¿Y la 0028 (Key Takeaways / Key Actions por indicador en las sesiones)?
   // ¿Y la 0029 (indicadores calculados)?
   // ¿Y la 0030 (llaves de la API de resultados)? Sólo se consulta si existe la tabla; la RLS deja ver sólo a admins.
-  const [pcR, rhR, ceR, erR, mfR, akR] = await Promise.all([
+  // ¿Y la 0039 (subcompromisos)?
+  const [pcR, rhR, ceR, erR, mfR, akR, csR] = await Promise.all([
     q("period_closes").order("created_at"),
     q("result_history").order("changed_at", { ascending: false }).limit(2000),
     q("commitment_events").order("created_at", { ascending: false }).limit(5000),
     q("session_element_reviews").limit(5000),
     q("metric_formulas"),
     q("api_keys", "id").limit(1),
+    q("commitment_steps").order("sort_order").limit(10000),
   ]);
 
   const t = tenantR.data as Row;
@@ -166,7 +173,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -221,6 +228,10 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     commitmentEvents: (ceR.error ? [] : ceR.data ?? []).map((e: Row): CommitmentEvent => ({
       id: e.id, commitmentId: e.commitment_id, actorId: e.actor_id ?? null, kind: e.kind === "comment" || e.kind === "link" ? e.kind : "change",
       body: e.body ?? null, url: e.url ?? null, field: e.field ?? null, oldValue: e.old_value ?? null, newValue: e.new_value ?? null, createdAt: e.created_at,
+    })),
+    commitmentSteps: (csR.error ? [] : csR.data ?? []).map((x: Row): CommitmentStep => ({
+      id: x.id, commitmentId: x.commitment_id, title: x.title ?? "", done: !!x.done, doneAt: x.done_at ?? null,
+      sortOrder: Number(x.sort_order) || 0, createdBy: x.created_by ?? null, createdAt: x.created_at,
     })),
     formulas: (mfR.error ? [] : mfR.data ?? []).map((f: Row): MetricFormula => ({
       id: f.id, elementId: f.element_id, op: (["sum", "avg", "diff", "ratio", "pct"].includes(f.op) ? f.op : "sum") as FormulaOp,
