@@ -37,7 +37,7 @@ export default function Equipo() {
                     <td className="td text-right tabular-nums">{items.length}</td>
                     <td className="td text-right font-semibold tabular-nums">{a?.value ?? "—"}{a?.value !== null && a ? "%" : ""}</td>
                     <td className={"td text-right tabular-nums " + (pend ? "text-coral font-medium" : "text-slate-400")}>{pend}</td>
-                    <td className="td text-right tabular-nums"><Link href="/sesiones#compromisos" className={open ? "text-ink hover:text-indigo" : "text-slate-400"}>{open}</Link></td>
+                    <td className="td text-right tabular-nums"><Link href="/compromisos" className={open ? "text-ink hover:text-indigo" : "text-slate-400"}>{open}</Link></td>
                     <td className="td text-right"><Pct value={pc.pct} className="font-semibold tabular-nums" /></td>
                     <td className="td text-right"><Link href={`/equipo/${u.id}`} className="text-sm text-indigo">{sc?.status === "submitted" ? "Revisar y aprobar" : "Ver scorecard"}</Link></td>
                   </tr>
@@ -47,7 +47,7 @@ export default function Equipo() {
           </table>
         </div>
       )}
-      {team.length > 0 && <p className="mt-3 text-xs text-slate-400">Cumplimiento 4 sem. = compromisos cumplidos de los que vencían en las últimas 4 semanas. <Link href="/sesiones#compromisos" className="text-indigo">Ver compromisos del equipo</Link></p>}
+      {team.length > 0 && <p className="mt-3 text-xs text-slate-400">Cumplimiento 4 sem. = compromisos cumplidos de los que vencían en las últimas 4 semanas. <Link href="/compromisos" className="text-indigo">Ver compromisos del equipo</Link></p>}
     </>
   );
 }

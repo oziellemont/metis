@@ -9,7 +9,7 @@ import { ChevronDown } from "lucide-react";
 
 export type Focus = "all" | "open" | "late" | "history" | "closed";
 
-export interface StatCardDef { key: Exclude<Focus, "all">; label: string; value: ReactNode; sub: string; tone?: string }
+export interface StatCardDef { key: Exclude<Focus, "all">; label: string; value: ReactNode; sub: string; tone?: string; /** Barra de avance 0–100 bajo el texto. */ bar?: number }
 
 export function StatCards({ cards, focus, onFocus }: { cards: StatCardDef[]; focus: Focus; onFocus: (f: Focus) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -38,6 +38,11 @@ export function StatCards({ cards, focus, onFocus }: { cards: StatCardDef[]; foc
             </div>
             <div className={clsx("mt-1.5 text-[1.6rem] font-light leading-none tracking-tight tabular-nums", c.tone ?? "text-ink")}>{c.value}</div>
             <div className="mt-1.5 truncate text-xs text-slate-500">{c.sub}</div>
+            {c.bar !== undefined && (
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+                <div className={clsx("h-full rounded-full transition-[width] duration-700", c.bar >= 100 ? "bg-mint" : "bg-indigo")} style={{ width: `${c.bar}%` }} />
+              </div>
+            )}
           </button>
         );
       })}

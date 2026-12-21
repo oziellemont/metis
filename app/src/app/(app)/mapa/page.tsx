@@ -498,7 +498,7 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
           <section>
             <div className="flex items-center justify-between">
               <Eyebrow>Compromisos abiertos</Eyebrow>
-              <Link href="/sesiones#compromisos" className="inline-flex items-center gap-1 text-[12.5px] text-slate-500 hover:text-ink">Ver todos <ArrowUpRight size={13} /></Link>
+              <Link href="/compromisos" className="inline-flex items-center gap-1 text-[12.5px] text-slate-500 hover:text-ink">Ver todos <ArrowUpRight size={13} /></Link>
             </div>
             {open.length === 0 ? <p className="mt-3 text-[13px] text-slate-400">Nada abierto ligado a este {el.type === "kpi" ? "indicador" : "proyecto"}.</p> : (
               <ul className="mt-4 divide-y divide-slate-100 border-y border-slate-100">

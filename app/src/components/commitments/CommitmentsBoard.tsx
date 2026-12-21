@@ -1,6 +1,7 @@
 "use client";
 /**
- * Compromisos · tablero de seguimiento (vive dentro de Ejecución, debajo de la agenda). Una sola fuente (los compromisos aprobados) vista como
+ * Compromisos · tablero de seguimiento (pestaña propia dentro de Ejecución). Cada compromiso lleva una
+ * barra de avance que se llena con sus subcompromisos (o al cumplirlo, si no tiene). Una sola fuente (los compromisos aprobados) vista como
  * Tabla, Kanban o Calendario; los mismos filtros aplican a las tres y cualquier cambio se refleja al instante.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -21,6 +22,8 @@ import { BoardTable } from "./BoardTable";
 import { BoardCalendar, BoardKanban } from "./BoardViews";
 import { DetailPanel } from "./DetailPanel";
 import { BOARD_STATUS_UI, useStatuses } from "./ui";
+import { useSteps } from "./Steps";
+import { groupSteps, overallProgress } from "@/lib/sessions/steps";
 
 type View = "table" | "kanban" | "calendar";
 
@@ -64,6 +67,11 @@ export function CommitmentsBoard() {
   const groups = useMemo(() => groupBoard(list, today), [list, today]);
 
   const counts = boardCounts(base, today);
+  const st = useSteps();
+  const allSteps = s.commitmentSteps;
+  const stepMap = useMemo(() => groupSteps(allSteps ?? []), [allSteps]);
+  const openList = useMemo(() => base.filter((c) => c.status === "open"), [base]);
+  const avance = overallProgress(openList, stepMap);
   const comp = compliance(s.commitments, { from: new Date(today.getTime() - 28 * 86_400_000), to: today, today, ownerIds });
   const history = useMemo(() => complianceHistory(s.commitments, ownerIds, today, 8), [s.commitments, ownerIds, today]);
 
@@ -82,7 +90,6 @@ export function CommitmentsBoard() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="mr-1 text-lg font-semibold tracking-tight">Compromisos</h2>
         {isLeader && (<>
           <ToggleBar label="Ver compromisos" value={tab} onChange={(v) => { setTab(v); setWho("all"); }} options={[{ value: "mine", label: "Mis compromisos" }, { value: "team", label: "Mi equipo" }]} />
           {tab === "team" && (
@@ -96,7 +103,9 @@ export function CommitmentsBoard() {
       </div>
 
       <StatCards focus={focus} onFocus={setFocus} cards={[
-        { key: "open", label: "Abiertos", value: counts.open, sub: counts.supports ? `${counts.supports} son apoyos` : "Pendientes por cumplir" },
+        { key: "open", label: "Abiertos", value: counts.open,
+          sub: counts.open ? `Avance ${avance.pct}%${counts.supports ? ` · ${counts.supports} apoyo${counts.supports === 1 ? "" : "s"}` : ""}` : "Pendientes por cumplir",
+          bar: st.enabled && counts.open ? avance.pct : undefined },
         { key: "late", label: "Vencidos", value: counts.late, sub: counts.late ? "Ciérralos o renegocia la fecha" : "Todo a tiempo", tone: counts.late ? "text-coral" : undefined },
         { key: "history", label: "Cumplimiento 4 semanas", value: <Pct value={comp.pct} />, sub: comp.total ? `${comp.done} de ${comp.total} · ver historial` : "Ver historial" },
         { key: "closed", label: "Cerrados", value: counts.closed, sub: "Cumplidos, no cumplidos o cancelados" },
@@ -151,7 +160,7 @@ export function CommitmentsBoard() {
             <h2 className="text-lg font-semibold">Nuevo compromiso</h2>
             <button type="button" className="btn-ghost !px-2.5 !py-1.5" aria-label="Cerrar" onClick={() => setAdding(false)}><X size={16} /></button>
           </div>
-          <QuickCapture autoFocus people={[me, ...team]} defaultOwnerId={defaultOwner} approved onAdded={() => setAdding(false)} />
+          <QuickCapture autoFocus withSteps people={[me, ...team]} defaultOwnerId={defaultOwner} approved onAdded={() => setAdding(false)} />
           <p className="mt-2 text-xs text-slate-400">El vínculo con un indicador es opcional. Se revisará en la siguiente sesión.</p>
         </Modal>
       )}

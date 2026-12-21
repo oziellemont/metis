@@ -58,11 +58,11 @@ export const GUIDES: Record<string, Guide> = {
   },
   "/sesiones": {
     title: "Ejecución",
-    purpose: "Todo el ritmo de gestión en un solo lugar: la próxima sesión, lo que sigue en la agenda y, abajo, el tablero de compromisos y apoyos del equipo.",
+    purpose: "El ritmo de gestión: la próxima sesión, lo que sigue en la agenda y el calendario con qué preparar. Los compromisos tienen su propia pestaña.",
     steps: [
       "Arriba, en grande, la próxima sesión. A su lado, «Lo que sigue»: primero lo pendiente (sesiones por cerrar o aprobar) y después las siguientes sesiones.",
       "Toca «Lo que sigue» para abrir la agenda completa: en lista o en calendario, qué preparar para la siguiente sesión, el historial y los tipos de sesión. «Generar calendario» agenda las próximas 12 semanas de una vez.",
-      "Abajo está el tablero de compromisos: filtra con las tarjetas, cambia entre Tabla, Kanban y Calendario, y marca como cumplido directo en la fila.",
+      "Abajo está el calendario del mes con todas tus sesiones y, a su lado, cómo prepararte para la siguiente: qué se platica, preguntas para llevar pensadas y qué debe salir.",
       "Antes de la junta abre «Preparar»: mêtis arma la presentación con el marcador, los compromisos de la sesión anterior y los apoyos abiertos.",
       "En la junta usa «Presentar» y captura compromisos y apoyos: qué, quién y para cuándo.",
       "Al terminar revisa el borrador y apruébalo: cada quien lo recibe como tarea en «Compromisos». En la siguiente WTW aparece si se cumplió o no.",
@@ -102,8 +102,10 @@ export const GUIDES: Record<string, Guide> = {
       "En la tabla cambia estado, responsable o fecha directo en la fila. Los grupos se arman solos: Vencidos, Esta semana, Próximas semanas y Cerrados.",
       "Abre un compromiso para ver el detalle: comentarios, ligas, historial de cambios y su vínculo con la estrategia.",
       "Crea con «Nuevo compromiso» o con «Agregar» dentro de un grupo; ligarlo a un indicador o proyecto es opcional.",
+      "Divide un compromiso en subcompromisos (al crearlo, con el botón de pasos de la fila o en su detalle). La barra de avance se llena conforme los marcas; sin subcompromisos se llena al cumplirlo.",
     ],
     faqs: [
+      { q: "¿Los subcompromisos cierran el compromiso?", a: "No. Cuando todos están hechos, mêtis te sugiere marcarlo como cumplido, pero la decisión es tuya. El cumplimiento se sigue midiendo por compromiso, no por paso." },
       { q: "¿Qué significa cada estado?", a: "Abierto: pendiente. En curso: ya se trabaja. Bloqueado: algo lo detiene (conviene pedir apoyo). Cumplido y No cumplido cierran el compromiso. Cancelado: ya no aplica y no cuenta para el cumplimiento." },
       { q: "¿Qué es un buen compromiso?", a: "Algo concreto y verificable con responsable y fecha: «Visitar a los 5 clientes top antes del viernes», no «echarle ganas a ventas». No tiene que estar ligado a un indicador." },
       { q: "¿Cómo se calcula el % de cumplimiento?", a: "De los compromisos que vencían en las últimas 4 semanas, cuántos se marcaron como cumplidos. Los vencidos sin cerrar cuentan como no cumplidos; los cancelados y los apoyos no cuentan." },

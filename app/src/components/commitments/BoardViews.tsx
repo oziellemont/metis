@@ -13,6 +13,7 @@ import type { Commitment } from "@/lib/domain/types";
 import { applyBoardStatus, boardStatus, monthGrid, type BoardStatus } from "@/lib/sessions/board";
 import { commitmentState, dueLabel, isoDate } from "@/lib/sessions/logic";
 import { BOARD_STATUS_UI, useBoard, useStatuses } from "./ui";
+import { ProgressBar, useSteps } from "./Steps";
 
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -22,6 +23,7 @@ function Card({ c, onOpen, draggable, compact = false }: { c: Commitment; onOpen
   const owner = s.userOf(c.ownerId);
   const late = commitmentState(c, new Date()) === "late";
   const closed = c.status !== "open";
+  const p = useSteps().progress(c);
   return (
     <button type="button" draggable={draggable} onClick={() => onOpen(c.id)}
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
@@ -31,6 +33,12 @@ function Card({ c, onOpen, draggable, compact = false }: { c: Commitment; onOpen
         {c.kind === "support" && <HandHelping size={compact ? 12 : 13} className="mt-[2px] shrink-0 text-sky" />}
         <span className={compact ? "line-clamp-2" : ""}>{c.title}</span>
       </div>
+      {!compact && p.fromSteps && (
+        <div className="mt-2 flex items-center gap-2">
+          <ProgressBar p={p} label={false} className="flex-1" />
+          <span className="text-[11px] tabular-nums text-slate-400">{p.done}/{p.total}</span>
+        </div>
+      )}
       {!compact && (
         <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-slate-500"><Avatar initials={owner.initials} size="sm" className="!h-5 !w-5 !text-[9px]" /><span className="truncate">{owner.name.split(" ")[0]}</span></span>

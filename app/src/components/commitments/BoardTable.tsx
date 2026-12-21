@@ -6,13 +6,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { CheckCheck, ChevronRight, HandHelping, PanelRightOpen, Plus, SearchX, Sparkles } from "lucide-react";
+import { CheckCheck, ChevronRight, HandHelping, ListChecks, PanelRightOpen, Plus, SearchX, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback";
 import { useMetis } from "@/lib/store";
 import type { Commitment } from "@/lib/domain/types";
 import { BOARD_GROUPS, type BoardGroup } from "@/lib/sessions/board";
 import { sessionTitle } from "@/lib/sessions/logic";
 import { DatePick, DoneCheck, PersonPicker, StatusPicker, useBoard } from "./ui";
+import { ProgressBar, StepList, useSteps } from "./Steps";
 
 export const GROUP_UI: Record<BoardGroup, { label: string; tone: string; bar: string }> = {
   late: { label: "Vencidos", tone: "text-coral", bar: "bg-coral" },
@@ -21,7 +22,7 @@ export const GROUP_UI: Record<BoardGroup, { label: string; tone: string; bar: st
   closed: { label: "Cerrados", tone: "text-slate-500", bar: "bg-mint" },
 };
 
-const COLS = "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,170px)_132px_112px_minmax(0,180px)] md:items-center md:gap-4";
+const COLS = "md:grid md:grid-cols-[minmax(0,1fr)_128px_minmax(0,150px)_124px_104px_minmax(0,150px)] md:items-center md:gap-4";
 
 export function BoardTable({ groups, visible, onOpen, onQuickAdd, onError, defaultOwner, showQuick, filtered = false, onNew, onClear }: {
   groups: Record<BoardGroup, Commitment[]>;
@@ -71,7 +72,7 @@ export function BoardTable({ groups, visible, onOpen, onQuickAdd, onError, defau
   return (
     <div className="card overflow-visible">
       <div className={clsx("hidden border-b border-slate-100 px-4 py-2.5", COLS)}>
-        <span className="th !p-0">Compromiso</span><span className="th !p-0">Responsable</span><span className="th !p-0">Estado</span><span className="th !p-0">Fecha límite</span><span className="th !p-0">Origen</span>
+        <span className="th !p-0">Compromiso</span><span className="th !p-0">Avance</span><span className="th !p-0">Responsable</span><span className="th !p-0">Estado</span><span className="th !p-0">Fecha límite</span><span className="th !p-0">Origen</span>
       </div>
       {shown.map((g) => {
         const items = groups[g];
@@ -121,31 +122,59 @@ function ClosedFold({ items, onOpen, onError }: { items: Commitment[]; onOpen: (
 function Row({ c, onOpen, onError }: { c: Commitment; onOpen: (id: string) => void; onError: (m: string) => void }) {
   const s = useMetis();
   const { can, save } = useBoard();
+  const st = useSteps();
+  const [open, setOpen] = useState(false);
   const editable = can(c);
   const closed = c.status !== "open";
+  const steps = st.of(c.id);
+  const p = st.progress(c);
+  const canSteps = st.enabled && (steps.length > 0 || (editable && !closed));
   const set = (patch: Partial<Commitment>) => { const err = save({ ...c, ...patch }); if (err) onError(err); };
   return (
-    <li className={clsx("group relative border-t border-slate-100/80 px-4 py-2 transition-colors first:border-t-0 hover:bg-slate-50/70", COLS)}>
-      <div className="flex min-w-0 items-start gap-2.5">
-        <span className="mt-[3px]"><DoneCheck c={c} onError={onError} size="sm" /></span>
-        {c.kind === "support" && <HandHelping size={15} className="mt-[3px] shrink-0 text-sky" aria-label="Solicitud de apoyo" />}
-        <div className="min-w-0 flex-1">
-          <InlineTitle value={c.title} disabled={!editable} closed={closed} onSave={(title) => set({ title })} />
-          {c.kind === "support" && c.requestedBy && (
-            <div className="truncate text-[11px] text-slate-400">Apoyo que pide {s.userOf(c.requestedBy).name.split(" ")[0]}</div>
+    <li className="group relative border-t border-slate-100/80 first:border-t-0">
+      <div className={clsx("px-4 py-2 transition-colors hover:bg-slate-50/70", COLS, open && "bg-slate-50/50")}>
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span className="mt-[3px]"><DoneCheck c={c} onError={onError} size="sm" /></span>
+          {c.kind === "support" && <HandHelping size={15} className="mt-[3px] shrink-0 text-sky" aria-label="Solicitud de apoyo" />}
+          <div className="min-w-0 flex-1">
+            <InlineTitle value={c.title} disabled={!editable} closed={closed} onSave={(title) => set({ title })} />
+            {c.kind === "support" && c.requestedBy && (
+              <div className="truncate text-[11px] text-slate-400">Apoyo que pide {s.userOf(c.requestedBy).name.split(" ")[0]}</div>
+            )}
+          </div>
+          {canSteps && (
+            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+              aria-label={steps.length ? `Subcompromisos: ${p.done} de ${p.total}` : "Agregar subcompromisos"}
+              className={clsx("mt-px inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] tabular-nums transition",
+                steps.length ? "text-slate-500 hover:bg-white hover:text-ink" : "text-slate-400 opacity-100 hover:bg-white hover:text-indigo md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100",
+                open && "!opacity-100 bg-white text-ink ring-1 ring-slate-200")}>
+              <ListChecks size={13} />{steps.length ? `${p.done}/${p.total}` : <span className="hidden lg:inline">Dividir</span>}
+            </button>
           )}
+          <button type="button" onClick={() => onOpen(c.id)} aria-label="Abrir detalle"
+            className="shrink-0 rounded-lg p-1 text-slate-400 opacity-100 transition hover:bg-white hover:text-indigo md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100">
+            <PanelRightOpen size={15} />
+          </button>
         </div>
-        <button type="button" onClick={() => onOpen(c.id)} aria-label="Abrir detalle"
-          className="shrink-0 rounded-lg p-1 text-slate-400 opacity-100 transition hover:bg-white hover:text-indigo md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100">
-          <PanelRightOpen size={15} />
-        </button>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
+          <ProgressBar p={p} className="w-full md:w-auto" />
+          <div className="min-w-0"><PersonPicker value={c.ownerId} disabled={!editable} label="Responsable" compact onChange={(ownerId) => set({ ownerId })} /></div>
+          <div><StatusPicker c={c} onError={onError} /></div>
+          <div><DatePick c={c} value={c.dueDate} disabled={!editable} onChange={(dueDate) => set({ dueDate })} /></div>
+          <div className="min-w-0"><Origin c={c} /></div>
+        </div>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
-        <div className="min-w-0"><PersonPicker value={c.ownerId} disabled={!editable} label="Responsable" compact onChange={(ownerId) => set({ ownerId })} /></div>
-        <div><StatusPicker c={c} onError={onError} /></div>
-        <div><DatePick c={c} value={c.dueDate} disabled={!editable} onChange={(dueDate) => set({ dueDate })} /></div>
-        <div className="min-w-0"><Origin c={c} /></div>
-      </div>
+      {canSteps && (
+        <div className="fold" data-open={open ? "1" : "0"}>
+          <div>
+            {open && (
+              <div className="border-t border-dashed border-slate-100 bg-slate-50/50 py-1.5 pl-[2.35rem] pr-4 md:max-w-[min(100%,46rem)]">
+                <StepList c={c} onError={onError} dense autoFocus={steps.length === 0} />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </li>
   );
 }
