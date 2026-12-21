@@ -1,8 +1,8 @@
 import clsx from "clsx";
 
 /**
- * Logo oficial metis (paquete v2.1, dic-2026): ícono con degradado corregido + «metis»
- * en minúsculas sin acento, DM Sans SemiBold convertido a trazos. Archivos en /public/brand.
+ * Logo oficial metis (paquete v3, dic-2026, versión B2 aprobada): ícono con degradado + «metis»
+ * en minúsculas sin acento, dibujado sobre DM Sans SemiBold (t e i ajustadas), en trazos. Archivos en /public/brand.
  *
  * variant:
  *  - "default"  → logo horizontal a color, wordmark tinta. Fondos claros.
@@ -13,7 +13,7 @@ import clsx from "clsx";
  *  - "icon"     → sólo el símbolo (chevrón) a color. Avatares, sidebar colapsado.
  *  - "icon-light" / "icon-black" → símbolo blanco / negro.
  *
- * Relación de aspecto: horizontal 626×196 (3.19:1) · apilado 382×342 · ícono 1:1.
+ * Relación de aspecto: horizontal 592×196 (3.02:1) · apilado 351×335 · ícono 1:1.
  * Regla de marca: mínimo 90 px de ancho en pantalla; no distorsionar ni recolorear.
  */
 export type LogoVariant = "default" | "light" | "mono" | "black" | "stacked" | "icon" | "icon-light" | "icon-black";
@@ -30,8 +30,8 @@ const SRC: Record<LogoVariant, string> = {
 };
 
 const RATIO: Record<LogoVariant, number> = {
-  default: 626 / 196, light: 626 / 196, mono: 626 / 196, black: 626 / 196,
-  stacked: 382 / 342, icon: 1, "icon-light": 1, "icon-black": 1,
+  default: 592 / 196, light: 592 / 196, mono: 592 / 196, black: 592 / 196,
+  stacked: 351 / 335, icon: 1, "icon-light": 1, "icon-black": 1,
 };
 
 export function Logo({
