@@ -1,8 +1,8 @@
 "use client";
 /**
- * Ejecución · todo en una sola página. Arriba la próxima sesión y, a su lado, «Lo que sigue»: lo
- * pendiente y las siguientes sesiones. Esa tarjeta se abre en grande con la agenda (lista o
- * calendario), qué preparar, el historial y los tipos de sesión. Abajo, el tablero de compromisos.
+ * Ejecución · sesiones. Arriba la próxima sesión y, a su lado, «Lo que sigue»: lo pendiente y las
+ * siguientes sesiones (se abre en grande con la agenda, el historial y los tipos de sesión). Abajo,
+ * el calendario del mes y cómo prepararse para la sesión elegida. Los compromisos tienen su pestaña.
  */
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { NewSessionDialog } from "@/components/sessions/NewSessionDialog";
 import { KindCards, NextSessionCard } from "@/components/sessions/SessionsHero";
 import { AgendaCard, SessionCalendar, type AgendaLine } from "@/components/sessions/SessionsAgenda";
 import { AgendaRow, HistoryRow, KindBadge } from "@/components/sessions/agendaParts";
-import { CommitmentsBoard } from "@/components/commitments/CommitmentsBoard";
+import { PrepPanel, prepTodos } from "@/components/sessions/PrepPanel";
 import { EmptyState } from "@/components/ui/feedback";
 import { Pct } from "@/components/sessions/parts";
 import type { Session, SessionKind, User } from "@/lib/domain/types";
@@ -43,6 +43,7 @@ export default function SesionesPage() {
   const [allHistory, setAllHistory] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [agendaView, setAgendaView] = useState<"list" | "calendar">("list");
+  const [picked, setPicked] = useState<string | null>(null);
   const cardEl = useRef<HTMLButtonElement | null>(null);
   const originOf = useCallback(() => cardEl.current?.getBoundingClientRect(), []);
   const closeAgenda = useCallback(() => setExpanded(false), []);
@@ -145,9 +146,21 @@ export default function SesionesPage() {
         </div>
       )}
 
-      <section id="compromisos" aria-label="Compromisos" className="scroll-mt-24">
-        <CommitmentsBoard />
-      </section>
+      {(isLeader || hasBoss) && (() => {
+        const chosen = (picked && calendarSessions.find((x) => x.id === picked)) || prep || next;
+        const lock = chosen ? sessionLock(chosen, s.sessions, now) : undefined;
+        const rvName = chosen?.kind === "rv" && chosen.leaderId === me.id ? s.userOf(chosen.participantId ?? "").name.split(" ")[0] : undefined;
+        const owners = chosen?.kind === "rv" ? new Set([chosen.participantId ?? "", chosen.leaderId].filter(Boolean)) : ids;
+        return (
+          <section aria-label="Calendario de sesiones" className="grid gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+            <SessionCalendar sessions={calendarSessions} titleOf={titleOf} badge={(k) => <KindBadge kind={k} />} isLocked={(x) => isLocked(x, s.sessions, now)}
+              selected={chosen?.id ?? null} onPick={(x) => setPicked(x.id)}
+              title={<h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Calendario</h2>} />
+            <PrepPanel x={chosen} title={chosen ? titleOf(chosen) : ""} lead={tab === "mine"} lockReason={lock?.locked ? lock.reason : undefined}
+              todos={chosen ? prepTodos(chosen, s.commitments, owners, rvName) : []} />
+          </section>
+        );
+      })()}
 
       {expanded && (
         <ExpandFrame origin={originOf} onClosed={closeAgenda} label="Agenda de sesiones">

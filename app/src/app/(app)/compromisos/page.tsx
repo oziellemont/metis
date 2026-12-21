@@ -1,6 +1,10 @@
-import { redirect } from "next/navigation";
+"use client";
+/**
+ * Compromisos · pestaña propia dentro de Ejecución: el tablero de seguimiento con subcompromisos
+ * y barra de avance. Las sesiones (próxima, agenda y calendario) viven en /sesiones.
+ */
+import { CommitmentsBoard } from "@/components/commitments/CommitmentsBoard";
 
-/** Compromisos ahora vive dentro de Ejecución, debajo de la agenda de sesiones. */
 export default function CompromisosPage() {
-  redirect("/sesiones#compromisos");
+  return <CommitmentsBoard />;
 }

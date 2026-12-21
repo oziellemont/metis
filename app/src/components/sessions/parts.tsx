@@ -13,6 +13,7 @@ import { esOptions } from "@/components/ui/esOptions";
 import { burst } from "@/components/ui/feedback";
 import type { Commitment, User } from "@/lib/domain/types";
 import { commitmentState, defaultDue, dueLabel, withStatus, type CommitmentState } from "@/lib/sessions/logic";
+import { STEP_MAX, cleanStepTitle } from "@/lib/sessions/steps";
 
 export const STATE_UI: Record<CommitmentState, { label: string; tone: string; dark: string }> = {
   open: { label: "Abierto", tone: "bg-slate-100 text-slate-600", dark: "bg-white/10 text-white/80" },
@@ -115,8 +116,10 @@ export function CommitmentRow({ c, showOwner = true, dark = false, compact = fal
  * Captura rápida: «Qué · Quién · Para cuándo». Enter guarda y deja el cursor listo para el siguiente.
  * En modo apoyo se elige a quién se le pide y quién lo pide.
  */
-export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, approved, dark = false, onAdded, autoFocus = false }: {
+export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, approved, dark = false, onAdded, autoFocus = false, withSteps = false }: {
   people: User[]; defaultOwnerId?: string; defaultEsId?: string; sessionId?: string | null; approved: boolean; dark?: boolean; onAdded?: (c: Commitment) => void; autoFocus?: boolean;
+  /** Permite dividirlo en subcompromisos antes de agregarlo (tablero de Compromisos, migración 0039). */
+  withSteps?: boolean;
 }) {
   const s = useMetis();
   const [kind, setKind] = useState<Commitment["kind"]>("commitment");
@@ -126,7 +129,10 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
   const [due, setDue] = useState(defaultDue(new Date()));
   const [esId, setEsId] = useState(defaultEsId ?? "");
   const [showKpi, setShowKpi] = useState(false);
+  const [steps, setSteps] = useState<string[]>([]);
+  const [stepDraft, setStepDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const stepsOn = withSteps && !!s.tenant.features?.commitmentSteps;
 
   useEffect(() => {
     if (defaultOwnerId) { setOwnerId(defaultOwnerId); setRequestedBy(defaultOwnerId); }
@@ -144,6 +150,12 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
       dueDate: due || null, status: "open", elementScopeId: esId || null, approved, createdBy: s.currentUserId, createdAt: new Date().toISOString(),
     };
     s.upsertCommitment(c);
+    if (stepsOn) {
+      const pending = [...steps, stepDraft].map(cleanStepTitle).filter(Boolean).slice(0, STEP_MAX);
+      const at = new Date().toISOString();
+      pending.forEach((t, i) => s.upsertStep({ id: newId(), commitmentId: c.id, title: t, done: false, doneAt: null, sortOrder: i, createdBy: s.currentUserId, createdAt: at }));
+      setSteps([]); setStepDraft("");
+    }
     onAdded?.(c);
     setTitle(""); setEsId(defaultEsId ?? ""); setShowKpi(false);
     input.current?.focus();
@@ -189,6 +201,33 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
           </div>
         </div>
       </form>
+      {stepsOn && (
+        <div className="mt-3 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-100">
+          <div className="mb-1 flex items-baseline justify-between gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Subcompromisos</span>
+            <span className="text-[11px] text-slate-400">Opcional · llenan la barra de avance</span>
+          </div>
+          {steps.length > 0 && (
+            <ul className="mb-0.5">
+              {steps.map((t, i) => (
+                <li key={i} className="group/sd flex items-center gap-2.5 py-1 text-[13px] text-ink">
+                  <span className="h-4 w-4 shrink-0 rounded-[5px] border-[1.5px] border-slate-300" />
+                  <span className="min-w-0 flex-1">{t}</span>
+                  <button type="button" aria-label={`Quitar: ${t}`} onClick={() => setSteps((a) => a.filter((_, j) => j !== i))} className="text-slate-300 hover:text-coral"><X size={13} /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {steps.length < STEP_MAX && (
+            <form onSubmit={(e) => { e.preventDefault(); const t = cleanStepTitle(stepDraft); if (t) { setSteps((a) => [...a, t]); setStepDraft(""); } }} className="flex items-center gap-2.5 py-1">
+              <Plus size={14} className="shrink-0 text-slate-400" />
+              <input value={stepDraft} onChange={(e) => setStepDraft(e.target.value)} maxLength={200} aria-label="Nuevo subcompromiso"
+                placeholder={steps.length ? "Otro subcompromiso · Enter" : "Divídelo en pasos · Enter para agregar cada uno"}
+                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-slate-400" />
+            </form>
+          )}
+        </div>
+      )}
       <div className="mt-2">
         {!showKpi ? (
           kpis.length > 0 && <button type="button" onClick={() => setShowKpi(true)} className={clsx("inline-flex items-center gap-1 text-xs", dark ? "text-white/50 hover:text-white" : "text-slate-400 hover:text-indigo")}><Target size={12} /> Ligar a un indicador (opcional)</button>

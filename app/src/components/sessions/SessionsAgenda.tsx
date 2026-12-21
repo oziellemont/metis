@@ -72,8 +72,10 @@ const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", 
 const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 /** Calendario del mes con las sesiones en su día. */
-export function SessionCalendar({ sessions, titleOf, badge, isLocked }: {
+export function SessionCalendar({ sessions, titleOf, badge, isLocked, selected, onPick, title }: {
   sessions: Session[]; titleOf: (x: Session) => string; badge: (k: SessionKind) => ReactNode; isLocked: (x: Session) => boolean;
+  /** Con `onPick`, tocar una sesión la selecciona (p. ej. para ver cómo prepararse) en lugar de abrirla. */
+  selected?: string | null; onPick?: (x: Session) => void; title?: ReactNode;
 }) {
   const today = new Date();
   const first = sessions.find((x) => x.scheduledAt >= today.toISOString());
@@ -90,7 +92,10 @@ export function SessionCalendar({ sessions, titleOf, badge, isLocked }: {
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
-        <div className="text-[15px] font-semibold text-ink">{MONTHS[ym.m]} <span className="font-light text-slate-400">{ym.y}</span></div>
+        <div className="flex items-baseline gap-3">
+          {title}
+          <div className="text-[15px] font-semibold text-ink">{MONTHS[ym.m]} <span className="font-light text-slate-400">{ym.y}</span></div>
+        </div>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => move(-1)} aria-label="Mes anterior" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><ChevronLeft size={16} /></button>
           <button type="button" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })} className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100">Hoy</button>
@@ -124,6 +129,15 @@ export function SessionCalendar({ sessions, titleOf, badge, isLocked }: {
                           </>
                         );
                         const cls = "flex items-center gap-1 rounded-lg bg-white px-1 py-0.5 ring-1 ring-slate-200/80";
+                        if (onPick) {
+                          const on = selected === x.id;
+                          return (
+                            <button key={x.id} type="button" onClick={() => onPick(x)} aria-pressed={on} title={cadenceOf(x.kind).long}
+                              className={clsx(cls, "w-full text-left transition", on ? "!ring-2 !ring-indigo/60" : "hover:ring-indigo/40", (isLocked(x) || x.status === "closed") && !on && "opacity-70")}>
+                              {body}
+                            </button>
+                          );
+                        }
                         return isLocked(x) || x.status === "closed"
                           ? <div key={x.id} className={clsx(cls, "opacity-70")} title={cadenceOf(x.kind).long}>{body}</div>
                           : <Link key={x.id} href={`/sesiones/${x.id}`} className={clsx(cls, "hover:ring-indigo/40")} title={cadenceOf(x.kind).long}>{body}</Link>;

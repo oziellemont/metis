@@ -14,6 +14,7 @@ import type { Commitment, CommitmentEvent } from "@/lib/domain/types";
 import { validLink, type BoardStatus } from "@/lib/sessions/board";
 import { sessionTitle } from "@/lib/sessions/logic";
 import { BOARD_STATUS_UI, DatePick, PersonPicker, StatusPicker, StrategicPicker, useBoard, useStrategic } from "./ui";
+import { ProgressBar, StepList, useSteps } from "./Steps";
 
 const FIELD_LABEL: Record<string, string> = {
   title: "el título", status: "el estado", progress: "el avance", ownerId: "el responsable", requestedBy: "quién lo pide",
@@ -31,6 +32,7 @@ export function DetailPanel({ id, onClose, onError }: { id: string; onClose: () 
   const { can, save } = useBoard();
   const c = s.commitments.find((x) => x.id === id);
   const [tab, setTab] = useState<"comments" | "history">("comments");
+  const st = useSteps();
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -90,6 +92,22 @@ export function DetailPanel({ id, onClose, onError }: { id: string; onClose: () 
               <dd className="min-w-0"><StrategicPicker value={c.elementScopeId} disabled={!editable} ownerId={c.ownerId} onChange={(elementScopeId) => set({ elementScopeId })} /></dd>
             </dl>
             <StrategicContext esId={c.elementScopeId} />
+
+            <section aria-label="Subcompromisos" className="mt-6 border-t border-slate-100 pt-4">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Subcompromisos</h3>
+                {st.progress(c).fromSteps && <span className="text-xs tabular-nums text-slate-500">{st.progress(c).done} de {st.progress(c).total}</span>}
+              </div>
+              <ProgressBar p={st.progress(c)} className="mb-2" />
+              {st.enabled ? (
+                <>
+                  <div className="-mx-1.5"><StepList c={c} onError={onError} /></div>
+                  {!st.of(c.id).length && c.status === "open" && <p className="mt-1 text-xs text-slate-400">Sin subcompromisos, la barra se llena cuando el compromiso se marca como cumplido.</p>}
+                </>
+              ) : (
+                <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-500">Los subcompromisos se activan cuando el administrador aplique la actualización de la base de datos.</p>
+              )}
+            </section>
             {!editable && <p className="mt-3 text-xs text-slate-400">Solo lo pueden editar el responsable, quien lo pidió o creó, su jefe, el líder de la sesión o un administrador.</p>}
 
             <div className="mt-6 border-t border-slate-100 pt-4">

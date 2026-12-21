@@ -170,7 +170,7 @@ export function PendingCard({ sessions, commitments, today, badge }: {
           })}
         </ul>
       )}
-      <Link href="/sesiones#compromisos" className="flex items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-xs text-slate-500 transition-colors hover:bg-slate-50 hover:text-ink">
+      <Link href="/compromisos" className="flex items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-xs text-slate-500 transition-colors hover:bg-slate-50 hover:text-ink">
         {rest > 0 ? `Ver ${rest} más en compromisos` : "Ir a compromisos"} <ArrowRight size={12} />
       </Link>
     </section>

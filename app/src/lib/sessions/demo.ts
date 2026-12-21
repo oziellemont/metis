@@ -2,7 +2,7 @@
  * Sesiones y compromisos de ejemplo (Grupo Andes) · relativos a la fecha de hoy para que la demo
  * siempre se vea «viva»: hubo WTW el lunes, hay pendientes vencidos y la próxima WTW es el lunes que viene.
  */
-import type { Commitment, CommitmentEvent, Session } from "../domain/types";
+import type { Commitment, CommitmentEvent, CommitmentStep, Session } from "../domain/types";
 import { isoDate, mondayOf, suggestDate } from "./logic";
 import { qsrPeriod, suggestCadenceDate } from "./cadence";
 
@@ -116,5 +116,28 @@ export function demoCommitmentEvents(now: Date = new Date()): CommitmentEvent[] 
     { id: "ce-6", commitmentId: "cm-5", actorId: "u-km", kind: "comment", body: "Sin acceso al reporte de nómina desde el cambio de sistema. Ya levanté ticket con TI.", createdAt: t(-1, 11) },
     { id: "ce-7", commitmentId: "cm-4", actorId: "u-dp", kind: "change", field: "status", oldValue: "open", newValue: "missed", createdAt: t(-3, 18) },
     { id: "ce-8", commitmentId: "cm-11", actorId: "u-js", kind: "change", field: "dueDate", oldValue: d(2), newValue: d(4), createdAt: t(0, 13) },
+  ];
+}
+
+/** Subcompromisos de ejemplo (migración 0039): llenan la barra de avance de su compromiso. */
+export function demoCommitmentSteps(now: Date = new Date()): CommitmentStep[] {
+  const M = mondayOf(now);
+  const t = (days: number, hour = 12) => at(M, days, hour).toISOString();
+  const s = (id: string, commitmentId: string, sortOrder: number, title: string, doneDay: number | null, by = "u-mt"): CommitmentStep => ({
+    id, commitmentId, title, sortOrder, done: doneDay !== null, doneAt: doneDay !== null ? t(doneDay, 11) : null, createdBy: by, createdAt: t(0, 10),
+  });
+  return [
+    s("cs-1", "cm-6", 0, "Pedir dos cotizaciones de renta", 0, "u-dp"),
+    s("cs-2", "cm-6", 1, "Comparar precio y fecha de entrega", 1, "u-dp"),
+    s("cs-3", "cm-6", 2, "Obtener autorización de Compras", null, "u-dp"),
+    s("cs-4", "cm-6", 3, "Confirmar llegada de las unidades a Saltillo", null, "u-dp"),
+    s("cs-5", "cm-11", 0, "Diagnóstico de causas por cliente", 1),
+    s("cs-6", "cm-11", 1, "Acciones y responsables por semana", null),
+    s("cs-7", "cm-11", 2, "Enviar a Dirección", null),
+    s("cs-8", "cm-8", 0, "Reunir datos de permanencia del trimestre", 1, "u-km"),
+    s("cs-9", "cm-8", 1, "Armar la presentación", 2, "u-km"),
+    s("cs-10", "cm-8", 2, "Agendar espacio con Dirección", null, "u-km"),
+    s("cs-11", "cm-15", 0, "Bajar horas extra reales de nómina", null),
+    s("cs-12", "cm-15", 1, "Comparar contra presupuesto por centro", null),
   ];
 }
