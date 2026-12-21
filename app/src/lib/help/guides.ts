@@ -58,7 +58,7 @@ export const GUIDES: Record<string, Guide> = {
   },
   "/sesiones": {
     title: "Ejecución",
-    purpose: "El ritmo de gestión: la próxima sesión, lo que sigue en la agenda y el calendario con qué preparar. Los compromisos tienen su propia pestaña.",
+    purpose: "El ritmo de gestión: la próxima sesión, lo que sigue en la agenda y el calendario con qué preparar. Los compromisos tienen su propia sección en el menú.",
     steps: [
       "Arriba, en grande, la próxima sesión. A su lado, «Lo que sigue»: primero lo pendiente (sesiones por cerrar o aprobar) y después las siguientes sesiones.",
       "Toca «Lo que sigue» para abrir la agenda completa: en lista o en calendario, qué preparar para la siguiente sesión, el historial y los tipos de sesión. «Generar calendario» agenda las próximas 12 semanas de una vez.",

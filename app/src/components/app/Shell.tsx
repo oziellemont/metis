@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
-  Home, CalendarClock, Gauge, RotateCcw, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, Settings,
+  Home, CalendarClock, Gauge, ListChecks, RotateCcw, AlertTriangle, X, Loader2, Shield, GraduationCap, Lock, Menu, Settings,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { StrategyMapIcon } from "@/components/ui/StrategyMapIcon";
@@ -22,7 +22,7 @@ import { CrossIcon, SelectMenu, useRubberBand } from "@/components/ui/motion";
 
 /** Ícono de cada sección de la barra superior. */
 const ICON: Record<SectionKey, React.ElementType> = {
-  inicio: Home, estrategia: StrategyMapIcon, desempeno: Gauge, ejecucion: CalendarClock, config: Settings,
+  inicio: Home, estrategia: StrategyMapIcon, desempeno: Gauge, ejecucion: CalendarClock, compromisos: ListChecks, config: Settings,
 };
 
 export function Shell({ children }: { children: React.ReactNode }) {

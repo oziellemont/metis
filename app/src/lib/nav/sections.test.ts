@@ -29,7 +29,7 @@ describe("navegación por secciones", () => {
 
   it("un colaborador sin equipo no ve Mi equipo ni Configuración", () => {
     const secs = visibleSections({ canConfig: false, hasTeam: false, cadence: true });
-    expect(secs.map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion"]);
+    expect(secs.map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "compromisos"]);
     expect(secs.find((s) => s.key === "desempeno")!.tabs.map((t) => t.href)).toEqual(["/scorecard", "/carga", "/reportes"]);
   });
 
@@ -38,12 +38,14 @@ describe("navegación por secciones", () => {
       visibleSections({ ...o, cadence: false }).find((s) => s.key === "desempeno")!.tabs.map((t) => t.href);
     expect(desempeno({ canConfig: false, hasTeam: true })).toEqual(["/scorecard", "/equipo", "/carga", "/reportes"]);
     expect(desempeno({ canConfig: true, hasTeam: false })).not.toContain("/equipo");
-    expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "config"]);
+    expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "compromisos", "config"]);
   });
 
   it("Ejecución es una sola página (sesiones y compromisos juntos); Proyectos vive en Estrategia junto a Indicadores", () => {
     const tabs = (k: string) => visibleSections({ canConfig: true, hasTeam: true, cadence: true }).find((s) => s.key === k)!.tabs.map((t) => t.href);
-    expect(tabs("ejecucion")).toEqual(["/sesiones", "/compromisos"]);
+    expect(tabs("ejecucion")).toEqual(["/sesiones"]);
+    expect(tabs("compromisos")).toEqual(["/compromisos"]);
+    expect(sectionOf("/compromisos")?.key).toBe("compromisos");
     expect(tabs("estrategia")).toEqual(["/config/estrategia", "/mapa", "/indicadores", "/proyectos"]);
   });
 
