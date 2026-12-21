@@ -66,7 +66,7 @@ function Carga() {
   const pct = has ? Math.round((val / 95) * 100) : null;
   const tone = pct === null ? "bg-slate-300" : pct >= 100 ? "bg-sob" : "bg-min";
   return (
-    <Frame title="Carga mensual" icon={Upload}>
+    <Frame title="Actualizar dato" icon={Upload}>
       <div className="rounded-xl bg-white border border-slate-100 p-3">
         <div className="flex items-center justify-between text-[11px]"><span className="font-semibold text-ink">OTIF · Región Norte</span><span className="chip bg-indigo-soft text-indigo !text-[10px]">Owner: tú</span></div>
         <div className="mt-2 flex items-center gap-2">
@@ -207,7 +207,7 @@ function Ayuda() {
   const [open, setOpen] = useState(false);
   const [faq, setFaq] = useState(false);
   return (
-    <Frame title="Carga mensual" icon={Upload}>
+    <Frame title="Actualizar dato" icon={Upload}>
       <div className="relative min-h-[244px]">
         <div className={clsx("space-y-2 transition-opacity", open && "opacity-40")}>
           <div className="h-3 w-32 rounded bg-slate-200" />
@@ -222,7 +222,7 @@ function Ayuda() {
           <div className="help-in absolute bottom-12 right-0 w-[230px] overflow-hidden rounded-xl border border-slate-100 bg-white shadow-[0_16px_40px_-16px_rgba(23,26,58,0.45)]">
             <div className="bg-gradient-to-br from-[#141735] via-[#1E1A5E] to-[#2B1F8A] px-3 py-2.5 text-white">
               <div className="text-[8px] font-semibold uppercase tracking-[0.14em] text-mint">Tu guía · estás en</div>
-              <div className="text-[12px] font-semibold">Carga mensual</div>
+              <div className="text-[12px] font-semibold">Mi Scorecard</div>
               <div className="text-[10px] text-white/70 leading-snug">Captura el resultado de los indicadores donde eres Owner.</div>
             </div>
             <div className="px-3 py-2">

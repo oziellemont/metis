@@ -117,7 +117,7 @@ export default function Notificaciones() {
             <ol className="text-xs text-slate-500 space-y-1.5 list-decimal pl-4 mt-2">
               <li>Todos los días a la hora configurada, mêtis revisa cada empresa.</li>
               <li>Si hoy es uno de los días elegidos, busca qué Owners tienen indicadores sin dato.</li>
-              <li>Envía un correo por persona con la lista y un botón directo a <strong>Carga mensual</strong>.</li>
+              <li>Envía un correo por persona con la lista y un botón directo a <strong>Mi Scorecard</strong>, donde actualiza sus datos.</li>
               <li>Si activaste el resumen, cada jefe recibe los pendientes de su equipo.</li>
               <li>Queda registro de cada envío (fecha, destinatario, estado).</li>
             </ol>

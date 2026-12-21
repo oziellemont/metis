@@ -119,7 +119,7 @@ export function buildReminders(input: {
 function render(m: Omit<ReminderMessage, "subject" | "html" | "text"> & { tenantName: string; appUrl: string; phase: "preaviso" | "cierre" }): ReminderMessage {
   const mes = `${MONTHS_ES[m.period.month - 1]} ${m.period.year}`;
   const first = m.to.name.split(" ")[0];
-  const link = `${m.appUrl.replace(/\/$/, "")}/carga`;
+  const link = `${m.appUrl.replace(/\/$/, "")}/scorecard`;
   const base = m.appUrl.replace(/\/$/, "");
   // Logo horizontal a color (PNG: los clientes de correo no renderizan SVG). 2000px de ancho → se muestra a 120px para retina.
   const brand = `<div style="font-family:Poppins,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#171A3A"><a href="${base}" style="display:inline-block;margin-bottom:20px"><img src="${base}/brand/logo-horizontal-2000.png" width="120" height="35" alt="mêtis" style="display:block;border:0;height:35px;width:120px"></a>`;
@@ -149,6 +149,6 @@ ${btn("Cargar mis resultados")}${footer}`;
 <ul style="padding-left:18px">${list}</ul>
 <p>Un recordatorio tuyo en la WTW suele bastar. Si alguien ya no es dueño de ese indicador, cámbialo en Alcances.</p>
 ${btn("Ver a mi equipo")}${footer}`;
-  const text = `Hola ${first},\n\nResumen de tu equipo para el cierre de ${mes}:\n${m.team!.map((t) => `- ${t.name}: ${t.pending.length} pendiente(s) (${t.pending.map((p) => p.elementName).join(", ")})`).join("\n")}\n\n${link.replace("/carga", "/equipo")}\n\n${m.tenantName} · mêtis`;
+  const text = `Hola ${first},\n\nResumen de tu equipo para el cierre de ${mes}:\n${m.team!.map((t) => `- ${t.name}: ${t.pending.length} pendiente(s) (${t.pending.map((p) => p.elementName).join(", ")})`).join("\n")}\n\n${link.replace("/scorecard", "/equipo")}\n\n${m.tenantName} · mêtis`;
   return { ...m, subject, html, text };
 }

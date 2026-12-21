@@ -54,7 +54,7 @@ export default function Inicio() {
         <p className="mt-2 text-[15px] text-white/75">{me.title}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           {pending.length > 0 ? (
-            <Link href="/carga" className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-[15px] font-medium hover:bg-indigo-soft transition-colors">Cargar mis datos del mes <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
+            <Link href="/scorecard" className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-[15px] font-medium hover:bg-indigo-soft transition-colors">Cargar mis datos del mes <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
           ) : (
             <Link href="/scorecard" className="group inline-flex items-center gap-2 rounded-full bg-white text-ink px-6 py-3 text-[15px] font-medium hover:bg-indigo-soft transition-colors">Ver mi scorecard <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
           )}
@@ -109,7 +109,7 @@ export default function Inicio() {
                 const sc_ = s.scopeOf(es.scopeId);
                 return (
                   <li key={es.id}>
-                    <Link href="/carga" className="flex items-center gap-2 rounded-xl bg-coral-soft/60 px-3 py-2 hover:bg-coral-soft">
+                    <Link href="/scorecard" className="flex items-center gap-2 rounded-xl bg-coral-soft/60 px-3 py-2 hover:bg-coral-soft">
                       <Upload size={14} className="text-coral" /><span className="flex-1 truncate">Cargar {el.name} · {sc_.name}</span>
                     </Link>
                   </li>
