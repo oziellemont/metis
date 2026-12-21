@@ -23,7 +23,7 @@ import { BoardCalendar, BoardKanban } from "./BoardViews";
 import { DetailPanel } from "./DetailPanel";
 import { BOARD_STATUS_UI, useStatuses } from "./ui";
 import { useSteps } from "./Steps";
-import { groupSteps, overallProgress } from "@/lib/sessions/steps";
+import { commitmentsWithStepOwners, groupSteps, overallProgress } from "@/lib/sessions/steps";
 
 type View = "table" | "kanban" | "calendar";
 
@@ -60,8 +60,11 @@ export function CommitmentsBoard() {
   const nameOf = useCallback((id: string | null | undefined) => (id ? s.userOf(id).name : ""), [s]);
 
   // base de la vista (persona + tipo) para las tarjetas; encima van búsqueda y estado
-  const base = useMemo(() => filterBoard(s.commitments, { people, type }, nameOf), [s.commitments, people, type, nameOf]);
-  const list = useMemo(() => filterBoard(s.commitments, { people, type, query, status, sort }, nameOf), [s.commitments, people, type, query, status, sort, nameOf]);
+  const stepsOn = !!s.tenant.features?.stepDetails;
+  const allStepsRaw = s.commitmentSteps;
+  const viaSteps = useMemo(() => (stepsOn ? commitmentsWithStepOwners(allStepsRaw ?? [], people) : undefined), [stepsOn, allStepsRaw, people]);
+  const base = useMemo(() => filterBoard(s.commitments, { people, type, viaSteps }, nameOf), [s.commitments, people, type, viaSteps, nameOf]);
+  const list = useMemo(() => filterBoard(s.commitments, { people, type, viaSteps, query, status, sort }, nameOf), [s.commitments, people, type, viaSteps, query, status, sort, nameOf]);
   const visibleGroups = FOCUS_GROUPS[focus];
   const focused = useMemo(() => list.filter((c) => visibleGroups.includes(groupOf(c, today))), [list, visibleGroups, today]);
   const groups = useMemo(() => groupBoard(list, today), [list, today]);

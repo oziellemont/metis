@@ -187,7 +187,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean; stepDetails?: boolean };
 }
 
 export interface RvSettings {
@@ -360,4 +360,10 @@ export interface CommitmentStep {
   sortOrder: number;
   createdBy?: string | null;
   createdAt: string;
+  /** Migración 0040: responsable (por omisión, el del compromiso), fecha límite, avance y nota. */
+  ownerId?: string | null;
+  dueDate?: string | null;
+  /** Avance mientras no está hecho (vacío = Abierto). «Cumplido» es done = true. */
+  progress?: "in_progress" | "blocked" | "cancelled" | null;
+  note?: string | null;
 }

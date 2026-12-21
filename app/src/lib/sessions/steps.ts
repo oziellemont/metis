@@ -33,7 +33,9 @@ export function groupSteps(steps: CommitmentStep[]): Map<string, CommitmentStep[
   return m;
 }
 
-export function progressOf(c: Pick<Commitment, "status">, steps: CommitmentStep[]): Progress {
+export function progressOf(c: Pick<Commitment, "status">, all: CommitmentStep[]): Progress {
+  // los pasos cancelados no cuentan para el avance
+  const steps = all.filter((x) => x.done || x.progress !== "cancelled");
   const total = steps.length;
   const done = steps.filter((x) => x.done).length;
   if (c.status === "done") return { pct: 100, done, total, fromSteps: total > 0 };
@@ -60,16 +62,68 @@ export function cleanStepTitle(t: string): string {
 }
 
 export function toggleStep(x: CommitmentStep, now = new Date()): CommitmentStep {
-  return x.done ? { ...x, done: false, doneAt: null } : { ...x, done: true, doneAt: now.toISOString() };
+  return x.done ? { ...x, done: false, doneAt: null } : { ...x, done: true, doneAt: now.toISOString(), progress: null };
 }
 
 /** Todos los pasos hechos y el compromiso sigue abierto: sugerir cerrarlo. */
 export function readyToClose(c: Pick<Commitment, "status">, steps: CommitmentStep[]): boolean {
-  return c.status === "open" && steps.length > 0 && steps.every((x) => x.done);
+  const live = steps.filter((x) => x.done || x.progress !== "cancelled");
+  return c.status === "open" && live.length > 0 && live.every((x) => x.done);
 }
 
 export type ProgressTone = "done" | "moving" | "idle";
 export function progressTone(p: Progress): ProgressTone {
   if (p.pct >= 100) return "done";
   return p.pct > 0 ? "moving" : "idle";
+}
+
+// ------------------------------------------------- responsable, fecha y estado (0040) ---
+export type StepStatus = "open" | "in_progress" | "blocked" | "done" | "cancelled";
+export const STEP_STATUSES: StepStatus[] = ["open", "in_progress", "blocked", "done", "cancelled"];
+
+export function stepStatus(x: Pick<CommitmentStep, "done" | "progress">): StepStatus {
+  if (x.done) return "done";
+  return x.progress ?? "open";
+}
+
+/** Aplica un estado: «Cumplido» marca hecho con fecha; los demás lo dejan sin hacer. */
+export function applyStepStatus(x: CommitmentStep, st: StepStatus, now = new Date()): CommitmentStep {
+  if (st === "done") return x.done ? { ...x, progress: null } : { ...x, done: true, doneAt: now.toISOString(), progress: null };
+  return { ...x, done: false, doneAt: null, progress: st === "open" ? null : st };
+}
+
+/** Responsable efectivo: el del paso o, si no tiene, el del compromiso. */
+export function stepOwner(x: Pick<CommitmentStep, "ownerId">, c: Pick<Commitment, "ownerId">): string {
+  return x.ownerId || c.ownerId;
+}
+
+/** Vencido = sin hacer, no cancelado y con fecha anterior a hoy. */
+export function stepLate(x: Pick<CommitmentStep, "done" | "progress" | "dueDate">, today: Date): boolean {
+  if (x.done || x.progress === "cancelled" || !x.dueDate) return false;
+  const [y, m, d] = x.dueDate.slice(0, 10).split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1).getTime() < new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+}
+
+/** La fecha de un paso no debería pasar la del compromiso: avisa (no bloquea). */
+export function stepAfterParent(x: Pick<CommitmentStep, "dueDate">, c: Pick<Commitment, "dueDate">): boolean {
+  return !!x.dueDate && !!c.dueDate && x.dueDate.slice(0, 10) > c.dueDate.slice(0, 10);
+}
+
+/**
+ * Qué puede hacer alguien con un paso:
+ *  - "all": puede editar el compromiso (todo).
+ *  - "progress": es responsable del paso (marcarlo, estado y nota).
+ *  - "none": solo verlo.
+ */
+export type StepAccess = "all" | "progress" | "none";
+export function stepAccess(canParent: boolean, x: Pick<CommitmentStep, "ownerId">, meId: string): StepAccess {
+  if (canParent) return "all";
+  return meId && x.ownerId === meId ? "progress" : "none";
+}
+
+/** Ids de compromisos con algún paso a cargo de estas personas (para que lo vean en su tablero). */
+export function commitmentsWithStepOwners(steps: CommitmentStep[], people: Set<string>): Set<string> {
+  const out = new Set<string>();
+  for (const x of steps) if (x.ownerId && people.has(x.ownerId)) out.add(x.commitmentId);
+  return out;
 }

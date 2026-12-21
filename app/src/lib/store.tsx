@@ -32,7 +32,7 @@ const initial = (): Persisted => ({
   periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory, commitmentEvents: demoData.commitmentEvents, elementReviews: demoData.elementReviews,
   formulas: demoData.formulas, commitmentSteps: demoData.commitmentSteps,
 });
-const PERSIST_VERSION = 13;
+const PERSIST_VERSION = 14;
 
 /** Recalcula los indicadores calculados tras cualquier cambio (igual que los triggers de la base). */
 function settle(d: Persisted): Persisted {

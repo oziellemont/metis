@@ -129,10 +129,12 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
   const [due, setDue] = useState(defaultDue(new Date()));
   const [esId, setEsId] = useState(defaultEsId ?? "");
   const [showKpi, setShowKpi] = useState(false);
-  const [steps, setSteps] = useState<string[]>([]);
+  // subcompromisos en borrador: sin responsable o fecha propios toman los del compromiso
+  const [steps, setSteps] = useState<{ t: string; owner: string | null; due: string | null }[]>([]);
   const [stepDraft, setStepDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const stepsOn = withSteps && !!s.tenant.features?.commitmentSteps;
+  const stepDetails = stepsOn && !!s.tenant.features?.stepDetails;
 
   useEffect(() => {
     if (defaultOwnerId) { setOwnerId(defaultOwnerId); setRequestedBy(defaultOwnerId); }
@@ -151,9 +153,12 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
     };
     s.upsertCommitment(c);
     if (stepsOn) {
-      const pending = [...steps, stepDraft].map(cleanStepTitle).filter(Boolean).slice(0, STEP_MAX);
+      const pending = [...steps, { t: stepDraft, owner: null, due: null }].map((x) => ({ ...x, t: cleanStepTitle(x.t) })).filter((x) => x.t).slice(0, STEP_MAX);
       const at = new Date().toISOString();
-      pending.forEach((t, i) => s.upsertStep({ id: newId(), commitmentId: c.id, title: t, done: false, doneAt: null, sortOrder: i, createdBy: s.currentUserId, createdAt: at }));
+      pending.forEach((x, i) => s.upsertStep({
+        id: newId(), commitmentId: c.id, title: x.t, done: false, doneAt: null, sortOrder: i, createdBy: s.currentUserId, createdAt: at,
+        ...(stepDetails ? { ownerId: x.owner ?? ownerId, dueDate: x.due ?? (due || null) } : {}),
+      }));
       setSteps([]); setStepDraft("");
     }
     onAdded?.(c);
@@ -205,21 +210,29 @@ export function QuickCapture({ people, defaultOwnerId, defaultEsId, sessionId, a
         <div className="mt-3 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-100">
           <div className="mb-1 flex items-baseline justify-between gap-2">
             <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">Subcompromisos</span>
-            <span className="text-[11px] text-slate-400">Opcional · llenan la barra de avance</span>
+            <span className="text-[11px] text-slate-400">{stepDetails ? "Opcional · cada uno con responsable y fecha" : "Opcional · llenan la barra de avance"}</span>
           </div>
           {steps.length > 0 && (
             <ul className="mb-0.5">
-              {steps.map((t, i) => (
-                <li key={i} className="group/sd flex items-center gap-2.5 py-1 text-[13px] text-ink">
+              {steps.map((x, i) => (
+                <li key={i} className="group/sd flex flex-wrap items-center gap-x-2.5 gap-y-1 py-1 text-[13px] text-ink">
                   <span className="h-4 w-4 shrink-0 rounded-[5px] border-[1.5px] border-slate-300" />
-                  <span className="min-w-0 flex-1">{t}</span>
-                  <button type="button" aria-label={`Quitar: ${t}`} onClick={() => setSteps((a) => a.filter((_, j) => j !== i))} className="text-slate-300 hover:text-coral"><X size={13} /></button>
+                  <span className="min-w-0 flex-1 basis-[10rem]">{x.t}</span>
+                  {stepDetails && (<>
+                    <div className="w-[9.5rem]"><Dropdown label="Responsable del subcompromiso" className="input w-full !py-1 text-xs" value={x.owner ?? ownerId}
+                      onChange={(v) => setSteps((a) => a.map((y, j) => (j === i ? { ...y, owner: v } : y)))}
+                      options={(kind === "support" ? s.users : people).map((u) => ({ value: u.id, label: u.name }))} /></div>
+                    <input type="date" value={x.due ?? due} max={due || undefined} aria-label="Fecha del subcompromiso"
+                      onChange={(e) => setSteps((a) => a.map((y, j) => (j === i ? { ...y, due: e.target.value || null } : y)))}
+                      className="input !w-auto !py-1 text-xs" />
+                  </>)}
+                  <button type="button" aria-label={`Quitar: ${x.t}`} onClick={() => setSteps((a) => a.filter((_, j) => j !== i))} className="text-slate-300 hover:text-coral"><X size={13} /></button>
                 </li>
               ))}
             </ul>
           )}
           {steps.length < STEP_MAX && (
-            <form onSubmit={(e) => { e.preventDefault(); const t = cleanStepTitle(stepDraft); if (t) { setSteps((a) => [...a, t]); setStepDraft(""); } }} className="flex items-center gap-2.5 py-1">
+            <form onSubmit={(e) => { e.preventDefault(); const t = cleanStepTitle(stepDraft); if (t) { setSteps((a) => [...a, { t, owner: null, due: null }]); setStepDraft(""); } }} className="flex items-center gap-2.5 py-1">
               <Plus size={14} className="shrink-0 text-slate-400" />
               <input value={stepDraft} onChange={(e) => setStepDraft(e.target.value)} maxLength={200} aria-label="Nuevo subcompromiso"
                 placeholder={steps.length ? "Otro subcompromiso · Enter" : "Divídelo en pasos · Enter para agregar cada uno"}

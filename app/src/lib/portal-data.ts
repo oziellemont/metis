@@ -102,9 +102,11 @@ export const toDb = {
   commitmentEvent: (T: string, e: CommitmentEvent) => ({
     id: e.id, tenant_id: T, commitment_id: e.commitmentId, actor_id: e.actorId ?? null, kind: e.kind, body: e.body ?? null, url: e.url ?? null,
   }),
-  commitmentStep: (T: string, x: CommitmentStep) => ({
+  /** `details` = la migración 0040 ya corrió (responsable, fecha, avance y nota). */
+  commitmentStep: (T: string, x: CommitmentStep, details = false) => ({
     id: x.id, tenant_id: T, commitment_id: x.commitmentId, title: x.title, done: x.done, done_at: x.done ? x.doneAt ?? new Date().toISOString() : null,
     sort_order: x.sortOrder, created_by: x.createdBy ?? null,
+    ...(details ? { owner_id: x.ownerId ?? null, due_date: x.dueDate || null, progress: x.done ? null : x.progress ?? null, note: x.note?.trim() ? x.note.trim().slice(0, 2000) : null } : {}),
   }),
   elementReview: (T: string, r: ElementReview) => ({
     id: r.id, tenant_id: T, session_id: r.sessionId, element_scope_id: r.elementScopeId, takeaways: r.takeaways, actions: r.actions,
@@ -155,7 +157,8 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   // ¿Y la 0029 (indicadores calculados)?
   // ¿Y la 0030 (llaves de la API de resultados)? Sólo se consulta si existe la tabla; la RLS deja ver sólo a admins.
   // ¿Y la 0039 (subcompromisos)?
-  const [pcR, rhR, ceR, erR, mfR, akR, csR] = await Promise.all([
+  // ¿Y la 0040 (subcompromisos con responsable, fecha, avance y nota)?
+  const [pcR, rhR, ceR, erR, mfR, akR, csR, sdR] = await Promise.all([
     q("period_closes").order("created_at"),
     q("result_history").order("changed_at", { ascending: false }).limit(2000),
     q("commitment_events").order("created_at", { ascending: false }).limit(5000),
@@ -163,6 +166,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     q("metric_formulas"),
     q("api_keys", "id").limit(1),
     q("commitment_steps").order("sort_order").limit(10000),
+    q("commitment_steps", "owner_id").limit(1),
   ]);
 
   const t = tenantR.data as Row;
@@ -173,7 +177,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error, stepDetails: !csR.error && !sdR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -232,6 +236,8 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     commitmentSteps: (csR.error ? [] : csR.data ?? []).map((x: Row): CommitmentStep => ({
       id: x.id, commitmentId: x.commitment_id, title: x.title ?? "", done: !!x.done, doneAt: x.done_at ?? null,
       sortOrder: Number(x.sort_order) || 0, createdBy: x.created_by ?? null, createdAt: x.created_at,
+      ownerId: x.owner_id ?? null, dueDate: x.due_date ?? null, note: x.note ?? null,
+      progress: !x.done && ["in_progress", "blocked", "cancelled"].includes(x.progress) ? x.progress : null,
     })),
     formulas: (mfR.error ? [] : mfR.data ?? []).map((f: Row): MetricFormula => ({
       id: f.id, elementId: f.element_id, op: (["sum", "avg", "diff", "ratio", "pct"].includes(f.op) ? f.op : "sum") as FormulaOp,
