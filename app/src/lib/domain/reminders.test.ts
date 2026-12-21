@@ -56,7 +56,7 @@ describe("pendingFor / buildReminders con datos de Grupo Andes", () => {
     // el jefe de Karla es Mariana
     expect(managers.map((m) => m.to.userId)).toContain("u-mt");
     expect(managers.find((m) => m.to.userId === "u-mt")!.team!.some((t) => t.userId === "u-km")).toBe(true);
-    for (const m of msgs) { expect(m.html).toContain("/carga"); expect(m.text.length).toBeGreaterThan(20); }
+    for (const m of msgs) { expect(m.html).toContain("/scorecard"); expect(m.text.length).toBeGreaterThan(20); }
   });
   it("sin escalamiento no manda correos a jefes", () => {
     const msgs = buildReminders({

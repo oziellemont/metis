@@ -596,12 +596,12 @@ export const MODULES: Module[] = [
     title: "Tour por mêtis",
     subtitle: "Un recorrido por la plataforma: para qué sirve cada sección y cómo encaja en tu mes.",
     minutes: 5,
-    topics: ["Inicio", "Scorecard", "Carga mensual", "Mapa", "Tu equipo", "Revisiones Verticales", "Botón de ayuda"],
+    topics: ["Inicio", "Scorecard", "Actualizar datos", "Mapa", "Tu equipo", "Revisiones Verticales", "Botón de ayuda"],
     icon: "map",
     blocks: [
       { kind: "screen", eyebrow: "1 de 8", nav: "inicio", title: "Inicio: tu mes en un vistazo", body: ["Tu cumplimiento ponderado, lo que te falta cargar y los scorecards de tu equipo por aprobar.", "Es tu punto de partida cada vez que entras."] },
       { kind: "screen", eyebrow: "2 de 8", nav: "scorecard", title: "Mi Scorecard: cómo te mides este año", body: ["Tus KPIs y proyectos, cada uno con su peso y su semáforo.", "Lo armas en borrador, lo envías a tu jefe y, cuando lo aprueba, queda como tu compromiso del año. Toca cada estado."] },
-      { kind: "screen", eyebrow: "3 de 8", nav: "carga", title: "Carga mensual: un dato, una vez", body: ["Si eres Owner de un indicador, aquí capturas su resultado cada mes.", "Pruébalo: escribe un valor y mira cómo se actualizan los Contributors al instante."] },
+      { kind: "screen", eyebrow: "3 de 8", nav: "carga", title: "Actualizar: un dato, una vez", body: ["Si eres Owner de un indicador, en Mi Scorecard le das «Actualizar» y capturas su resultado del mes.", "Pruébalo: escribe un valor y mira cómo se actualizan los Contributors al instante."] },
       { kind: "screen", eyebrow: "4 de 8", nav: "mapa", title: "Mapa de alineación: la cascada completa", body: ["Muestra cómo la MEGA baja a sus líneas de acción, a los KPIs y proyectos y a cada persona.", "Es la respuesta visual a «¿mi trabajo a qué contribuye?». Toca una línea de acción."] },
       { kind: "screen", eyebrow: "5 de 8", nav: "equipo", title: "Mi equipo y Reportes", body: ["Si tienes gente a cargo, en Desempeño aparece la pestaña Mi equipo, junto a Mi Scorecard: ahí ves el avance de cada quien y apruebas sus scorecards.", "Reportes te da la foto de toda la organización para la WTM."] },
       { kind: "screen", eyebrow: "6 de 8", nav: "rv", title: "Sesiones: tu 1 a 1 se agenda solo", body: ["Cada 6 u 8 semanas, mêtis agenda tu Revisión Vertical: 30 minutos de tu jefe contigo para hablar de tu scorecard y tu desarrollo.", "Te llega la invitación para tu calendario (Outlook o Google) y un aviso 3 días antes, 1 día antes y el mismo día. Si eres jefe, recibes la guía de 5 pasos. Pruébalo: agrega la sesión a tu calendario."] },
@@ -630,7 +630,7 @@ export const MODULES: Module[] = [
       {
         q: "Quieres explicarle a alguien nuevo cómo su KPI conecta con la MEGA de la empresa. ¿Qué sección le muestras?",
         options: [
-          { text: "Carga mensual", why: "Ahí se capturan datos, no se ve la cascada." },
+          { text: "El botón «Actualizar» de Mi Scorecard", why: "Ahí se capturan datos, no se ve la cascada." },
           { text: "Mapa de alineación", correct: true, why: "El mapa muestra la cascada completa: MEGA → LAE → KPI o proyecto → personas." },
           { text: "Notificaciones", why: "Ahí se configuran los recordatorios." },
           { text: "Unidades de medida", why: "Es un catálogo de configuración." },
@@ -655,7 +655,7 @@ export const MODULES: Module[] = [
         ],
       },
       {
-        q: "Estás en Carga mensual y no sabes cómo adjuntar evidencia. ¿Qué es lo más rápido?",
+        q: "Estás actualizando un dato en Mi Scorecard y no sabes cómo adjuntar evidencia. ¿Qué es lo más rápido?",
         options: [
           { text: "Esperar a tu próximo 1 a 1 para preguntar", why: "Puedes resolverlo en segundos sin esperar a nadie." },
           { text: "Abrir el botón «?» de la esquina inferior derecha", correct: true, why: "El instructor te explica la página en la que estás y responde las dudas más comunes, como adjuntar evidencia." },

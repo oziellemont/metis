@@ -1,14 +1,16 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { AvatarGroup, Backdrop, Dropdown, type Person } from "@/components/ui/motion";
 import { esOptions } from "@/components/ui/esOptions";
-import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil } from "lucide-react";
+import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil, RefreshCw, Clock, ChevronRight } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
 import { PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
-import { DATA_STATE_UI, dataState } from "@/lib/domain/dataState";
+import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, plural } from "@/lib/domain/dataState";
+import { calculatedEsIds } from "@/lib/domain/formulas";
+import { UpdateFrame } from "@/components/carga/UpdateFrame";
 import type { Period, Responsibility, ScorecardItem } from "@/lib/domain/types";
 
 export function ScorecardView({ userId, asManager = false }: { userId: string; asManager?: boolean }) {
@@ -22,6 +24,12 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<ScorecardItem | null>(null);
   const [note, setNote] = useState("");
+  // «Actualizar»: el renglón se expande a una pantalla con el detalle y la captura del dato
+  const [opened, setOpened] = useState<string | null>(null);
+  const rowEl = useRef<HTMLElement | null>(null);
+  const originOf = useCallback(() => rowEl.current?.getBoundingClientRect(), []);
+  const closeFrame = useCallback(() => setOpened(null), []);
+  const calcIds = useMemo(() => calculatedEsIds(s.formulas, s.elementScopes), [s.formulas, s.elementScopes]);
 
   if (!sc) {
     const me = s.userOf(s.currentUserId);
@@ -99,6 +107,29 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
         </div>
       </div>
 
+      {(() => {
+        // pendientes de captura del mes: sólo los ve quien los captura (su propio scorecard)
+        const due = items.filter((it) => {
+          const es = s.esOf(it.elementScopeId);
+          if (es.ownerUserId !== s.currentUserId || calcIds.has(es.id)) return false;
+          const st = dataState(s.results, es.id, s.year, s.month, it.period);
+          return st === "pending" || st === "stale";
+        });
+        if (due.length === 0 || userId !== s.currentUserId) return null;
+        const deadline = loadDeadline(s.tenant.reminders, s.year, s.month);
+        const days = daysUntil(deadline, new Date());
+        const when = deadline.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+        return (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-indigo/15 bg-indigo-soft/50 px-4 py-3">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-indigo text-white"><RefreshCw size={14} /></span>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-medium text-ink">Te {due.length === 1 ? "falta" : "faltan"} {plural(due.length, "dato")} de {MONTHS[s.month - 1]}</div>
+              <div className="flex items-center gap-1 text-xs text-slate-500"><Clock size={12} /> {days < 0 ? `El cierre de captura venció hace ${plural(-days, "día")}` : days === 0 ? "El cierre de captura es hoy" : `Cierre de captura: ${when} · en ${plural(days, "día")}`}. Da clic en «Actualizar» en cada renglón.</div>
+            </div>
+          </div>
+        );
+      })()}
+
       {showWeights && <MonthlyWeights items={items} editable={editable} onClose={() => setShowWeights(false)} />}
 
       <div className="card overflow-x-auto">
@@ -120,8 +151,16 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
               const ev = s.evaluate(it);
               const series = Array.from({ length: 12 }, (_, m) => s.results.find((r) => r.elementScopeId === es.id && r.month === m + 1 && r.year === s.year)?.value ?? null);
               const st = dataState(s.results, es.id, s.year, s.month, it.period);
+              // sólo quien es Owner (y en su propio scorecard) captura; los calculados sólo se consultan
+              const mine = es.ownerUserId === s.currentUserId && userId === s.currentUserId;
+              const calc = calcIds.has(es.id);
+              const open = (row: HTMLElement | null) => { rowEl.current = row; setOpened(es.id); };
               return (
-                <tr key={it.id} className="hover:bg-slate-50/60">
+                <tr key={it.id} className={clsx("hover:bg-slate-50/60", mine && "cursor-pointer")}
+                  title={mine ? (calc ? "Ver cómo se calcula" : "Ver detalle y actualizar el dato") : undefined}
+                  tabIndex={mine ? 0 : undefined}
+                  onKeyDown={mine ? (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open(e.currentTarget); } : undefined}
+                  onClick={mine ? (e) => { if ((e.target as HTMLElement).closest("button,a,input,[role=menu]")) return; open(e.currentTarget); } : undefined}>
                   <td className="td">
                     <div className="flex items-center gap-2">
                       <span className={clsx("chip shrink-0 !px-1.5 !text-[10px]", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
@@ -136,8 +175,13 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                     <span className="text-slate-400">{s.fmt(it.targets.min, el)}</span> · <span className="text-slate-600">{s.fmt(it.targets.sat, el)}</span> · <span className="text-ink">{s.fmt(it.targets.out, el)}</span>
                   </td>
                   <td className="td whitespace-nowrap">{st === "loaded"
-                    ? <div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact /></div>
-                    : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</td>
+                    ? <div className="flex items-center gap-2"><span className="font-medium tabular-nums">{s.fmt(ev.value, el)}</span><TrafficChip t={ev.traffic} compact />{mine && <ChevronRight size={14} aria-hidden className="text-slate-300" />}</div>
+                    : mine && !calc && (st === "pending" || st === "stale")
+                      ? <button type="button" title={DATA_STATE_UI[st].help} onClick={(e) => open(e.currentTarget.closest("tr"))}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-indigo px-3 py-1 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#3F31C4]">
+                          <RefreshCw size={12} /> Actualizar
+                        </button>
+                      : <span title={DATA_STATE_UI[st].help} className={clsx("chip", DATA_STATE_UI[st].tone)}>{DATA_STATE_UI[st].label}</span>}</td>
                   <td className="td"><Sparkline values={series} targets={it.targets} dir={el.direction} /></td>
                   <td className="td">
                     {(() => {
@@ -203,6 +247,8 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
           </ol>
         </div>
       )}
+
+      {opened && <UpdateFrame esId={opened} calculated={calcIds.has(opened)} origin={originOf} onClosed={closeFrame} />}
 
       {(adding || editing) && <ItemEditor scorecardId={sc.id} userId={user.id} item={editing ?? undefined} onClose={() => { setAdding(false); setEditing(null); }} />}
     </>

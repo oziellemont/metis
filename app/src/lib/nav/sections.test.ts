@@ -6,7 +6,7 @@ describe("navegación por secciones", () => {
     expect(sectionOf("/inicio")?.key).toBe("inicio");
     expect(sectionOf("/config/estrategia")?.key).toBe("estrategia");
     expect(sectionOf("/mapa")?.key).toBe("estrategia");
-    expect(sectionOf("/carga")?.key).toBe("desempeno");
+    expect(sectionOf("/scorecard")?.key).toBe("desempeno");
     expect(sectionOf("/sesiones/abc-123")?.key).toBe("ejecucion");
     expect(sectionOf("/proyectos")?.key).toBe("estrategia");
     expect(sectionOf("/decisiones")).toBeNull();
@@ -30,13 +30,13 @@ describe("navegación por secciones", () => {
   it("un colaborador sin equipo no ve Mi equipo ni Configuración", () => {
     const secs = visibleSections({ canConfig: false, hasTeam: false, cadence: true });
     expect(secs.map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "compromisos"]);
-    expect(secs.find((s) => s.key === "desempeno")!.tabs.map((t) => t.href)).toEqual(["/scorecard", "/carga", "/reportes"]);
+    expect(secs.find((s) => s.key === "desempeno")!.tabs.map((t) => t.href)).toEqual(["/scorecard", "/reportes"]);
   });
 
   it("quien tiene reportes ve Mi equipo junto a Mi Scorecard; admin o líder ve Configuración", () => {
     const desempeno = (o: { canConfig: boolean; hasTeam: boolean }) =>
       visibleSections({ ...o, cadence: false }).find((s) => s.key === "desempeno")!.tabs.map((t) => t.href);
-    expect(desempeno({ canConfig: false, hasTeam: true })).toEqual(["/scorecard", "/equipo", "/carga", "/reportes"]);
+    expect(desempeno({ canConfig: false, hasTeam: true })).toEqual(["/scorecard", "/equipo", "/reportes"]);
     expect(desempeno({ canConfig: true, hasTeam: false })).not.toContain("/equipo");
     expect(visibleSections({ canConfig: true, hasTeam: false, cadence: false }).map((s) => s.key)).toEqual(["inicio", "estrategia", "desempeno", "ejecucion", "compromisos", "config"]);
   });

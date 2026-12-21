@@ -20,7 +20,7 @@ export function prepTodos(x: Session, commitments: Commitment[], ownerIds: Set<s
   const due = commitments.filter((c) => c.approved && c.status === "open" && ownerIds.has(c.ownerId) && (!c.dueDate || c.dueDate <= day)).length;
   const out: Todo[] = [];
   if (due) out.push({ text: `Actualiza ${due === 1 ? "1 compromiso abierto que vence" : `${due} compromisos abiertos que vencen`} antes de la sesión`, href: "/compromisos" });
-  if (x.kind === "wtm" || x.kind === "qsr" || x.kind === "asp") out.push({ text: "Captura los resultados del mes para que el marcador esté al día", href: "/carga" });
+  if (x.kind === "wtm" || x.kind === "qsr" || x.kind === "asp") out.push({ text: "Captura los resultados del mes para que el marcador esté al día", href: "/scorecard" });
   if (x.kind === "rv") out.push({ text: rvPersonName ? `Revisa el scorecard de ${rvPersonName}` : "Revisa tu scorecard", href: rvPersonName ? "/equipo" : "/scorecard" });
   if (x.kind === "wtw") out.push({ text: "Anota qué necesitas de tu equipo o de otras áreas (solicitudes de apoyo)", href: "/compromisos" });
   return out;

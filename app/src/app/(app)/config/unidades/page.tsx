@@ -51,7 +51,7 @@ export default function Unidades() {
         <div className="space-y-4">
           <div className="card p-5">
             <h3 className="font-semibold mb-1">¿Para qué sirve?</h3>
-            <p className="text-xs text-slate-500">La unidad define cómo se muestra el dato en scorecards, carga mensual y reportes: <strong>$4.9M</strong>, <strong>95.3%</strong>, <strong>1,250 ton</strong>. Al editar una unidad, todos sus indicadores se actualizan.</p>
+            <p className="text-xs text-slate-500">La unidad define cómo se muestra el dato en scorecards, captura del mes y reportes: <strong>$4.9M</strong>, <strong>95.3%</strong>, <strong>1,250 ton</strong>. Al editar una unidad, todos sus indicadores se actualizan.</p>
           </div>
           <div className="card p-5">
             <h3 className="font-semibold mb-1">Sugeridas por industria</h3>

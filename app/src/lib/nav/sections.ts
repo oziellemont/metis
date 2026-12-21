@@ -23,9 +23,8 @@ export const SECTIONS: NavSection[] = [
   },
   {
     key: "desempeno", label: "Desempeño", tabs: [
-      { href: "/scorecard", label: "Mi Scorecard" },
+      { href: "/scorecard", label: "Mi Scorecard", badge: "carga" },
       { href: "/equipo", label: "Mi equipo", requiresTeam: true },
-      { href: "/carga", label: "Carga mensual", badge: "carga" },
       { href: "/reportes", label: "Reportes" },
     ],
   },
