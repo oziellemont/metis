@@ -492,11 +492,15 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
   }, [db, T, run, me]);
   const upsertStep: MetisStore["upsertStep"] = useCallback((x: CommitmentStep) => {
     if (!dataRef.current.tenant.features?.commitmentSteps) { setSyncError("Los subcompromisos se activan cuando tu administrador aplique la actualización 0039."); return; }
+    const exists = dataRef.current.commitmentSteps.some((y) => y.id === x.id);
     setData((d) => ({ ...d, commitmentSteps: d.commitmentSteps.some((y) => y.id === x.id) ? d.commitmentSteps.map((y) => (y.id === x.id ? x : y)) : [...d.commitmentSteps, x] }));
     const before = commitSaves.current.get(x.commitmentId);
+    const row = toDb.commitmentStep(T, x, !!dataRef.current.tenant.features?.stepDetails);
     run("No se guardó el subcompromiso", async () => {
       if (before) await before.catch(() => undefined);
-      return db.from("commitment_steps").upsert(toDb.commitmentStep(T, x));
+      // Los existentes se actualizan (así el responsable de un paso puede avanzarlo aunque no edite el compromiso, 0040).
+      if (exists) { const { id: _id, tenant_id: _t, created_by: _c, ...patch } = row; return db.from("commitment_steps").update(patch).eq("id", x.id); }
+      return db.from("commitment_steps").insert(row);
     });
   }, [db, T, run]);
   const removeStep: MetisStore["removeStep"] = useCallback((id) => {

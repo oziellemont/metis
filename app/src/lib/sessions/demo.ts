@@ -123,21 +123,22 @@ export function demoCommitmentEvents(now: Date = new Date()): CommitmentEvent[] 
 export function demoCommitmentSteps(now: Date = new Date()): CommitmentStep[] {
   const M = mondayOf(now);
   const t = (days: number, hour = 12) => at(M, days, hour).toISOString();
-  const s = (id: string, commitmentId: string, sortOrder: number, title: string, doneDay: number | null, by = "u-mt"): CommitmentStep => ({
-    id, commitmentId, title, sortOrder, done: doneDay !== null, doneAt: doneDay !== null ? t(doneDay, 11) : null, createdBy: by, createdAt: t(0, 10),
+  const d = (days: number) => isoDate(new Date(M.getTime() + days * 86_400_000));
+  const s = (id: string, commitmentId: string, sortOrder: number, title: string, doneDay: number | null, by = "u-mt", more: Partial<CommitmentStep> = {}): CommitmentStep => ({
+    id, commitmentId, title, sortOrder, done: doneDay !== null, doneAt: doneDay !== null ? t(doneDay, 11) : null, createdBy: by, createdAt: t(0, 10), ...more,
   });
   return [
-    s("cs-1", "cm-6", 0, "Pedir dos cotizaciones de renta", 0, "u-dp"),
-    s("cs-2", "cm-6", 1, "Comparar precio y fecha de entrega", 1, "u-dp"),
-    s("cs-3", "cm-6", 2, "Obtener autorización de Compras", null, "u-dp"),
-    s("cs-4", "cm-6", 3, "Confirmar llegada de las unidades a Saltillo", null, "u-dp"),
-    s("cs-5", "cm-11", 0, "Diagnóstico de causas por cliente", 1),
-    s("cs-6", "cm-11", 1, "Acciones y responsables por semana", null),
-    s("cs-7", "cm-11", 2, "Enviar a Dirección", null),
-    s("cs-8", "cm-8", 0, "Reunir datos de permanencia del trimestre", 1, "u-km"),
-    s("cs-9", "cm-8", 1, "Armar la presentación", 2, "u-km"),
-    s("cs-10", "cm-8", 2, "Agendar espacio con Dirección", null, "u-km"),
-    s("cs-11", "cm-15", 0, "Bajar horas extra reales de nómina", null),
-    s("cs-12", "cm-15", 1, "Comparar contra presupuesto por centro", null),
+    s("cs-1", "cm-6", 0, "Pedir dos cotizaciones de renta", 0, "u-dp", { ownerId: "u-dp", dueDate: d(1) }),
+    s("cs-2", "cm-6", 1, "Comparar precio y fecha de entrega", 1, "u-dp", { ownerId: "u-dp", dueDate: d(2) }),
+    s("cs-3", "cm-6", 2, "Obtener autorización de Compras", null, "u-dp", { ownerId: "u-mt", dueDate: d(3), progress: "blocked", note: "Compras pide una tercera cotización antes de autorizar." }),
+    s("cs-4", "cm-6", 3, "Confirmar llegada de las unidades a Saltillo", null, "u-dp", { ownerId: "u-dp", dueDate: d(4) }),
+    s("cs-5", "cm-11", 0, "Diagnóstico de causas por cliente", 1, "u-mt", { ownerId: "u-dp", dueDate: d(1) }),
+    s("cs-6", "cm-11", 1, "Acciones y responsables por semana", null, "u-mt", { ownerId: "u-mt", dueDate: d(3), progress: "in_progress" }),
+    s("cs-7", "cm-11", 2, "Enviar a Dirección", null, "u-mt", { ownerId: "u-mt", dueDate: d(4) }),
+    s("cs-8", "cm-8", 0, "Reunir datos de permanencia del trimestre", 1, "u-km", { ownerId: "u-km", dueDate: d(1) }),
+    s("cs-9", "cm-8", 1, "Armar la presentación", 2, "u-km", { ownerId: "u-km", dueDate: d(2) }),
+    s("cs-10", "cm-8", 2, "Agendar espacio con Dirección", null, "u-km", { ownerId: "u-mt", dueDate: d(3) }),
+    s("cs-11", "cm-15", 0, "Bajar horas extra reales de nómina", null, "u-mt", { ownerId: "u-km", dueDate: d(7), progress: "in_progress" }),
+    s("cs-12", "cm-15", 1, "Comparar contra presupuesto por centro", null, "u-mt", { ownerId: "u-mt", dueDate: d(10) }),
   ];
 }

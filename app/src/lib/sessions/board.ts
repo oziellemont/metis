@@ -68,9 +68,10 @@ export type BoardType = "all" | "commitments" | "asked" | "received";
  * compromisos de los que son responsables, apoyos que les pidieron y apoyos que pidieron.
  * Solo aprobados (los borradores viven en su sesión hasta que el líder la aprueba).
  */
-export function inView(c: Commitment, people: Set<string>, type: BoardType): boolean {
+export function inView(c: Commitment, people: Set<string>, type: BoardType, viaSteps?: Set<string>): boolean {
   if (!c.approved) return false;
-  const mine = people.has(c.ownerId);
+  // también los compromisos con algún subcompromiso a cargo de estas personas (0040)
+  const mine = people.has(c.ownerId) || !!viaSteps?.has(c.id);
   const asked = c.kind === "support" && !!c.requestedBy && people.has(c.requestedBy);
   switch (type) {
     case "commitments": return c.kind === "commitment" && mine;
@@ -84,6 +85,8 @@ export type BoardSort = "due" | "owner" | "status" | "recent" | "title";
 export interface BoardFilter {
   people: Set<string>;
   type: BoardType;
+  /** Compromisos con subcompromisos a cargo de estas personas (aparecen aunque no sean responsables). */
+  viaSteps?: Set<string>;
   query?: string;
   status?: BoardStatus | "all";
   sort?: BoardSort;
@@ -97,7 +100,7 @@ export function filterBoard(commitments: Commitment[], f: BoardFilter, nameOf: (
   const seen = new Set<string>();
   const out = commitments.filter((c) => {
     if (seen.has(c.id)) return false;
-    if (!inView(c, f.people, f.type)) return false;
+    if (!inView(c, f.people, f.type, f.viaSteps)) return false;
     if (f.status && f.status !== "all" && boardStatus(c) !== f.status) return false;
     if (q && !norm(`${c.title} ${c.note ?? ""} ${nameOf(c.ownerId)} ${c.requestedBy ? nameOf(c.requestedBy) : ""}`).includes(q)) return false;
     seen.add(c.id);

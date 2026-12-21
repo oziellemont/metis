@@ -5,23 +5,31 @@
  *  - StepList: los pasos de un compromiso (marcar, renombrar, borrar y agregar con Enter).
  *    Cuando todos están hechos sugiere marcar el compromiso como cumplido (nunca lo cierra solo).
  *  - useSteps: pasos agrupados por compromiso y acciones con permisos (los mismos del compromiso).
+ *  - Con la migración 0040 cada paso lleva lo mismo que su compromiso: responsable, fecha límite,
+ *    estado (Abierto, En curso, Bloqueado, Cumplido, Cancelado) y nota. El responsable de un paso
+ *    puede avanzarlo (marcarlo, estado y nota) aunque no pueda editar el compromiso.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { Check, Plus, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Plus, StickyNote, X } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
 import type { Commitment, CommitmentStep } from "@/lib/domain/types";
 import { applyBoardStatus } from "@/lib/sessions/board";
-import { STEP_MAX, cleanStepTitle, groupSteps, nextOrder, progressOf, readyToClose, toggleStep, type Progress } from "@/lib/sessions/steps";
+import {
+  STEP_MAX, STEP_STATUSES, applyStepStatus, cleanStepTitle, groupSteps, nextOrder, progressOf, readyToClose, stepAccess, stepAfterParent, stepLate,
+  stepOwner, stepStatus, toggleStep, type Progress, type StepAccess, type StepStatus,
+} from "@/lib/sessions/steps";
+import { PopMenu } from "@/components/ui/motion";
 import { burst } from "@/components/ui/feedback";
-import { useBoard } from "./ui";
+import { BOARD_STATUS_UI, DatePick, PersonPicker, StatusPill, useBoard } from "./ui";
 
 const EMPTY: CommitmentStep[] = [];
 
 export function useSteps() {
   const s = useMetis();
-  const { can, save } = useBoard();
+  const { me, can, save } = useBoard();
   const enabled = !!s.tenant.features?.commitmentSteps;
+  const details = enabled && !!s.tenant.features?.stepDetails;
   const all = s.commitmentSteps ?? EMPTY;
   const byId = useMemo(() => groupSteps(all), [all]);
   const of = useCallback((id: string) => byId.get(id) ?? EMPTY, [byId]);
@@ -33,12 +41,34 @@ export function useSteps() {
     if (!can(c)) return "Solo pueden agregar subcompromisos quienes pueden editar el compromiso.";
     const list = of(c.id);
     if (list.length >= STEP_MAX) return `Un compromiso admite hasta ${STEP_MAX} subcompromisos.`;
-    s.upsertStep({ id: newId(), commitmentId: c.id, title: t, done: false, doneAt: null, sortOrder: nextOrder(list), createdBy: s.currentUserId, createdAt: new Date().toISOString() });
+    s.upsertStep({
+      id: newId(), commitmentId: c.id, title: t, done: false, doneAt: null, sortOrder: nextOrder(list), createdBy: s.currentUserId, createdAt: new Date().toISOString(),
+      // por omisión: mismo responsable y misma fecha que el compromiso
+      ...(details ? { ownerId: c.ownerId, dueDate: c.dueDate ?? null } : {}),
+    });
     return null;
-  }, [can, of, s]);
+  }, [can, of, s, details]);
+  const access = useCallback((c: Commitment, x: CommitmentStep): StepAccess => stepAccess(can(c), details ? x : {}, me.id), [can, me.id, details]);
   const toggle = useCallback((c: Commitment, x: CommitmentStep): string | null => {
-    if (!can(c)) return "No tienes permiso para cambiar este compromiso.";
+    if (access(c, x) === "none") return "No tienes permiso para cambiar este compromiso.";
     s.upsertStep(toggleStep(x));
+    return null;
+  }, [access, s]);
+  /** Cambios de avance (estado y nota): quien edita el compromiso o el responsable del paso. */
+  const progressPatch = useCallback((c: Commitment, x: CommitmentStep, next: CommitmentStep): string | null => {
+    if (access(c, x) === "none") return "Solo el responsable del subcompromiso o quien edita el compromiso puede cambiarlo.";
+    s.upsertStep(next);
+    return null;
+  }, [access, s]);
+  const setStatus = useCallback((c: Commitment, x: CommitmentStep, st: StepStatus) => progressPatch(c, x, applyStepStatus(x, st)), [progressPatch]);
+  const setNote = useCallback((c: Commitment, x: CommitmentStep, note: string) => {
+    const n = note.trim().slice(0, 2000) || null;
+    return n === (x.note ?? null) ? null : progressPatch(c, x, { ...x, note: n });
+  }, [progressPatch]);
+  /** Responsable y fecha: solo quien edita el compromiso. */
+  const plan = useCallback((c: Commitment, x: CommitmentStep, patch: Pick<Partial<CommitmentStep>, "ownerId" | "dueDate">): string | null => {
+    if (!can(c)) return "Solo quien edita el compromiso puede cambiar el responsable o la fecha de un subcompromiso.";
+    s.upsertStep({ ...x, ...patch });
     return null;
   }, [can, s]);
   const rename = useCallback((c: Commitment, x: CommitmentStep, title: string): string | null => {
@@ -55,7 +85,7 @@ export function useSteps() {
   }, [can, s]);
   const close = useCallback((c: Commitment) => save(applyBoardStatus(c, "done")), [save]);
 
-  return { enabled, of, progress, add, toggle, rename, remove, close, can };
+  return { enabled, details, of, progress, add, toggle, rename, remove, close, can, access, setStatus, setNote, plan, meId: me.id };
 }
 
 /** Barra delgada de avance. `label` muestra el porcentaje a la derecha. */
@@ -86,8 +116,9 @@ export function StepList({ c, onError, dense = false, autoFocus = false }: { c: 
       {steps.length > 0 && (
         <ul className="space-y-0.5">
           {steps.map((x) => (
-            <StepRow key={x.id} x={x} editable={st.can(c)} dense={dense}
-              onToggle={() => fail(st.toggle(c, x))} onRename={(t) => fail(st.rename(c, x, t))} onRemove={() => fail(st.remove(c, x))} />
+            <StepRow key={x.id} c={c} x={x} access={st.access(c, x)} details={st.details} dense={dense} me={st.meId}
+              onToggle={() => fail(st.toggle(c, x))} onRename={(t) => fail(st.rename(c, x, t))} onRemove={() => fail(st.remove(c, x))}
+              onStatus={(k) => fail(st.setStatus(c, x, k))} onNote={(n) => fail(st.setNote(c, x, n))} onPlan={(p) => fail(st.plan(c, x, p))} />
           ))}
         </ul>
       )}
@@ -105,37 +136,129 @@ export function StepList({ c, onError, dense = false, autoFocus = false }: { c: 
   );
 }
 
-function StepRow({ x, editable, dense, onToggle, onRename, onRemove }: {
-  x: CommitmentStep; editable: boolean; dense: boolean; onToggle: () => void; onRename: (t: string) => void; onRemove: () => void;
+/** Estado de un subcompromiso con un clic (Abierto, En curso, Bloqueado, Cumplido, Cancelado). */
+function StepStatusPicker({ x, disabled, onChange }: { x: CommitmentStep; disabled: boolean; onChange: (k: StepStatus) => void }) {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const st = stepStatus(x);
+  if (disabled) return <StatusPill st={st} size="sm" />;
+  return (
+    <div className="relative">
+      <button ref={btn} type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
+        aria-label={`Estado del subcompromiso: ${BOARD_STATUS_UI[st].label}. Cambiar`} className="tap inline-flex rounded-full hover:brightness-[.97]">
+        <StatusPill st={st} size="sm" />
+      </button>
+      <PopMenu open={open} onClose={close} anchor={btn} label="Estado del subcompromiso" className="right-0 top-full mt-1.5 w-44 md:left-0 md:right-auto">
+        {STEP_STATUSES.map((k) => {
+          const ui = BOARD_STATUS_UI[k];
+          return (
+            <button key={k} type="button" role="menuitem" onClick={() => { onChange(k); if (k === "done" && st !== "done") burst(btn.current); setOpen(false); }}
+              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-slate-100", k === st && "font-medium")}>
+              <span className={clsx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
+              <span className="flex-1">{ui.label}</span>
+              {k === st && <CheckCircle2 size={14} className="text-ink" />}
+            </button>
+          );
+        })}
+      </PopMenu>
+    </div>
+  );
+}
+
+function StepRow({ c, x, access, details, dense, me, onToggle, onRename, onRemove, onStatus, onNote, onPlan }: {
+  c: Commitment; x: CommitmentStep; access: StepAccess; details: boolean; dense: boolean; me: string;
+  onToggle: () => void; onRename: (t: string) => void; onRemove: () => void;
+  onStatus: (k: StepStatus) => void; onNote: (n: string) => void; onPlan: (p: Pick<Partial<CommitmentStep>, "ownerId" | "dueDate">) => void;
 }) {
+  const full = access === "all";
+  const moves = access !== "none";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(x.title);
+  const [noting, setNoting] = useState(false);
+  const [noteDraft, setNoteDraft] = useState(x.note ?? "");
   useEffect(() => { if (!editing) setDraft(x.title); }, [x.title, editing]);
+  useEffect(() => { if (!noting) setNoteDraft(x.note ?? ""); }, [x.note, noting]);
   const commit = () => { setEditing(false); if (draft.trim() && draft.trim() !== x.title) onRename(draft); else setDraft(x.title); };
+  const saveNote = () => { setNoting(false); onNote(noteDraft); };
+  const st = stepStatus(x);
+  const cancelled = st === "cancelled";
+  const today = new Date();
+  const late = details && stepLate(x, today);
+  const after = details && full && !x.done && stepAfterParent(x, c);
+  const owner = stepOwner(x, c);
+  const mine = details && owner === me && c.ownerId !== me;
   return (
-    <li className={clsx("group/step flex items-center gap-2.5 rounded-lg px-1.5", dense ? "py-1" : "py-1.5", editable && "hover:bg-slate-50")}>
-      <button type="button" onClick={onToggle} disabled={!editable} aria-pressed={x.done}
-        aria-label={x.done ? `Marcar como pendiente: ${x.title}` : `Marcar como hecho: ${x.title}`}
-        className={clsx("tap grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-colors",
-          x.done ? "border-indigo bg-indigo text-white" : "border-slate-300 bg-white text-transparent hover:border-indigo",
-          !editable && "cursor-default")}>
-        <Check size={10} strokeWidth={3.4} />
-      </button>
-      {editing ? (
-        <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} aria-label="Subcompromiso"
-          onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") { setDraft(x.title); setEditing(false); } }}
-          className="min-w-0 flex-1 rounded-md border border-indigo/40 bg-white px-1.5 py-0.5 text-[13px] outline-none ring-2 ring-indigo/15" />
-      ) : (
-        <span onDoubleClick={() => editable && setEditing(true)} title={editable ? "Doble clic para editar" : undefined}
-          className={clsx("min-w-0 flex-1 text-[13px] leading-snug", x.done ? "text-slate-400 line-through decoration-1" : "text-ink")}>
-          {x.title}
-        </span>
+    <li className={clsx("group/step rounded-lg px-1.5", dense ? "py-1" : "py-1.5", moves && "hover:bg-slate-50", mine && "bg-indigo-soft/30")}>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="flex min-w-0 flex-1 basis-[14rem] items-center gap-2.5">
+          <button type="button" onClick={onToggle} disabled={!moves} aria-pressed={x.done}
+            aria-label={x.done ? `Marcar como pendiente: ${x.title}` : `Marcar como hecho: ${x.title}`}
+            className={clsx("tap grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-colors",
+              x.done ? "border-indigo bg-indigo text-white" : "border-slate-300 bg-white text-transparent hover:border-indigo",
+              !moves && "cursor-default")}>
+            <Check size={10} strokeWidth={3.4} />
+          </button>
+          {editing ? (
+            <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} aria-label="Subcompromiso"
+              onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") { setDraft(x.title); setEditing(false); } }}
+              className="min-w-0 flex-1 rounded-md border border-indigo/40 bg-white px-1.5 py-0.5 text-[13px] outline-none ring-2 ring-indigo/15" />
+          ) : (
+            <span onDoubleClick={() => full && setEditing(true)} title={full ? "Doble clic para editar" : undefined}
+              className={clsx("min-w-0 flex-1 text-[13px] leading-snug", x.done || cancelled ? "text-slate-400 line-through decoration-1" : "text-ink")}>
+              {x.title}
+            </span>
+          )}
+        </div>
+        {details && (
+          <div className="ml-[1.6rem] flex shrink-0 items-center gap-2.5 sm:ml-0">
+            <div className="w-[7.5rem] min-w-0 text-[13px] [&_.text-sm]:!text-[12.5px]">
+              <PersonPicker value={owner} disabled={!full} label="Responsable del subcompromiso" compact align="right" onChange={(ownerId) => onPlan({ ownerId })} />
+            </div>
+            <div className="w-[5.6rem] [&_.text-sm]:!text-[12.5px]" title={after ? "Esta fecha es posterior a la del compromiso" : undefined}>
+              <span className="inline-flex items-center gap-1">
+                <DatePick c={{ status: x.done ? "done" : cancelled ? "cancelled" : "open", dueDate: x.dueDate }} value={x.dueDate} disabled={!full} onChange={(dueDate) => onPlan({ dueDate })} />
+                {after && <AlertTriangle size={12} className="shrink-0 text-amber" aria-label="Después de la fecha del compromiso" />}
+              </span>
+            </div>
+            <div className="w-[6.4rem]"><StepStatusPicker x={x} disabled={!moves} onChange={onStatus} /></div>
+            <button type="button" onClick={() => moves && setNoting((v) => !v)} disabled={!moves && !x.note}
+              aria-label={x.note ? "Ver o editar la nota" : "Agregar nota"} aria-expanded={noting} title={x.note ? "Nota" : moves ? "Agregar nota" : undefined}
+              className={clsx("shrink-0 rounded-md p-0.5 transition", x.note ? "text-indigo hover:bg-white" : "text-slate-300 hover:text-indigo md:opacity-0 md:group-hover/step:opacity-100 md:focus:opacity-100",
+                !moves && "cursor-default", noting && "!opacity-100")}>
+              <StickyNote size={13} />
+            </button>
+          </div>
+        )}
+        {full && !editing && (
+          <button type="button" onClick={onRemove} aria-label={`Quitar: ${x.title}`}
+            className="shrink-0 rounded-md p-0.5 text-slate-300 opacity-100 transition hover:text-coral md:opacity-0 md:group-hover/step:opacity-100 md:focus:opacity-100">
+            <X size={13} />
+          </button>
+        )}
+      </div>
+      {details && (late || (x.note && !noting) || mine) && (
+        <div className="ml-[1.6rem] mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] leading-snug">
+          {late && <span className="font-medium text-coral">Vencido</span>}
+          {mine && <span className="text-indigo">A tu cargo</span>}
+          {x.note && !noting && (
+            <button type="button" onClick={() => moves && setNoting(true)} className={clsx("min-w-0 max-w-full truncate text-left text-slate-500", moves && "hover:text-ink")} title={x.note}>
+              {x.note}
+            </button>
+          )}
+        </div>
       )}
-      {editable && !editing && (
-        <button type="button" onClick={onRemove} aria-label={`Quitar: ${x.title}`}
-          className="shrink-0 rounded-md p-0.5 text-slate-300 opacity-100 transition hover:text-coral md:opacity-0 md:group-hover/step:opacity-100 md:focus:opacity-100">
-          <X size={13} />
-        </button>
+      {details && noting && (
+        <div className="ml-[1.6rem] mt-1">
+          <textarea autoFocus value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} maxLength={2000} rows={2} aria-label="Nota del subcompromiso"
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveNote(); if (e.key === "Escape") { setNoteDraft(x.note ?? ""); setNoting(false); } }}
+            placeholder="Nota opcional: avance, bloqueo, a quién se le pidió…"
+            className="w-full resize-y rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[13px] outline-none focus:border-indigo/40 focus:ring-2 focus:ring-indigo/15" />
+          <div className="mt-1 flex items-center justify-end gap-2">
+            <button type="button" onClick={() => { setNoteDraft(x.note ?? ""); setNoting(false); }} className="rounded-lg px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100">Cancelar</button>
+            <button type="button" onClick={saveNote} className="rounded-lg bg-ink px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-indigo">Guardar nota</button>
+          </div>
+        </div>
       )}
     </li>
   );
