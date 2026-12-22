@@ -16,6 +16,7 @@ import { applyDeletion, scopeTypeUsage } from "./domain/deletion";
 import { hasSupabase } from "./supabase/client";
 import { SupabaseMetisProvider } from "./store-supabase";
 import { LAE_MAX } from "@/lib/strategy/pillars";
+import { nextElementNum } from "./domain/elementNum";
 
 export { useMetis, newId };
 export type { MetisStore };
@@ -32,7 +33,7 @@ const initial = (): Persisted => ({
   periodEvents: demoData.periodEvents, resultHistory: demoData.resultHistory, commitmentEvents: demoData.commitmentEvents, elementReviews: demoData.elementReviews,
   formulas: demoData.formulas, commitmentSteps: demoData.commitmentSteps,
 });
-const PERSIST_VERSION = 14;
+const PERSIST_VERSION = 15;
 
 /** Recalcula los indicadores calculados tras cualquier cambio (igual que los triggers de la base). */
 function settle(d: Persisted): Persisted {
@@ -146,8 +147,10 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
   }, []);
   const upsertElement: MetisStore["upsertElement"] = useCallback((el) => {
     setData((d) => {
-      const exists = d.elements.some((e) => e.id === el.id);
-      return { ...d, elements: exists ? d.elements.map((e) => (e.id === el.id ? el : e)) : [...d.elements, el] };
+      const prev = d.elements.find((e) => e.id === el.id);
+      // el número lo pone la base en modo real; en la demo se asigna aquí y nunca cambia
+      const next = { ...el, num: prev?.num ?? el.num ?? nextElementNum(d.elements) };
+      return { ...d, elements: prev ? d.elements.map((e) => (e.id === el.id ? next : e)) : [...d.elements, next] };
     });
   }, []);
   const addScope: MetisStore["addScope"] = useCallback((s) => setData((d) => ({ ...d, scopes: [...d.scopes, s] })), []);

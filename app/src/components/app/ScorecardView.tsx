@@ -5,7 +5,7 @@ import { AvatarGroup, Backdrop, Dropdown, type Person } from "@/components/ui/mo
 import { esOptions } from "@/components/ui/esOptions";
 import { Plus, Send, Check, History, X, Trash2, AlertTriangle, Pencil, RefreshCw, Clock, ChevronRight } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
+import { ElNum, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from "@/components/ui/primitives";
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
 import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, plural } from "@/lib/domain/dataState";
@@ -164,7 +164,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                   <td className="td">
                     <div className="flex items-center gap-2">
                       <span className={clsx("chip shrink-0 !px-1.5 !text-[10px]", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
-                      <span className="font-medium">{el.name}</span>
+                      <span className="font-medium"><ElNum num={el.num} className="mr-1.5" />{el.name}</span>
                     </div>
                     <div className="mt-0.5 text-xs text-slate-400 flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: lae.color }} />{lae.name} · <span title={DIR[el.direction].long}>{DIR[el.direction].arrow} {DIR[el.direction].short}</span> · {PERIOD[it.period]}</div>
                   </td>
@@ -269,7 +269,7 @@ function MonthlyWeights({ items, editable, onClose }: { items: ScorecardItem[]; 
             const el = s.elementOf(es.elementId);
             return (
               <tr key={it.id}>
-                <td className="td font-medium">{el.name}</td>
+                <td className="td font-medium"><ElNum num={el.num} className="mr-1.5" />{el.name}</td>
                 {MONTHS_SHORT.map((_, m) => (
                   <td key={m} className="td text-right">
                     {editable ? (

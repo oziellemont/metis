@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { DeleteCatalogDialog } from "./DeleteCatalogDialog";
 import type { DeletionTarget } from "@/lib/domain/deletion";
 import { useMetis } from "@/lib/store";
-import { Avatar, PageHeader, Sparkline, TrafficChip } from "@/components/ui/primitives";
+import { Avatar, ElNum, PageHeader, Sparkline, TrafficChip } from "@/components/ui/primitives";
 import { DIR, MONTHS, RESP } from "@/lib/labels";
 import { traffic } from "@/lib/domain/scoring";
 import type { ElementType } from "@/lib/domain/types";
@@ -33,7 +33,7 @@ export function ElementList({ type }: { type: ElementType }) {
               const series = Array.from({ length: 12 }, (_, m) => s.results.find((x) => x.elementScopeId === es.id && x.month === m + 1)?.value ?? null);
               return (
                 <tr key={es.id} id={`es-${es.id}`} className="hover:bg-slate-50/60 scroll-mt-24">
-                  <td className="td"><div className="font-medium">{el.name}</div><div className="text-xs text-slate-400">{DIR[el.direction].arrow} {el.formula}</div></td>
+                  <td className="td"><div className="font-medium"><ElNum num={el.num} className="mr-1.5" />{el.name}</div><div className="text-xs text-slate-400">{DIR[el.direction].arrow} {el.formula}</div></td>
                   <td className="td text-slate-600">{sc.name}</td>
                   <td className="td text-xs"><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: lae.color }} />{lae.name}</span></td>
                   <td className="td"><span className="inline-flex items-center gap-2 text-sm"><Avatar initials={owner.initials} size="sm" />{owner.name}</span></td>

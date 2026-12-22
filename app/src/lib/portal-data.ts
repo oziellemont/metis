@@ -168,6 +168,8 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     q("commitment_steps").order("sort_order").limit(10000),
     q("commitment_steps", "owner_id").limit(1),
   ]);
+  // ¿Y la 0041 (número de cada indicador y proyecto)?
+  const numR = await q("elements", "num").limit(1);
 
   const t = tenantR.data as Row;
   const settings = (t.settings ?? {}) as Record<string, unknown>;
@@ -177,7 +179,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error, stepDetails: !csR.error && !sdR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error, stepDetails: !csR.error && !sdR.error, elementNum: !numR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -208,7 +210,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     scopeTypes: (stR.data ?? []).map((s: Row): ScopeType => ({ id: s.id, name: s.name })),
     scopes: (scR.data ?? []).map((s: Row): Scope => ({ id: s.id, typeId: s.scope_type_id, name: s.name, parentId: s.parent_id ?? null })),
     elements: (elR.data ?? []).filter((e: Row) => e.active !== false).map((e: Row): Element => ({
-      id: e.id, type: e.type === "project" ? "project" : "kpi", name: e.name, formula: e.formula ?? "", unit: e.unit ?? "",
+      id: e.id, num: typeof e.num === "number" ? e.num : undefined, type: e.type === "project" ? "project" : "kpi", name: e.name, formula: e.formula ?? "", unit: e.unit ?? "",
       unitId: e.unit_id ?? undefined, direction: e.direction, laeId: e.lae_id, allowedScopeTypeIds: allowed.get(e.id) ?? [],
     })),
     elementScopes: (esR.data ?? []).filter((x: Row) => x.active !== false).map((x: Row): ElementScope => ({ id: x.id, elementId: x.element_id, scopeId: x.scope_id, ownerUserId: x.owner_user_id ?? "" })),

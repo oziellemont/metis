@@ -49,6 +49,8 @@ export interface Scope {
 /** Elemento del catálogo: un KPI o un proyecto */
 export interface Element {
   id: string;
+  /** Número del elemento dentro de la empresa (1, 2, 3…; uno solo para KPIs y proyectos). Migración 0041. */
+  num?: number;
   type: ElementType;
   name: string;
   formula: string;
@@ -187,7 +189,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean; stepDetails?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean; stepDetails?: boolean; elementNum?: boolean };
 }
 
 export interface RvSettings {

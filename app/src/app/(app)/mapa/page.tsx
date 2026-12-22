@@ -14,7 +14,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, ArrowUpRight, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { Avatar, Eyebrow } from "@/components/ui/primitives";
+import { Avatar, ElNum, Eyebrow } from "@/components/ui/primitives";
 import { AvatarGroup, Dropdown, ExpandFrame, Reveal, SelectMenu, type Person } from "@/components/ui/motion";
 import { RESP } from "@/lib/labels";
 import { MONTHS, TRAFFIC, TYPE } from "@/lib/labels";
@@ -296,6 +296,7 @@ export default function Mapa() {
                             >
                               <div className="flex items-center gap-2">
                                 <span className={clsx("rounded-full px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em]", el.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[el.type]}</span>
+                                <ElNum num={el.num} className="!text-[10.5px]" />
                                 {role && <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-indigo">{role}</span>}
                                 <span className="ml-auto h-2 w-2 shrink-0 rounded-full" style={{ background: TONE[n.head.t] }} title={TRAFFIC[n.head.t].label} />
                               </div>
@@ -385,7 +386,7 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
         <div className="mx-auto max-w-6xl">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-slate-400">
-              <span className="h-2 w-2 rounded-full" style={{ background: lae.color ?? "#4F3FE0" }} /> {lae.name} · {TYPE[el.type]}
+              <span className="h-2 w-2 rounded-full" style={{ background: lae.color ?? "#4F3FE0" }} /> {lae.name} · {TYPE[el.type]}{el.num ? ` · #${el.num}` : ""}
             </div>
             <button onClick={onClose} className="-mr-2 -mt-1 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[12.5px] text-slate-500 transition-colors hover:border-ink hover:text-ink" aria-label="Cerrar y regresar al mapa"><X size={14} /> Regresar al mapa</button>
           </div>

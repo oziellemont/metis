@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import clsx from "clsx";
 import { Backdrop, Dropdown } from "@/components/ui/motion";
 import { Plus, Pencil, Trash2, Check, X, Mountain, Gauge, FolderKanban, AlertTriangle, Lightbulb, GitFork } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { Avatar } from "@/components/ui/primitives";
+import { Avatar, ElNum } from "@/components/ui/primitives";
 import type { LAE, StrategicObjective } from "@/lib/domain/types";
 import { LAE_MIN, LAE_MAX, PILLAR_SETS, type PillarIdea } from "@/lib/strategy/pillars";
 
@@ -27,7 +28,12 @@ const colX = (i: number, n: number) => `calc((100% - ${(n - 1) * 12}px) / ${n} *
  */
 export default function Estrategia() {
   const s = useMetis();
-  const isAdmin = s.userOf(s.currentUserId).role === "admin";
+  const me = s.userOf(s.currentUserId);
+  const isAdmin = me.role === "admin";
+  // MEGA y LAE es la versión editable del Mapa: sólo admin y líderes. Los demás van al Mapa de alineación.
+  const router = useRouter();
+  const outsider = !!me.id && me.role === "collaborator";
+  useEffect(() => { if (outsider) router.replace("/mapa"); }, [outsider, router]);
   const [mega, setMega] = useState<StrategicObjective | null>(null);
   const [lae, setLae] = useState<LAE | null>(null);
   const [unify, setUnify] = useState(false);
@@ -45,6 +51,7 @@ export default function Estrategia() {
   const n = Math.min(Math.max(laes.length, 1), 5);
   const full = s.laes.length >= LAE_MAX;
   const fullMsg = `Máximo ${LAE_MAX} líneas de acción. Para agregar otra, elimina o fusiona una.`;
+  if (outsider) return null;
 
   return (
     <>
@@ -227,7 +234,7 @@ function LaeColumn({ lae, i, laesEnd, isAdmin, ownersOf, onEdit, onDelete }: {
 }
 
 function Group({ icon: Icon, label, items, ownersOf, start, empty, warn }: {
-  icon: typeof Gauge; label: string; items: { id: string; name: string }[]; ownersOf: (id: string) => string[]; start: number; empty: string; warn?: string;
+  icon: typeof Gauge; label: string; items: { id: string; name: string; num?: number }[]; ownersOf: (id: string) => string[]; start: number; empty: string; warn?: string;
 }) {
   const s = useMetis();
   return (
@@ -245,7 +252,7 @@ function Group({ icon: Icon, label, items, ownersOf, start, empty, warn }: {
             return (
               <li key={it.id} className="tree-slide relative flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-2.5 py-2" style={d(start + (j + 1) * T.boxStep)}>
                 <span className="absolute -left-3 top-1/2 h-px w-3 bg-indigo/20" aria-hidden />
-                <span className="min-w-0 flex-1 line-clamp-2 text-[12px] leading-snug text-ink" title={it.name}>{it.name}</span>
+                <span className="min-w-0 flex-1 line-clamp-2 text-[12px] leading-snug text-ink" title={it.name}><ElNum num={it.num} className="mr-1" />{it.name}</span>
                 {u ? (
                   <span className="flex shrink-0 items-center" title={`Responsable: ${u.name}${owners.length > 1 ? ` y ${owners.length - 1} más` : ""}`}>
                     <Avatar initials={u.initials} size="sm" className="!h-5 !w-5 !text-[8px]" />
