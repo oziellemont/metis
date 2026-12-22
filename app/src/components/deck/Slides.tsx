@@ -10,6 +10,7 @@ import { parseMarkup } from "@/lib/deck/text";
 import type { DeckSlide } from "@/lib/deck/types";
 import { rise, useCount } from "./motion";
 import { PlatformGlimpse } from "./PlatformGlimpse";
+import { GanttChart } from "@/components/projects/GanttChart";
 
 export function Rich({ text }: { text: string }) {
   return <>{parseMarkup(text).map((p, i) => (p.bold ? <strong key={i} className="font-semibold">{p.text}</strong> : <span key={i}>{p.text}</span>))}</>;
@@ -180,6 +181,15 @@ export function SlideView({ s, n, still = false }: { s: DeckSlide; n: number; st
           </div>
           <R d={450} cls="deck-fade" className="mt-[4vh]"><PlatformGlimpse lang={s.lang} screens={s.screens} still={still} /></R>
           {(s.also || s.source) && <p className="mt-auto pt-8 text-[11px] leading-snug text-slate-400 sm:text-[12px]">{[s.also, s.source].filter(Boolean).join(" ")}</p>}
+        </Wrap>
+      );
+    case "gantt":
+      return (
+        <Wrap>
+          <R d={80}><Kick n={n} text={s.kicker} /></R>
+          <R d={200}><H size="md"><Rich text={s.title} /></H></R>
+          <R d={420} cls="deck-fade" className="mt-[5vh]"><GanttChart data={s.gantt} large max={10} /></R>
+          <Src text={s.source} />
         </Wrap>
       );
     case "closing":

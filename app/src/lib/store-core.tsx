@@ -17,6 +17,7 @@ import { attainment, findResult, traffic, weightFor, weightedAttainment, type It
 import { fmtWithUnit } from "./labels";
 import type { CausalLink } from "./strategy/causal";
 import type { DeletionTarget } from "./domain/deletion";
+import type { ProjectDetails } from "./domain/projects";
 
 export type StoreData = DemoData;
 
@@ -110,6 +111,8 @@ export interface MetisStore extends StoreData {
   /** Subcompromisos (pasos) de un compromiso. Requiere la migración 0039. */
   upsertStep: (x: CommitmentStep) => void;
   removeStep: (id: string) => void;
+  /** Ficha del proyecto (objetivo SMART, alcance, fechas, mecanismos). Admin o dueño. Requiere la migración 0042. */
+  upsertProjectDetails: (pd: ProjectDetails) => { ok: boolean; reason?: string };
   /** Key Takeaways / Key Actions de un indicador o proyecto en una sesión (migración 0028). */
   saveElementReview: (sessionId: string, elementScopeId: string, patch: { takeaways: string[]; actions: string[] }) => void;
   /** El líder aprueba la sesión: queda cerrada y sus borradores se vuelven tareas. */

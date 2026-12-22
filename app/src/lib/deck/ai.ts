@@ -39,6 +39,7 @@ function fixedOf(s: DeckSlide): string {
     case "platform": return s.screens.map((x) => x.name).join(", ");
     case "cover": return s.meta ?? "";
     case "closing": return s.signature;
+    case "gantt": return s.gantt.bars.map((b) => `${b.title} ${b.pct}%`).join(" | ");
     default: return "";
   }
 }

@@ -189,7 +189,7 @@ export interface Tenant {
   /** Relaciones causa-efecto entre KPIs y proyectos («si mejora A, mejora B, porque…»). */
   causal?: CausalLink[];
   /** Funciones que dependen de migraciones (se detectan al cargar). */
-  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean; stepDetails?: boolean; elementNum?: boolean };
+  features?: { cadence?: boolean; periods?: boolean; commitmentBoard?: boolean; elementReviews?: boolean; calculated?: boolean; api?: boolean; commitmentSteps?: boolean; stepDetails?: boolean; elementNum?: boolean; projects?: boolean };
 }
 
 export interface RvSettings {
@@ -350,6 +350,9 @@ export interface Commitment {
   createdBy?: string;
   createdAt: string;
   doneAt?: string | null;
+  /** Migración 0042: tarea de un proyecto (id del elemento tipo «project») y su fecha de inicio (Gantt). */
+  projectId?: string | null;
+  startDate?: string | null;
 }
 
 /** Subcompromiso (paso) de un compromiso. Su avance llena la barra del compromiso. Migración 0039. */

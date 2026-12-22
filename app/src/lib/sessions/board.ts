@@ -8,7 +8,7 @@
  *  - Grupos automáticos y excluyentes: Vencidos, Esta semana, Próximas semanas, Cerrados.
  *  - Un mismo registro aparece una sola vez por vista aunque cumpla varios filtros.
  */
-import type { Commitment, CommitmentEvent, Session, User } from "../domain/types";
+import type { Commitment, CommitmentEvent, ElementScope, Session, User } from "../domain/types";
 import { commitmentState, compliance, isoDate, mondayOf, parseDate, startOfDay, withStatus, type Compliance } from "./logic";
 
 const DAY = 86_400_000;
@@ -161,11 +161,17 @@ export function complianceHistory(commitments: Commitment[], ownerIds: string[],
  * ¿Puede `me` guardar este compromiso tal como queda? Espejo de la política commitments_people_write:
  * responsable, quien lo creó, quien lo pidió, líder de la sesión, jefe directo del responsable o admin.
  */
-export function canWrite(c: Pick<Commitment, "ownerId" | "createdBy" | "requestedBy" | "sessionId">, me: Pick<User, "id" | "role">, users: Pick<User, "id" | "managerId">[], sessions: Pick<Session, "id" | "leaderId">[]): boolean {
+export function canWrite(
+  c: Pick<Commitment, "ownerId" | "createdBy" | "requestedBy" | "sessionId"> & { projectId?: string | null },
+  me: Pick<User, "id" | "role">, users: Pick<User, "id" | "managerId">[], sessions: Pick<Session, "id" | "leaderId">[],
+  elementScopes: Pick<ElementScope, "elementId" | "ownerUserId">[] = [],
+): boolean {
   if (!me.id) return false;
   if (me.role === "admin") return true;
   if (c.ownerId === me.id || c.createdBy === me.id || c.requestedBy === me.id) return true;
   if (users.find((u) => u.id === c.ownerId)?.managerId === me.id) return true;
+  // tarea de proyecto: el dueño del proyecto también la administra (igual que la RLS de la 0042)
+  if (c.projectId && elementScopes.some((es) => es.elementId === c.projectId && es.ownerUserId === me.id)) return true;
   return !!c.sessionId && sessions.find((s) => s.id === c.sessionId)?.leaderId === me.id;
 }
 

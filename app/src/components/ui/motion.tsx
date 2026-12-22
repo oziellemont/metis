@@ -622,7 +622,12 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
   }, [onClosed, fromCard]);
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // si hay otra ventana abierta encima (Gantt, editor, presentación), Escape cierra sólo esa
+      const above = [...document.querySelectorAll<HTMLElement>("[role=dialog]")].some((d) => d !== frame.current && !frame.current?.contains(d));
+      if (!above) close();
+    };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [close]);

@@ -12,12 +12,13 @@ import type {
   ScorecardStatus, StrategicObjective, Tenant, Unit, User,
 } from "./domain/types";
 import { initialsOf, type StoreData, type TenantOption } from "./store-core";
+import { sanitizeMechanisms, type ProjectDetails } from "./domain/projects";
 
 export const REALTIME_TABLES = [
   "tenants", "memberships", "objectives", "laes", "scope_types", "scopes", "units", "elements",
   "element_allowed_scope_types", "element_scopes", "scorecards", "scorecard_items", "scorecard_events", "results", "invitations",
   "sessions", "commitments", "period_closes", "result_history", "commitment_events", "session_element_reviews", "metric_formulas",
-  "commitment_steps",
+  "commitment_steps", "project_details",
 ];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -26,7 +27,7 @@ type Row = Record<string, any>;
 export const EMPTY: StoreData = {
   tenant: { id: "", name: "", plan: "crece" }, units: [], users: [], objectives: [], laes: [], scopeTypes: [], scopes: [],
   elements: [], elementScopes: [], scorecards: [], scorecardItems: [], results: [], invitations: [], sessions: [], commitments: [],
-  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [], formulas: [], commitmentSteps: [],
+  periodEvents: [], resultHistory: [], commitmentEvents: [], elementReviews: [], formulas: [], commitmentSteps: [], projectDetails: [],
 };
 
 // ---------------------------------------------------------------- mapeos DB ↔ UI
@@ -57,6 +58,8 @@ export function friendlyDbError(msg: string): string {
   if (/FORMULA:/.test(msg)) return msg.replace(/^.*FORMULA:\s*/, "").replace(/\s*\n.*$/s, "");
   if (/PERIODO_CERRADO/.test(msg)) return "Ese mes ya está cerrado. Pide al administrador que lo reabra (con un motivo) para corregir el dato.";
   if (/period_closes_reason_check/.test(msg)) return "Para reabrir un mes hay que escribir el motivo.";
+  if (/PROYECTO:/.test(msg)) return msg.replace(/^.*PROYECTO:\s*/, "").replace(/\s*\n.*$/s, "");
+  if (/project_details_dates_check/.test(msg)) return "La fecha de fin no puede ser antes de la de inicio.";
   if (/cross_tenant/i.test(msg)) return "Ese dato pertenece a otra empresa y no se puede mezclar con este portal.";
   if (/row-level security|permission denied|42501/i.test(msg)) return "No tienes permiso para hacer este cambio en esta empresa.";
   if (/duplicate key/i.test(msg)) return "Ya existe un registro con ese nombre o código.";
@@ -92,12 +95,18 @@ export const toDb = {
     ...(x.decisions !== undefined ? { decisions: x.decisions } : {}),
     ...(x.periodQuarter !== undefined ? { period_quarter: x.periodQuarter } : {}),
   }),
-  commitment: (T: string, c: Commitment) => ({
+  commitment: (T: string, c: Commitment, projects = false) => ({
     id: c.id, tenant_id: T, kind: c.kind, session_id: c.sessionId ?? null, owner_id: c.ownerId || null, requested_by: c.requestedBy ?? null,
     title: c.title, due_date: c.dueDate ?? null, status: c.status, element_scope_id: c.elementScopeId ?? null, approved: c.approved,
     note: c.note ?? null, created_by: c.createdBy ?? null, done_at: c.doneAt ?? null,
+    // tarea de proyecto e inicio (Gantt) solo existen con la migración 0042
+    ...(projects ? { project_id: c.projectId ?? null, start_date: c.startDate ?? null } : {}),
     // avance (En curso / Bloqueado) solo existe con la migración 0027: sin valor, no se manda la columna
     ...(c.progress !== undefined ? { progress: c.progress } : {}),
+  }),
+  projectDetails: (T: string, x: ProjectDetails, by: string) => ({
+    id: x.id, tenant_id: T, element_id: x.elementId, objective: x.objective ?? "", scope_text: x.scope ?? "",
+    start_date: x.startDate || null, end_date: x.endDate || null, mechanisms: sanitizeMechanisms(x.mechanisms), updated_by: by || null,
   }),
   commitmentEvent: (T: string, e: CommitmentEvent) => ({
     id: e.id, tenant_id: T, commitment_id: e.commitmentId, actor_id: e.actorId ?? null, kind: e.kind, body: e.body ?? null, url: e.url ?? null,
@@ -168,8 +177,8 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     q("commitment_steps").order("sort_order").limit(10000),
     q("commitment_steps", "owner_id").limit(1),
   ]);
-  // ¿Y la 0041 (número de cada indicador y proyecto)?
-  const numR = await q("elements", "num").limit(1);
+  // ¿Y la 0041 (número de cada indicador y proyecto)? ¿Y la 0042 (ficha y tareas de proyecto)?
+  const [numR, pdR] = await Promise.all([q("elements", "num").limit(1), q("project_details")]);
 
   const t = tenantR.data as Row;
   const settings = (t.settings ?? {}) as Record<string, unknown>;
@@ -179,7 +188,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),
-    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error, stepDetails: !csR.error && !sdR.error, elementNum: !numR.error },
+    features: { cadence: !cadR.error, periods: !pcR.error, commitmentBoard: !ceR.error, elementReviews: !erR.error, calculated: !mfR.error, api: !akR.error, commitmentSteps: !csR.error, stepDetails: !csR.error && !sdR.error, elementNum: !numR.error, projects: !pdR.error },
   };
 
   const profiles = new Map<string, Row>((profR.data ?? []).map((p: Row) => [p.id, p]));
@@ -278,6 +287,11 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
       ...(c.progress === "in_progress" || c.progress === "blocked" ? { progress: c.status === "open" ? c.progress : null } : c.progress === null ? { progress: null } : {}),
       elementScopeId: c.element_scope_id ?? null, approved: c.approved !== false, note: c.note ?? undefined,
       createdBy: c.created_by ?? undefined, createdAt: c.created_at, doneAt: c.done_at ?? null,
+      ...(c.project_id !== undefined ? { projectId: c.project_id ?? null, startDate: c.start_date ?? null } : {}),
+    })),
+    projectDetails: (pdR.error ? [] : pdR.data ?? []).map((x: Row): ProjectDetails => ({
+      id: x.id, elementId: x.element_id, objective: x.objective ?? "", scope: x.scope_text ?? "", startDate: x.start_date ?? null, endDate: x.end_date ?? null,
+      mechanisms: sanitizeMechanisms(x.mechanisms), updatedBy: x.updated_by ?? null, updatedAt: x.updated_at ?? undefined,
     })),
   } as StoreData;
 }

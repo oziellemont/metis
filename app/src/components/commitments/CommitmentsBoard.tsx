@@ -21,6 +21,7 @@ import { StatCards, type Focus } from "./StatCards";
 import { BoardTable } from "./BoardTable";
 import { BoardCalendar, BoardKanban } from "./BoardViews";
 import { DetailPanel } from "./DetailPanel";
+import { ProjectTasks } from "./ProjectTasks";
 import { BOARD_STATUS_UI, useStatuses } from "./ui";
 import { useSteps } from "./Steps";
 import { commitmentsWithStepOwners, groupSteps, overallProgress } from "@/lib/sessions/steps";
@@ -67,7 +68,10 @@ export function CommitmentsBoard() {
   const list = useMemo(() => filterBoard(s.commitments, { people, type, viaSteps, query, status, sort }, nameOf), [s.commitments, people, type, viaSteps, query, status, sort, nameOf]);
   const visibleGroups = FOCUS_GROUPS[focus];
   const focused = useMemo(() => list.filter((c) => visibleGroups.includes(groupOf(c, today))), [list, visibleGroups, today]);
-  const groups = useMemo(() => groupBoard(list, today), [list, today]);
+  // tareas de proyecto: en la tabla van en su propia sección, una tarjeta por proyecto
+  const projectsOn = !!s.tenant.features?.projects;
+  const projectTasks = useMemo(() => (projectsOn ? focused.filter((c) => c.projectId) : []), [projectsOn, focused]);
+  const groups = useMemo(() => groupBoard(projectsOn ? list.filter((c) => !c.projectId) : list, today), [projectsOn, list, today]);
 
   const counts = boardCounts(base, today);
   const st = useSteps();
@@ -84,7 +88,7 @@ export function CommitmentsBoard() {
       id: newId(), kind: "commitment", sessionId: null, ownerId, requestedBy: null, title, dueDate: dueForGroup(group, today),
       status: "open", elementScopeId: null, approved: true, createdBy: me.id, createdAt: new Date().toISOString(),
     };
-    if (!canWrite(c, me, s.users, s.sessions)) { onError("Solo puedes crear compromisos para ti o para tu equipo."); return; }
+    if (!canWrite(c, me, s.users, s.sessions, s.elementScopes)) { onError("Solo puedes crear compromisos para ti o para tu equipo."); return; }
     s.upsertCommitment(c);
   };
   const filtersOn = type !== "all" || status !== "all" || query.trim() !== "" || focus !== "all";
@@ -150,6 +154,7 @@ export function CommitmentsBoard() {
               defaultOwner={defaultOwner} showQuick={type === "all" || type === "commitments"}
               filtered={filtersOn && focus !== "history"} onNew={() => setAdding(true)} onClear={clear} />
           )}
+          {view === "table" && <ProjectTasks list={projectTasks} onOpen={setOpenId} onError={onError} />}
           {view === "kanban" && <BoardKanban list={focused} onOpen={setOpenId} onError={onError} />}
           {view === "calendar" && <BoardCalendar list={focused} onOpen={setOpenId} onError={onError} />}
         </div>

@@ -34,9 +34,9 @@ export function useStatuses(): BoardStatus[] {
 export function useBoard() {
   const s = useMetis();
   const me = s.userOf(s.currentUserId);
-  const can = useCallback((c: Commitment) => canWrite(c, me, s.users, s.sessions), [me, s.users, s.sessions]);
+  const can = useCallback((c: Commitment) => canWrite(c, me, s.users, s.sessions, s.elementScopes), [me, s.users, s.sessions, s.elementScopes]);
   const save = useCallback((next: Commitment): string | null => {
-    if (!canWrite(next, me, s.users, s.sessions)) return "Con ese cambio ya no tendrías permiso para guardarlo. Pide a su jefe o al administrador que lo haga.";
+    if (!canWrite(next, me, s.users, s.sessions, s.elementScopes)) return "Con ese cambio ya no tendrías permiso para guardarlo. Pide a su jefe o al administrador que lo haga.";
     s.upsertCommitment(next);
     return null;
   }, [me, s]);

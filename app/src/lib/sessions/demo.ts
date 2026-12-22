@@ -99,6 +99,29 @@ export function demoCommitments(now: Date = new Date()): Commitment[] {
     // creados desde el tablero (sin sesión)
     { ...base, id: "cm-14", ownerId: "u-km", title: "Calendario de entrevistas para las vacantes de montacarguista", dueDate: d(9), status: "open", createdBy: "u-mt", createdAt: t(1, 9) },
     { ...base, id: "cm-15", ownerId: "u-mt", title: "Revisar con Finanzas el presupuesto de horas extra", dueDate: d(11), status: "open", createdBy: "u-mt", createdAt: t(1, 16) },
+    // tareas del proyecto «Implementación WMS» (migración 0042): son compromisos de cada responsable
+    ...demoProjectTasks(now),
+  ];
+}
+
+/** Tareas del proyecto WMS (Gantt): cada una es un compromiso de su responsable, con inicio y fin. */
+export function demoProjectTasks(now: Date = new Date()): Commitment[] {
+  const M = mondayOf(now);
+  const d = (days: number) => isoDate(new Date(M.getTime() + days * DAY));
+  const t = (days: number, hour = 12) => at(M, days, hour).toISOString();
+  const task = (id: string, ownerId: string, title: string, start: number | null, due: number, status: Commitment["status"] = "open", more: Partial<Commitment> = {}): Commitment => ({
+    id, kind: "commitment", approved: true, sessionId: null, ownerId, title, projectId: "e-wms", startDate: start === null ? null : d(start), dueDate: d(due), status,
+    doneAt: status === "done" ? t(due - 1, 17) : null, createdBy: "u-mt", createdAt: t(-90, 10), ...more,
+  });
+  return [
+    task("pt-1", "u-mt", "Levantamiento de procesos del almacén", -84, -63, "done"),
+    task("pt-2", "u-rv", "Selección y contrato del proveedor WMS", -70, -49, "done"),
+    task("pt-3", "u-lr", "Diseño del layout y ubicaciones", -56, -35, "done"),
+    task("pt-4", "u-rv", "Configuración del WMS", -42, -14, "done"),
+    task("pt-5", "u-rv", "Interfaz WMS–ERP", -28, 7, "open", { progress: "in_progress", note: "Permisos del ERP liberados; faltan pruebas de pedidos." }),
+    task("pt-6", "u-dp", "Pruebas integrales con datos reales", -7, 21),
+    task("pt-7", "u-km", "Capacitación de usuarios por turno", 14, 35),
+    task("pt-8", "u-mt", "Arranque en vivo en Monterrey", null, 42),
   ];
 }
 
@@ -140,5 +163,9 @@ export function demoCommitmentSteps(now: Date = new Date()): CommitmentStep[] {
     s("cs-10", "cm-8", 2, "Agendar espacio con Dirección", null, "u-km", { ownerId: "u-mt", dueDate: d(3) }),
     s("cs-11", "cm-15", 0, "Bajar horas extra reales de nómina", null, "u-mt", { ownerId: "u-km", dueDate: d(7), progress: "in_progress" }),
     s("cs-12", "cm-15", 1, "Comparar contra presupuesto por centro", null, "u-mt", { ownerId: "u-mt", dueDate: d(10) }),
+    s("cs-13", "pt-5", 0, "Cuenta de servicio en el ERP", -14, "u-rv", { ownerId: "u-rv", dueDate: d(-14) }),
+    s("cs-14", "pt-5", 1, "Mapeo de pedidos y existencias", -5, "u-rv", { ownerId: "u-rv", dueDate: d(-5) }),
+    s("cs-15", "pt-5", 2, "Pruebas de pedidos de octubre", null, "u-rv", { ownerId: "u-rv", dueDate: d(3), progress: "in_progress" }),
+    s("cs-16", "pt-5", 3, "Liberación a producción", null, "u-rv", { ownerId: "u-mt", dueDate: d(7) }),
   ];
 }
