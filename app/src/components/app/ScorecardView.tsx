@@ -9,7 +9,8 @@ import { ElNum, PageHeader, RespChip, StatusChip, TrafficChip, Sparkline } from 
 import { DIR, MONTHS, MONTHS_SHORT, PERIOD, RESP, STATUS, TYPE } from "@/lib/labels";
 import { invalidMonths, totalWeight, weightFor } from "@/lib/domain/scoring";
 import { DATA_STATE_UI, dataState, daysUntil, loadDeadline, plural } from "@/lib/domain/dataState";
-import { calculatedEsIds } from "@/lib/domain/formulas";
+import { autoEsIds } from "@/lib/domain/autoValues";
+import { formulaOf } from "@/lib/domain/formulas";
 import { UpdateFrame } from "@/components/carga/UpdateFrame";
 import type { Period, Responsibility, ScorecardItem } from "@/lib/domain/types";
 
@@ -29,7 +30,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
   const rowEl = useRef<HTMLElement | null>(null);
   const originOf = useCallback(() => rowEl.current?.getBoundingClientRect(), []);
   const closeFrame = useCallback(() => setOpened(null), []);
-  const calcIds = useMemo(() => calculatedEsIds(s.formulas, s.elementScopes), [s.formulas, s.elementScopes]);
+  const calcIds = useMemo(() => autoEsIds(s), [s]);
 
   if (!sc) {
     const me = s.userOf(s.currentUserId);
@@ -194,7 +195,7 @@ export function ScorecardView({ userId, asManager = false }: { userId: string; a
                       return (
                         <div className="flex items-center gap-2.5">
                           <AvatarGroup people={crew.filter((c) => c.id)} max={4} />
-                          <span className="whitespace-nowrap text-xs text-slate-500">{it.responsibility === "owner" ? "Tú capturas" : `Captura ${owner.name.split(" ")[0]}`}</span>
+                          <span className="whitespace-nowrap text-xs text-slate-500">{calc && el.type === "project" && !formulaOf(s.formulas, el.id) ? "Con sus tareas" : it.responsibility === "owner" ? "Tú capturas" : `Captura ${owner.name.split(" ")[0]}`}</span>
                         </div>
                       );
                     })()}

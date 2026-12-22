@@ -8,6 +8,8 @@ import { DIR, MONTHS, MONTHS_SHORT, RESP, TYPE } from "@/lib/labels";
 import { traffic } from "@/lib/domain/scoring";
 import { historyFor, periodStatus } from "@/lib/domain/periods";
 import { formulaOf, FORMULA_OPS, describeFormula, readInputs } from "@/lib/domain/formulas";
+import { projectProgress, tasksOf } from "@/lib/domain/projects";
+import { groupSteps } from "@/lib/sessions/steps";
 
 /**
  * Detalle y captura del dato de un elemento (antes vivía en «Carga mensual»; ahora se abre
@@ -30,12 +32,15 @@ export function CalcPanel({ esId, month }: { esId: string; month: number }) {
   const t = ownerItem ? traffic(r?.value ?? null, ownerItem.targets, el.direction) : "pending";
   const nameOf = (id: string) => s.elementOf(id).name;
   const missing = inputs.filter((x) => x.value === null);
+  // proyecto con tareas: el avance sale de ellas (no de una fórmula)
+  const tasks = !f && el.type === "project" ? tasksOf(s.commitments, el.id).filter((c) => c.status !== "cancelled") : [];
+  const prog = tasks.length ? projectProgress(tasks, groupSteps(s.commitmentSteps ?? [])) : null;
 
   return (
     <div className="card p-6">
       <div className="flex items-start gap-3">
         <div className="flex-1">
-          <div className="text-xs text-slate-400 flex items-center gap-2">{TYPE[el.type]} · {sc.name} · <span className="chip bg-indigo-soft text-indigo"><Calculator size={11} className="mr-1" /> Calculado</span></div>
+          <div className="text-xs text-slate-400 flex items-center gap-2">{TYPE[el.type]} · {sc.name} · <span className="chip bg-indigo-soft text-indigo"><Calculator size={11} className="mr-1" /> {prog ? "Se calcula con sus tareas" : "Calculado"}</span></div>
           <h2 className="text-lg font-semibold mt-1">{el.name}</h2>
           {f && <div className="text-xs text-slate-500 mt-1">{FORMULA_OPS[f.op].label}: {describeFormula(f, nameOf)}</div>}
         </div>
@@ -49,12 +54,26 @@ export function CalcPanel({ esId, month }: { esId: string; month: number }) {
         ) : (
           <div className="mt-1">
             <span className="chip bg-slate-100 text-slate-600 text-sm">Pendiente</span>
-            <p className="mt-2 text-xs text-slate-500">{missing.length ? `Falta el dato de ${missing.map((x) => nameOf(x.input.elementId)).join(" y ")}. En cuanto se capture, este indicador se calcula solo.` : "No se puede calcular este mes (por ejemplo, una división entre cero)."}</p>
+            <p className="mt-2 text-xs text-slate-500">{prog ? "Este mes aún no tiene avance registrado; se llena solo al moverse las tareas." : missing.length ? `Falta el dato de ${missing.map((x) => nameOf(x.input.elementId)).join(" y ")}. En cuanto se capture, este indicador se calcula solo.` : "No se puede calcular este mes (por ejemplo, una división entre cero)."}</p>
           </div>
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4">
+      {prog && (
+        <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4">
+          <div className="text-xs font-medium text-slate-500 mb-2">De dónde sale · {prog.done} de {prog.total} tareas cumplidas</div>
+          <ul className="space-y-1.5">
+            {tasks.map((c) => (
+              <li key={c.id} className="flex items-baseline gap-2 text-sm">
+                <span className={clsx("min-w-0 flex-1 truncate", c.status === "done" ? "text-slate-400" : "text-slate-700")}>{c.title}</span>
+                <span className="text-xs text-slate-400">{s.userOf(c.ownerId).name.split(" ")[0]}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[11px] text-slate-400">El avance del proyecto es el promedio de sus tareas: cumplida cuenta 100%; con subcompromisos, la parte hecha. Se actualiza solo en el mes en curso. {closed && "Este mes está cerrado, así que no se recalcula."}</p>
+        </div>
+      )}
+      {!prog && <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4">
         <div className="text-xs font-medium text-slate-500 mb-2">De dónde sale</div>
         <ul className="space-y-1.5">
           {inputs.map((x, i) => (
@@ -66,7 +85,7 @@ export function CalcPanel({ esId, month }: { esId: string; month: number }) {
           ))}
         </ul>
         <p className="mt-3 text-[11px] text-slate-400">Se recalcula solo cada vez que cambia alguno de estos datos. Un dato que falta nunca cuenta como cero. {closed && "Este mes está cerrado, así que no se recalcula."}</p>
-      </div>
+      </div>}
 
       <div className="mt-6">
         <div className="text-xs font-medium text-slate-500 mb-2">Historial {s.year}</div>

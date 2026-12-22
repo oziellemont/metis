@@ -15,6 +15,7 @@ import { sessionTitle } from "@/lib/sessions/logic";
 import { DatePick, DoneCheck, PersonPicker, StatusPicker, useBoard } from "./ui";
 import { ProgressBar, StepList, useSteps } from "./Steps";
 
+export const BOARD_COLS = "md:grid md:grid-cols-[minmax(0,1fr)_128px_minmax(0,150px)_124px_104px_minmax(0,150px)] md:items-center md:gap-4";
 export const GROUP_UI: Record<BoardGroup, { label: string; tone: string; bar: string }> = {
   late: { label: "Vencidos", tone: "text-coral", bar: "bg-coral" },
   week: { label: "Esta semana", tone: "text-ink", bar: "bg-indigo" },
@@ -119,7 +120,7 @@ function ClosedFold({ items, onOpen, onError }: { items: Commitment[]; onOpen: (
   );
 }
 
-function Row({ c, onOpen, onError }: { c: Commitment; onOpen: (id: string) => void; onError: (m: string) => void }) {
+export function Row({ c, onOpen, onError }: { c: Commitment; onOpen: (id: string) => void; onError: (m: string) => void }) {
   const s = useMetis();
   const { can, save } = useBoard();
   const st = useSteps();
@@ -182,6 +183,7 @@ function Row({ c, onOpen, onError }: { c: Commitment; onOpen: (id: string) => vo
 export function Origin({ c }: { c: Commitment }) {
   const s = useMetis();
   const ses = c.sessionId ? s.sessions.find((x) => x.id === c.sessionId) : undefined;
+  if (c.projectId && !ses) return <span className="block truncate text-xs text-slate-500" title="Tarea de proyecto">{s.elementOf(c.projectId).name || "Proyecto"}</span>;
   if (!ses) return <span className="text-xs text-slate-400">Tablero</span>;
   return (
     <Link href={`/sesiones/${ses.id}`} className="block truncate text-xs text-slate-500 hover:text-indigo" title="Ir a la sesión">

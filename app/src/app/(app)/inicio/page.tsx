@@ -10,7 +10,7 @@ import { CommitmentRow } from "@/components/sessions/parts";
 import { bucketOf, involves, sessionDateLabel, sessionTitle } from "@/lib/sessions/logic";
 import { needsAttention } from "@/lib/sessions/unlock";
 import { plural, toLoad } from "@/lib/domain/dataState";
-import { calculatedEsIds } from "@/lib/domain/formulas";
+import { autoEsIds } from "@/lib/domain/autoValues";
 import { ReviewsBanner } from "@/components/consulting/ReviewsBanner";
 
 export default function Inicio() {
@@ -21,7 +21,7 @@ export default function Inicio() {
   const evals = items.map((i) => s.evaluate(i));
   const att = sc ? s.scorecardAttainment(sc.id) : { value: null, loaded: 0, total: 0 };
 
-  const calcIds = calculatedEsIds(s.formulas, s.elementScopes);
+  const calcIds = autoEsIds(s);
   const myOwned = s.elementScopes.filter((es) => es.ownerUserId === me.id && !calcIds.has(es.id));
   const toLoadIds = new Set(toLoad(s.results, s.scorecardItems, myOwned.map((es) => es.id), s.year, s.month));
   const pending = myOwned.filter((es) => toLoadIds.has(es.id));

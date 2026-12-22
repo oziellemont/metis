@@ -24,6 +24,7 @@ import {
   cascadeOf, driversOf, downstream, effectsOf, linksInFocus, pathToTop, sanitizeLinks, upstream, verb, wouldCycle, type CausalLink,
 } from "@/lib/strategy/causal";
 import { commitmentState, dueLabel } from "@/lib/sessions/logic";
+import { ProjectOverview } from "@/components/projects/ProjectCard";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Tree = { mx: number; my: number; y: number; xs: number[]; dots: { id: string; x: number; y: number }[] };
@@ -372,7 +373,9 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
   const weak = rows.some((r) => r.t === "minimum");
   const esIds = new Set(rows.map((r) => r.es.id));
   const today = new Date();
-  const open = s.commitments.filter((c) => c.approved && c.elementScopeId && esIds.has(c.elementScopeId) && c.status === "open").slice(0, 5);
+  const isProject = el.type === "project" && !!s.tenant.features?.projects;
+  const open = s.commitments.filter((c) => c.approved && c.status === "open" && ((c.elementScopeId && esIds.has(c.elementScopeId)) || (isProject && c.projectId === el.id)))
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 5);
   const [adding, setAdding] = useState(false);
 
   const save = (next: CausalLink[]) => s.updateCausal(next);
@@ -404,6 +407,7 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
 
         <div className="flex-1 px-6 py-8 sm:px-10">
         <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 lg:grid-cols-2 [&>*]:min-w-0">
+          {isProject && <ProjectOverview el={el} />}
           {/* Por qué importa: la historia hasta la MEGA */}
           <section>
             <Eyebrow>Por qué importa</Eyebrow>

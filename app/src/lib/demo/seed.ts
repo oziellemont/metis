@@ -8,6 +8,8 @@ import type {
 import { demoCommitmentEvents, demoCommitmentSteps, demoCommitments, demoSessions } from "../sessions/demo";
 import { DEMO_LINKS } from "../strategy/causal";
 import { recalcResults } from "../domain/formulas";
+import { demoProjectDetails } from "../domain/projects-demo";
+import type { ProjectDetails } from "../domain/projects";
 
 export const YEAR = 2026;
 export const CURRENT_MONTH = 9; // septiembre
@@ -18,7 +20,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true, calculated: true, commitmentSteps: true, stepDetails: true, elementNum: true },
+  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true, calculated: true, commitmentSteps: true, stepDetails: true, elementNum: true, projects: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -218,6 +220,9 @@ export const commitmentEvents: CommitmentEvent[] = demoCommitmentEvents();
 /** Subcompromisos (migración 0039). */
 export const commitmentSteps: CommitmentStep[] = demoCommitmentSteps();
 
+/** Fichas de proyecto (migración 0042). */
+export const projectDetails: ProjectDetails[] = demoProjectDetails();
+
 /** Key Takeaways / Key Actions de la WTM ya cerrada (migración 0028). */
 export const elementReviews: ElementReview[] = [
   { id: "er-1", sessionId: "ses-mt-wtm", elementScopeId: "es-otif-norte", updatedBy: "u-mt", updatedAt: ts("2026-10-06T10:00:00"),
@@ -231,5 +236,5 @@ export const elementReviews: ElementReview[] = [
 /** Los datos calculados se derivan de los capturados, igual que lo hace la base de datos. */
 export const results: Result[] = recalcResults({ formulas, elementScopes, results: capturedResults, periodEvents: [] }, ts("2026-10-01T09:00:00"), (() => { let n = 0; return () => `calc-${++n}`; })()).results;
 
-export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, formulas, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents, elementReviews, commitmentSteps };
+export const demoData = { tenant, units, users, objectives, laes, scopeTypes, scopes, elements, elementScopes, scorecards, scorecardItems, results, formulas, invitations, sessions, commitments, periodEvents, resultHistory, commitmentEvents, elementReviews, commitmentSteps, projectDetails };
 export type DemoData = typeof demoData;
