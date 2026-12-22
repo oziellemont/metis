@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { RUTAS, propuestaHref, demoHref, type Idioma } from "./idioma";
 
-const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: string; derechos: string; firma: string }> = {
+const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: string; derechos: string; firma: string; privacidad: string; terminos: string }> = {
   es: {
     columnas: [
       ["Firma", [["Inicio", RUTAS.inicio.es], ["Soluciones", RUTAS.soluciones.es], ["Plataforma", RUTAS.plataforma.es], ["Contacto", RUTAS.contacto.es]]],
@@ -12,6 +12,8 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: stri
     ],
     ciudad: "Monterrey, N.L., México",
     derechos: "© 2026 mêtis. Todos los derechos reservados.",
+    privacidad: "Aviso de privacidad",
+    terminos: "Términos de uso",
     firma: "Strategy by design. Alignment by people. Growth by execution.",
   },
   en: {
@@ -22,6 +24,8 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: stri
     ],
     ciudad: "Monterrey, N.L., Mexico",
     derechos: "© 2026 mêtis. All rights reserved.",
+    privacidad: "Privacy notice (Spanish)",
+    terminos: "Terms of use (Spanish)",
     firma: "Strategy by design. Alignment by people. Growth by execution.",
   },
 };
@@ -48,7 +52,13 @@ export function Pie({ idioma = "es" }: { idioma?: Idioma }) {
             ))}
           </div>
         </div>
-        <div className="mt-14 pt-6 border-t border-white/10 text-xs text-white/40">{t.derechos}</div>
+        <div className="mt-14 pt-6 border-t border-white/10 text-xs text-white/40 flex flex-wrap items-center justify-between gap-3">
+          <span>{t.derechos}</span>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link href="/privacidad" className="hover:text-white transition-colors">{t.privacidad}</Link>
+            <Link href="/terminos" className="hover:text-white transition-colors">{t.terminos}</Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
