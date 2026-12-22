@@ -49,6 +49,12 @@ describe("navegación por secciones", () => {
     expect(tabs("estrategia")).toEqual(["/config/estrategia", "/mapa", "/indicadores", "/proyectos"]);
   });
 
+  it("MEGA y LAE (la versión editable) sólo la ven admin y líderes; los demás entran directo al Mapa", () => {
+    const est = (canConfig: boolean) => visibleSections({ canConfig, hasTeam: false, cadence: false }).find((s) => s.key === "estrategia")!.tabs.map((t) => t.href);
+    expect(est(false)).toEqual(["/mapa", "/indicadores", "/proyectos"]);
+    expect(est(true)[0]).toBe("/config/estrategia");
+  });
+
   it("no hay rutas repetidas", () => {
     const all = SECTIONS.flatMap((s) => s.tabs.map((t) => t.href));
     expect(new Set(all).size).toBe(all.length);

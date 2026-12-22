@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Search, Gauge, FolderKanban, User as UserIcon, Target, Flag, CornerDownLeft, ArrowRight, X } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { matchScore, norm } from "@/lib/search";
+import { matchesNum } from "@/lib/domain/elementNum";
 
 export type NavPage = { href: string; label: string; soon?: boolean };
 
@@ -83,12 +84,13 @@ export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; ove
       const scopes = ess.map((x) => s.scopes.find((sc) => sc.id === x.scopeId)?.name).filter(Boolean) as string[];
       const owners = ess.map((x) => s.users.find((u) => u.id === x.ownerUserId)?.name).filter(Boolean) as string[];
       const lae = s.laes.find((l) => l.id === el.laeId);
-      const sc = matchScore(q, el.name, el.formula, lae?.name, scopes.join(" "), owners.join(" "));
+      // por número («14» o «#14») va primero; si no, por nombre, fórmula, línea, alcance o responsable
+      const sc = matchesNum(el, q) ? 4 : matchScore(q, el.name, el.formula, lae?.name, scopes.join(" "), owners.join(" "));
       if (!sc) continue;
       const kpi = el.type === "kpi";
       const sub = [lae?.name, scopes.length ? scopes.slice(0, 3).join(", ") + (scopes.length > 3 ? ` +${scopes.length - 3}` : "") : "Sin alcance asignado"].filter(Boolean).join(" · ");
       out.push({
-        id: "e" + el.id, group: kpi ? "Indicadores" : "Proyectos", title: el.name, sub,
+        id: "e" + el.id, group: kpi ? "Indicadores" : "Proyectos", title: el.num ? `#${el.num} ${el.name}` : el.name, sub,
         href: ess.length ? (kpi ? "/indicadores" : "/proyectos") : (canConfig ? "/config/catalogo" : kpi ? "/indicadores" : "/proyectos"),
         focus: ess.length ? `es-${ess[0].id}` : undefined,
         icon: kpi ? Gauge : FolderKanban, color: lae?.color, score: sc,

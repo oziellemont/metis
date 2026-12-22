@@ -18,7 +18,7 @@ export const tenant: Tenant = {
   reminders: { enabled: true, days: [25, 1, 3], hour: 9, timezone: "America/Monterrey", escalateToManager: true, channels: { email: true, whatsapp: false } },
   rv: { enabled: true, cadenceWeeks: 6 },
   causal: DEMO_LINKS,
-  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true, calculated: true, commitmentSteps: true, stepDetails: true },
+  features: { cadence: true, periods: true, commitmentBoard: true, elementReviews: true, calculated: true, commitmentSteps: true, stepDetails: true, elementNum: true },
 };
 
 /** Catálogo de unidades. Las marcadas `system` vienen con mêtis; el cliente puede agregar/editar/quitar las suyas. */
@@ -84,16 +84,16 @@ export const scopes: Scope[] = [
 ];
 
 export const elements: Element[] = [
-  { id: "e-otif", type: "kpi", name: "Cumplimiento de entregas OTIF", formula: "Pedidos a tiempo y completos / Pedidos totales", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-2", allowedScopeTypeIds: ["st-nac", "st-reg", "st-cedis"] },
-  { id: "e-costlog", type: "kpi", name: "Costo logístico / Venta", formula: "Costo de distribución / Venta neta", unit: "%", unitId: "un-pct", direction: "down", laeId: "l-2", allowedScopeTypeIds: ["st-bu", "st-reg"] },
-  { id: "e-newacc", type: "kpi", name: "Venta a nuevas cuentas", formula: "Venta neta de clientes con antigüedad < 12 meses", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-reg"] },
-  { id: "e-rot", type: "kpi", name: "Rotación de personal operativo", formula: "Bajas del mes / Plantilla promedio", unit: "%", unitId: "un-pct", direction: "down", laeId: "l-4", allowedScopeTypeIds: ["st-plant", "st-reg", "st-nac"] },
-  { id: "e-nps", type: "kpi", name: "NPS de clientes", formula: "% promotores − % detractores", unit: "pts", unitId: "un-pts", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac", "st-reg"] },
-  { id: "e-venta", type: "kpi", name: "Venta neta", formula: "Venta neta del mes", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
-  { id: "e-ebitdamxn", type: "kpi", name: "EBITDA", formula: "Utilidad antes de intereses, impuestos, depreciación y amortización", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
-  { id: "e-ebitda", type: "kpi", name: "Margen EBITDA", formula: "EBITDA ÷ Venta neta × 100", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
-  { id: "e-wms", type: "project", name: "Implementación WMS", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-2", allowedScopeTypeIds: ["st-plant", "st-cedis"] },
-  { id: "e-portal", type: "project", name: "Portal de clientes", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac"] },
+  { id: "e-otif", num: 1, type: "kpi", name: "Cumplimiento de entregas OTIF", formula: "Pedidos a tiempo y completos / Pedidos totales", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-2", allowedScopeTypeIds: ["st-nac", "st-reg", "st-cedis"] },
+  { id: "e-costlog", num: 2, type: "kpi", name: "Costo logístico / Venta", formula: "Costo de distribución / Venta neta", unit: "%", unitId: "un-pct", direction: "down", laeId: "l-2", allowedScopeTypeIds: ["st-bu", "st-reg"] },
+  { id: "e-newacc", num: 3, type: "kpi", name: "Venta a nuevas cuentas", formula: "Venta neta de clientes con antigüedad < 12 meses", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-reg"] },
+  { id: "e-rot", num: 4, type: "kpi", name: "Rotación de personal operativo", formula: "Bajas del mes / Plantilla promedio", unit: "%", unitId: "un-pct", direction: "down", laeId: "l-4", allowedScopeTypeIds: ["st-plant", "st-reg", "st-nac"] },
+  { id: "e-nps", num: 5, type: "kpi", name: "NPS de clientes", formula: "% promotores − % detractores", unit: "pts", unitId: "un-pts", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac", "st-reg"] },
+  { id: "e-venta", num: 6, type: "kpi", name: "Venta neta", formula: "Venta neta del mes", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-ebitdamxn", num: 7, type: "kpi", name: "EBITDA", formula: "Utilidad antes de intereses, impuestos, depreciación y amortización", unit: "$", unitId: "un-mxn", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-ebitda", num: 8, type: "kpi", name: "Margen EBITDA", formula: "EBITDA ÷ Venta neta × 100", unit: "%", unitId: "un-pct", direction: "up", laeId: "l-1", allowedScopeTypeIds: ["st-nac", "st-bu"] },
+  { id: "e-wms", num: 9, type: "project", name: "Implementación WMS", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-2", allowedScopeTypeIds: ["st-plant", "st-cedis"] },
+  { id: "e-portal", num: 10, type: "project", name: "Portal de clientes", formula: "Hitos completados / Hitos plan", unit: "% avance", unitId: "un-adv", direction: "up", laeId: "l-3", allowedScopeTypeIds: ["st-nac"] },
 ];
 
 export const elementScopes: ElementScope[] = [

@@ -91,3 +91,9 @@ export function Sparkline({ values, targets, dir, className }: { values: (number
     </svg>
   );
 }
+
+/** Número del indicador o proyecto («#14»), discreto junto al nombre. Nada si aún no tiene número. */
+export function ElNum({ num, className }: { num?: number; className?: string }) {
+  if (!num) return null;
+  return <span className={clsx("shrink-0 text-[0.85em] font-normal tabular-nums tracking-normal text-slate-400", className)} title={`Número del elemento: ${num}`}>#{num}</span>;
+}

@@ -5,7 +5,7 @@ import { Backdrop, Dropdown } from "@/components/ui/motion";
 import Link from "next/link";
 import { Plus, FileSpreadsheet, X, Pencil, Trash2, Target, FolderKanban, Calculator } from "lucide-react";
 import { useMetis, newId } from "@/lib/store";
-import { PageHeader } from "@/components/ui/primitives";
+import { ElNum, PageHeader } from "@/components/ui/primitives";
 import { DIR, TYPE } from "@/lib/labels";
 import type { Direction, Element, ElementType, FormulaInput, FormulaOp } from "@/lib/domain/types";
 import { FORMULA_OPS, FORMULA_OP_LIST, describeFormula, formulaError, formulaOf, wouldCycle } from "@/lib/domain/formulas";
@@ -50,7 +50,7 @@ export default function Catalogo() {
                 return (
                   <tr key={e.id} className="hover:bg-slate-50/60">
                     <td className="td"><span className={clsx("chip", e.type === "kpi" ? "bg-indigo-soft text-indigo" : "bg-sky-soft text-sky")}>{TYPE[e.type]}</span></td>
-                    <td className="td"><div className="flex items-center gap-2"><span className="font-medium">{e.name}</span>{formulaOf(s.formulas, e.id) && <span className="chip bg-indigo-soft text-indigo" title="Se calcula solo a partir de otros indicadores"><Calculator size={11} className="mr-1" /> Calculado</span>}</div><div className="text-xs text-slate-400">{e.formula}</div></td>
+                    <td className="td"><div className="flex items-center gap-2"><ElNum num={e.num} /><span className="font-medium">{e.name}</span>{formulaOf(s.formulas, e.id) && <span className="chip bg-indigo-soft text-indigo" title="Se calcula solo a partir de otros indicadores"><Calculator size={11} className="mr-1" /> Calculado</span>}</div><div className="text-xs text-slate-400">{e.formula}</div></td>
                     <td className="td text-slate-600">{e.unit}</td>
                     <td className="td" title={DIR[e.direction].long}>{DIR[e.direction].arrow}</td>
                     <td className="td text-xs text-slate-600"><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full" style={{ background: lae?.color }} />{lae?.name}</span></td>
@@ -106,7 +106,7 @@ function MeasureIn({ onRemove }: { onRemove?: (elementScopeId: string) => void }
           const e = s.elementOf(es.elementId); const sc = s.scopeOf(es.scopeId);
           return (
             <li key={es.id} className="flex items-center gap-2 text-xs">
-              <span className="font-medium truncate">{e.name}</span><span className="text-slate-400">·</span><span className="text-slate-600 truncate">{sc.name}</span>
+              <ElNum num={e.num} /><span className="font-medium truncate">{e.name}</span><span className="text-slate-400">·</span><span className="text-slate-600 truncate">{sc.name}</span>
               <span className="ml-auto w-[9rem] shrink-0"><Dropdown label={`Owner de ${e.name} en ${sc.name}`} title="Owner · dueño del resultado, captura el dato" className="input !py-0.5 !px-2 !text-xs" value={es.ownerUserId} onChange={(v) => s.upsertElementScope({ ...es, ownerUserId: v })}
                 options={[{ value: "", label: "Sin Owner" }, ...s.users.map((u) => ({ value: u.id, label: u.name }))]} /></span>
               {onRemove && <button className="p-0.5 text-slate-300 hover:text-coral" title="Dejar de medir aquí" aria-label={`Quitar ${e.name} de ${sc.name}`} onClick={() => onRemove(es.id)}><X size={13} /></button>}

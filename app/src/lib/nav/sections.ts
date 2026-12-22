@@ -8,14 +8,15 @@
 export type SectionKey = "inicio" | "estrategia" | "desempeno" | "ejecucion" | "compromisos" | "config";
 export type BadgeKey = "carga" | "sesiones" | "compromisos";
 
-export type NavTab = { href: string; label: string; badge?: BadgeKey; requiresCadence?: boolean; requiresTeam?: boolean };
+export type NavTab = { href: string; label: string; badge?: BadgeKey; requiresCadence?: boolean; requiresTeam?: boolean; requiresConfig?: boolean };
 export type NavSection = { key: SectionKey; label: string; tabs: NavTab[] };
 
 export const SECTIONS: NavSection[] = [
   { key: "inicio", label: "Inicio", tabs: [{ href: "/inicio", label: "Inicio" }] },
   {
     key: "estrategia", label: "Estrategia", tabs: [
-      { href: "/config/estrategia", label: "MEGA y LAE" },
+      // la versión editable del mapa: sólo admin y líderes (los demás ven el Mapa de alineación)
+      { href: "/config/estrategia", label: "MEGA y LAE", requiresConfig: true },
       { href: "/mapa", label: "Mapa de alineación" },
       { href: "/indicadores", label: "Indicadores" },
       { href: "/proyectos", label: "Proyectos" },
@@ -51,11 +52,11 @@ export const SECTIONS: NavSection[] = [
 const clean = (path: string) => (path || "/").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 const matches = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
-/** Secciones y pestañas que ve una persona. Mi equipo (en Desempeño): sólo con reportes directos; Configuración: admin o líder. */
+/** Secciones y pestañas que ve una persona. Mi equipo (en Desempeño): sólo con reportes directos; Configuración y MEGA y LAE: admin o líder. */
 export function visibleSections(o: { canConfig: boolean; hasTeam: boolean; cadence: boolean }): NavSection[] {
   return SECTIONS
     .filter((s) => (s.key === "config" ? o.canConfig : true))
-    .map((s) => ({ ...s, tabs: s.tabs.filter((t) => (!t.requiresCadence || o.cadence) && (!t.requiresTeam || o.hasTeam)) }));
+    .map((s) => ({ ...s, tabs: s.tabs.filter((t) => (!t.requiresCadence || o.cadence) && (!t.requiresTeam || o.hasTeam) && (!t.requiresConfig || o.canConfig)) }));
 }
 
 /** Pestaña activa para una ruta (gana la coincidencia más larga; /sesiones/123 → Sesiones). */

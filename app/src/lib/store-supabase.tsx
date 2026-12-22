@@ -234,10 +234,20 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
   }, [db, run]);
 
   const upsertElement: MetisStore["upsertElement"] = useCallback((el) => {
-    setData((d) => ({ ...d, elements: d.elements.some((e) => e.id === el.id) ? d.elements.map((e) => (e.id === el.id ? el : e)) : [...d.elements, el] }));
+    setData((d) => {
+      const prev = d.elements.find((e) => e.id === el.id);
+      const next = { ...el, num: prev?.num ?? el.num };
+      return { ...d, elements: prev ? d.elements.map((e) => (e.id === el.id ? next : e)) : [...d.elements, next] };
+    });
+    const numbered = !!dataRef.current.tenant.features?.elementNum;
     const write = (async () => {
-      const r = await db.from("elements").upsert(toDb.element(T, el));
+      const r = numbered
+        ? await db.from("elements").upsert(toDb.element(T, el)).select("id, num").maybeSingle()
+        : await db.from("elements").upsert(toDb.element(T, el));
       if (r.error) return r;
+      // el número lo asigna la base (0041): se trae para mostrarlo sin recargar
+      const num = (r.data as { num?: number } | null)?.num;
+      if (typeof num === "number") setData((d) => ({ ...d, elements: d.elements.map((e) => (e.id === el.id ? { ...e, num } : e)) }));
       const del = await db.from("element_allowed_scope_types").delete().eq("element_id", el.id);
       if (del.error) return del;
       if (!el.allowedScopeTypeIds.length) return;
