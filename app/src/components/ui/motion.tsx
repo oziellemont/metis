@@ -606,7 +606,14 @@ export function ExpandFrame({ origin, onClosed, label, children }: {
     const bar = window.innerWidth - root.clientWidth;
     root.style.overflow = "hidden";
     if (bar > 0) root.style.paddingRight = `${bar}px`;
-    return () => { window.removeEventListener("resize", resize); root.style.overflow = prev; root.style.paddingRight = prevPad; };
+    // la pantalla de atrás queda tapada por el marco: no se desenfoca (el desenfoque se repintaba
+    // en cada movimiento del cursor dentro de las ventanas que se abren encima y se sentía lento)
+    root.dataset.expand = String(Number(root.dataset.expand || "0") + 1);
+    return () => {
+      window.removeEventListener("resize", resize); root.style.overflow = prev; root.style.paddingRight = prevPad;
+      const n = Math.max(0, Number(root.dataset.expand || "1") - 1);
+      if (n) root.dataset.expand = String(n); else delete root.dataset.expand;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
