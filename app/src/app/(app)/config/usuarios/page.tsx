@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Backdrop, Dropdown } from "@/components/ui/motion";
-import { FileSpreadsheet, Plus, KeyRound, Copy, RefreshCw, RotateCw, X, Mail, Send, Ban, Check, Link2, Loader2, AlertTriangle } from "lucide-react";
+import { FileSpreadsheet, Plus, RotateCw, X, Mail, Send, Ban, Check, Loader2, AlertTriangle } from "lucide-react";
 import { useMetis } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/ui/primitives";
 import type { Invitation, User } from "@/lib/domain/types";
@@ -23,40 +23,23 @@ export default function Usuarios() {
   const [inviting, setInviting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [showAllInv, setShowAllInv] = useState(false);
-  const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [resend, setResend] = useState<Record<string, SendState>>({});
   const doResend = async (id: string) => {
     setResend((r) => ({ ...r, [id]: { state: "sending" } }));
     const res = await sendInvitationEmail(id);
     setResend((r) => ({ ...r, [id]: res }));
   };
-  const code = s.tenant.joinCode ?? "—";
   const isAdmin = s.userOf(s.currentUserId).role === "admin";
-  const joinUrl = typeof window !== "undefined" ? `${window.location.origin}/unirme` : "/unirme";
-  const copy = (what: "code" | "link") => { navigator.clipboard?.writeText(what === "code" ? code : `${joinUrl}?code=${code}`); setCopied(what); setTimeout(() => setCopied(null), 1500); };
 
   return (
     <>
       <PageHeader title="Usuarios y roles" subtitle="Jerarquía jefe–colaborador. Si alguien cambia de jefe, sus aprobaciones y sesiones se actualizan solas."
         actions={<>{isAdmin && <button className="btn-ghost" onClick={() => setImporting(true)}><FileSpreadsheet size={14} /> Importar organigrama</button>}<button className="btn-primary" onClick={() => setInviting(true)}><Plus size={14} /> Invitar usuario</button></>} />
 
-      <div className="grid gap-4 lg:grid-cols-3 mb-4">
-        <div className="lg:col-span-2 card p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-indigo-soft text-indigo flex items-center justify-center shrink-0"><KeyRound size={22} /></div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs text-slate-500">Código de empresa</div>
-            <div className="font-mono text-2xl font-semibold tracking-widest">{code}</div>
-            <p className="text-xs text-slate-500 mt-1">Compártelo con tu equipo: inician sesión con su correo en <span className="font-medium text-ink">{joinUrl}</span>, capturan el código y quedan dentro del espacio de {s.tenant.name}. Si lo regeneras, el anterior deja de servir (los que ya entraron no se afectan).</p>
-          </div>
-          <div className="flex flex-wrap sm:flex-col gap-2 shrink-0">
-            <button className="btn-ghost !py-1.5" onClick={() => copy("code")}>{copied === "code" ? <Check size={14} /> : <Copy size={14} />} Copiar código</button>
-            <button className="btn-ghost !py-1.5" onClick={() => copy("link")}>{copied === "link" ? <Check size={14} /> : <Link2 size={14} />} Copiar enlace</button>
-            <button className="btn-ghost !py-1.5 text-slate-500" onClick={() => { if (confirm("¿Regenerar el código? El actual dejará de funcionar.")) s.regenerateJoinCode(); }}><RefreshCw size={14} /> Regenerar</button>
-          </div>
-        </div>
+      <div className="mb-4">
         <div className="card p-5">
           <h3 className="font-semibold mb-1 flex items-center gap-2"><Mail size={16} className="text-indigo" /> Invitaciones</h3>
-          {s.invitations.length === 0 ? <p className="text-xs text-slate-500">Aún no has invitado a nadie por correo.</p> : (
+          {s.invitations.length === 0 ? <p className="text-xs text-slate-500">Aún no has invitado a nadie. Sólo entran las personas que invites aquí.</p> : (
             <ul className="divide-y divide-slate-100 -mx-1 max-h-[22rem] overflow-y-auto">
               {s.invitations.filter((i) => i.status === "pending").concat(s.invitations.filter((i) => i.status !== "pending")).slice(0, showAllInv ? 500 : 12).map((i) => (
                 <li key={i.id} className="flex items-center gap-2 py-2 px-1 text-sm">
@@ -133,7 +116,6 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     return () => { alive = false; clearTimeout(t); };
   }, [done, s.mode]);
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email);
-  const link = typeof window !== "undefined" && done ? `${window.location.origin}/login?inv=${done.token ?? done.id}` : "";
   return (
     <Backdrop onClose={onClose}>
       <div className="card w-full max-w-md p-6">
@@ -147,11 +129,9 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
                   : mail?.state === "error" || mail?.state === "manual" ? <><AlertTriangle size={14} /> Invitación guardada, pero el correo no salió</>
                   : <><Send size={14} /> Invitación lista para {done.email}</>}
               </div>
-              <p className="text-slate-600 text-xs mt-1">{mail?.state === "error" || mail?.state === "manual" ? `${mail.msg} ` : ""}Al abrir el enlace e iniciar sesión con ese correo, entra directo al espacio de {s.tenant.name} con {done.title || ROLE[done.role]} como cargo.</p>
+              <p className="text-slate-600 text-xs mt-1">{mail?.state === "error" || mail?.state === "manual" ? `${mail.msg} ` : ""}El enlace llega sólo a ese correo. Al abrirlo elige su contraseña y entra al espacio de {s.tenant.name} como {done.title || ROLE[done.role]}.</p>
               {mail?.state === "error" && <button className="mt-2 text-xs font-medium text-indigo inline-flex items-center gap-1" onClick={() => { setMail({ state: "sending" }); sendInvitationEmail(done.id).then(setMail); }}><RotateCw size={12} /> Reintentar envío</button>}
             </div>
-            <label className="label mt-4">{mail?.state === "sent" ? "Por si no le llega: también puedes mandarle este enlace por WhatsApp" : "Enlace de la invitación · mándaselo por correo o WhatsApp"}</label>
-            <div className="flex gap-2"><input className="input font-mono text-xs" readOnly value={link} /><button className="btn-ghost" onClick={() => navigator.clipboard?.writeText(link)}><Copy size={14} /></button></div>
             <div className="mt-5 flex justify-end"><button className="btn-primary" onClick={onClose}>Listo</button></div>
           </div>
         ) : (
@@ -162,7 +142,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
               <div><label className="label">Reporta a</label><Dropdown label="Reporta a" value={f.managerId} onChange={(v) => setF({ ...f, managerId: v })} options={s.users.map((u) => ({ value: u.id, label: u.name }))} /></div>
             </div>
             <div className="mt-3"><label className="label">Cargo (opcional)</label><input className="input" placeholder="Gerente de Ventas · Región Norte" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-            <p className="mt-3 text-[11px] text-slate-400">Recibe un correo con un enlace. Si inicia sesión con ese mismo correo, la invitación se aplica sola; también puede entrar con el código de empresa.</p>
+            <p className="mt-3 text-[11px] text-slate-400">Le llega un correo para elegir su contraseña. Después entra siempre con ese correo y esa contraseña.</p>
             <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={!valid} onClick={() => setDone(s.invite({ email: f.email.trim(), role: f.role, managerId: f.managerId, title: f.title.trim() || undefined }))}><Send size={14} /> Enviar invitación</button></div>
           </>
         )}

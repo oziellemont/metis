@@ -209,7 +209,7 @@ export const GUIDES: Record<string, Guide> = {
   "/config/usuarios": {
     title: "Usuarios y roles",
     purpose: "Quién entra a mêtis, su rol y a quién le reporta.",
-    steps: ["Comparte el código de empresa o invita por correo.", "Asigna rol y jefe directo.", "Revisa la columna Academy para ver quién ya terminó su capacitación."],
+    steps: ["Invita a cada persona por correo: ahí elige su contraseña.", "Asigna rol y jefe directo.", "Revisa la columna Academy para ver quién ya terminó su capacitación."],
     faqs: [
       { q: "¿Qué puede hacer cada rol?", a: "Administrador: todo, incluida la configuración. Gerente: configuración y su equipo. Colaborador: su espacio, scorecard y cargas." },
       { q: "¿Por qué es importante el jefe directo?", a: "Define quién aprueba cada scorecard y quién aparece en «Mi equipo»." },

@@ -416,13 +416,6 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, invitations: d.invitations.map((i) => (i.id === id ? { ...i, status: "revoked" } : i)) }));
     run("No se revocó la invitación", () => db.from("invitations").update({ status: "revoked" }).eq("id", id));
   }, [db, run]);
-  const regenerateJoinCode: MetisStore["regenerateJoinCode"] = useCallback(async () => {
-    const r = await db.rpc("regenerate_join_code", { p_tenant: T });
-    if (r.error) { setSyncError(`No se regeneró el código: ${friendlyDbError(r.error.message)}`); return dataRef.current.tenant.joinCode ?? ""; }
-    const code = String(r.data);
-    setData((d) => ({ ...d, tenant: { ...d.tenant, joinCode: code } }));
-    return code;
-  }, [db, T]);
 
   const updateMember: MetisStore["updateMember"] = useCallback((userId, patch) => {
     const prev = dataRef.current.users.find((u) => u.id === userId);
@@ -574,15 +567,15 @@ export function SupabaseMetisProvider({ children }: { children: ReactNode }) {
     mode: "supabase", tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, saving: pending > 0,
     year, month, currentUserId: me, setMonth, setCurrentUser: noop,
     saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, upsertProjectDetails, saveElementReview, approveSession,
   }), [data, year, month, tenants, switchTenant, isPlatformAdmin, syncError, clearSyncError, pending, me, noop, saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard,
     updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType, upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit,
-    invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
+    invite, importOrg, revokeInvitation, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, upsertProjectDetails, saveElementReview, approveSession]);
 
   if (status === "no-tenant") {
-    return <Gate title="Aún no perteneces a ninguna empresa" body="Captura el código de tu empresa o abre la invitación que te enviaron." href="/unirme" cta="Unirme a mi empresa" extra={isPlatformAdmin ? { href: "/consola", cta: "Ir a la consola mêtis" } : undefined} />;
+    return <Gate title="Aún no perteneces a ninguna empresa" body="Pide al administrador de tu empresa que invite a tu correo." href="/unirme" cta="Revisar mi acceso" extra={isPlatformAdmin ? { href: "/consola", cta: "Ir a la consola mêtis" } : undefined} />;
   }
   if (status === "error") {
     return <Gate title="No pudimos abrir el portal" body={loadError} href="/inicio" cta="Reintentar" onClick={() => window.location.reload()} />;

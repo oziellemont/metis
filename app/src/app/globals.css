@@ -284,3 +284,32 @@ html[data-expand] .stage-root { transform: none; filter: none; transition: none;
 .deck-dot { animation: deck-dot 1.6s ease-in infinite; }
 @media (prefers-reduced-motion: reduce) { .deck-rise, .deck-fade, .deck-grow, .deck-pop, .deck-float, .deck-progress, .deck-ping, .deck-dot { animation: none; } }
 html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !important; transition: none !important; }
+
+/* Acceso: vidrio ahumado y puntos → casillas → palomita */
+.vidrio { position: relative; isolation: isolate; border-radius: 24px; border: 1px solid rgb(255 255 255 / .12); background: linear-gradient(155deg, rgb(62 56 92 / .5), rgb(24 21 44 / .62)); -webkit-backdrop-filter: blur(28px) saturate(130%); backdrop-filter: blur(28px) saturate(130%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 40px 90px -40px rgb(0 0 0 / .75); animation: vidrio-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.vidrio::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(340px circle at var(--mx, 20%) var(--my, 0%), rgb(157 143 255 / .16), transparent 70%); pointer-events: none; }
+.vidrio-alto { overflow: hidden; border-radius: inherit; transition: height .5s cubic-bezier(.2,.8,.2,1); }
+.vidrio-humo { animation: vidrio-humo .55s cubic-bezier(.2,.8,.2,1) both; }
+.vidrio-pastilla { transition: transform .5s cubic-bezier(.3,1.25,.5,1); }
+.humo-a { animation: humo 22s ease-in-out infinite alternate; }
+.humo-b { animation: humo 28s ease-in-out infinite alternate-reverse; }
+@keyframes vidrio-in { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes vidrio-humo { from { opacity: 0; transform: translateY(8px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes humo { from { transform: translate3d(-6%, -4%, 0) scale(1); } to { transform: translate3d(8%, 7%, 0) scale(1.18); } }
+.clave-pieza { position: absolute; left: 0; top: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; transform: translateX(var(--a)); animation: clave-casilla .5s cubic-bezier(.3,1.4,.5,1) calc(var(--i) * 28ms) both; }
+.clave-pieza i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.clave-sobra { animation-name: clave-sobra; }
+.clave[data-fase="listo"] .clave-pieza { animation: clave-rueda .55s cubic-bezier(.6,0,.3,1) calc(var(--r) * 45ms) both; }
+.clave[data-fase="listo"] .clave-sobra { display: none; }
+.clave-check { position: absolute; left: calc(50% - 20px); top: calc(50% - 20px); width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #6D5DF6; color: #fff; animation: clave-check .5s cubic-bezier(.3,1.5,.5,1) .5s both; }
+.clave-check path { stroke-dasharray: 1; animation: clave-trazo .35s ease-out .72s both; }
+.clave-no { animation: clave-no .4s ease-out; }
+@keyframes clave-casilla { from { transform: translateX(var(--de)) scale(.2); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 0 transparent; } to { transform: translateX(var(--a)) scale(1); border-radius: 9px; background: rgb(157 143 255 / .16); box-shadow: inset 0 0 0 1.5px rgb(157 143 255 / .75); } }
+@keyframes clave-sobra { from { transform: translateX(var(--de)) scale(.2); opacity: 1; } to { transform: translateX(var(--a)) scale(.2); opacity: 0; } }
+@keyframes clave-rueda { from { transform: translateX(var(--a)) rotate(0); border-radius: 9px; background: rgb(157 143 255 / .16); box-shadow: inset 0 0 0 1.5px rgb(157 143 255 / .75); } 85% { opacity: 1; } to { transform: translateX(var(--centro)) rotate(var(--giro)); border-radius: 50%; background: #6D5DF6; box-shadow: inset 0 0 0 1.5px #6D5DF6; opacity: 0; } }
+@keyframes clave-check { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes clave-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes clave-no { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.acceso-campo:-webkit-autofill, .acceso-campo:-webkit-autofill:focus { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 99999s; }
+.clave[data-fase="cajas"] .acceso-campo:-webkit-autofill, .clave[data-fase="listo"] .acceso-campo:-webkit-autofill { -webkit-text-fill-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .vidrio, .vidrio-humo, .humo-a, .humo-b, .clave-pieza, .clave-check, .clave-check path, .clave-no { animation: none !important; } .vidrio-alto, .vidrio-pastilla { transition: none; } .clave-pieza { border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgb(157 143 255 / .75); } .clave-sobra, .clave[data-fase="listo"] .clave-pieza { display: none; } }

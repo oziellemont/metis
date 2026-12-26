@@ -139,9 +139,13 @@ export async function middleware(req: NextRequest) {
     if (!data || data.length === 0) { const u = req.nextUrl.clone(); u.pathname = "/unirme"; u.search = ""; return NextResponse.redirect(u); }
   }
   if (path === "/login" && user) {
-    // Ya tiene sesión: respeta ?next (p. ej. /unirme?code=ANDES-2026&auto=1) o manda a /unirme.
-    const n = req.nextUrl.searchParams.get("next");
-    return NextResponse.redirect(new URL(n && n.startsWith("/") ? n : "/unirme", req.url));
+    const inv = req.nextUrl.searchParams.get("inv");
+    // Enlace del correo de invitación: la pantalla decide (puede ser para una cuenta distinta a la de esta sesión).
+    if (inv && req.nextUrl.searchParams.get("k")) return res;
+    // Ya tiene sesión: respeta ?next (sólo rutas de este sitio) o manda a /unirme, que abre su empresa.
+    const n = ceoSafeNext(req.nextUrl.searchParams.get("next"), "/unirme");
+    const to = inv ? `/unirme?inv=${encodeURIComponent(inv)}` : n.split(/[?#]/)[0] === "/login" ? "/unirme" : n;
+    return keep(NextResponse.redirect(new URL(to, req.url)));
   }
   return res;
 }

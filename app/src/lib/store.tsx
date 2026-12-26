@@ -44,11 +44,6 @@ function settle(d0: Persisted): Persisted {
   const r = recalcResults({ formulas: d.formulas, elementScopes: d.elementScopes, results: d.results, periodEvents: d.periodEvents }, new Date().toISOString(), newId);
   return r.changed ? { ...d, results: r.results, resultHistory: [...r.resultHistory.reverse(), ...d.resultHistory] } : d;
 }
-export function makeJoinCode(prefix: string) {
-  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];
-  return `${prefix.replace(/[^A-Za-z]/g, "").slice(0, 5).toUpperCase() || "METIS"}-${c}`;
-}
 
 /** Elige el proveedor: datos reales (Supabase) si hay credenciales; si no, demo local. */
 export function MetisProvider({ children }: { children: ReactNode }) {
@@ -219,11 +214,6 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
   const revokeInvitation: MetisStore["revokeInvitation"] = useCallback((id) => {
     setData((d) => ({ ...d, invitations: d.invitations.map((i) => (i.id === id ? { ...i, status: "revoked" } : i)) }));
   }, []);
-  const regenerateJoinCode: MetisStore["regenerateJoinCode"] = useCallback(async () => {
-    const code = makeJoinCode(data.tenant.name);
-    setData((d) => ({ ...d, tenant: { ...d.tenant, joinCode: code } as Tenant }));
-    return code;
-  }, [data.tenant.name]);
   const createScorecard: MetisStore["createScorecard"] = useCallback((userId) => {
     setData((d) => {
       if (d.scorecards.some((s) => s.userId === userId && s.year === YEAR)) return d;
@@ -348,10 +338,10 @@ function DemoMetisProvider({ children }: { children: ReactNode }) {
     syncError: null, clearSyncError: () => {}, saving: false,
     year: YEAR, month, currentUserId, setMonth, setCurrentUser,
     saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, upsertProjectDetails, saveElementReview, approveSession,
   }), [data, month, currentUserId, saveResult, saveFormula, removeFormula, closePeriod, reopenPeriod, transition, createScorecard, updateItem, addItem, removeItem, upsertElement, upsertElementScope, addScope, addScopeType, removeCatalog, removeScopeType,
-    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, regenerateJoinCode, updateMember, updateReminders, updateRv, updateCausal, reset,
+    upsertObjective, removeObjective, upsertLae, removeLae, upsertUnit, removeUnit, invite, importOrg, revokeInvitation, updateMember, updateReminders, updateRv, updateCausal, reset,
     upsertSession, removeSession, upsertCommitment, removeCommitment, addCommitmentNote, removeCommitmentNote, upsertStep, removeStep, upsertProjectDetails, saveElementReview, approveSession]);
 
   return <MetisCtx.Provider value={value}>{children}</MetisCtx.Provider>;

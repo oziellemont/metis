@@ -61,7 +61,7 @@ Correo: `hola@metisalign.mx` (contacto) y `recordatorios@metisalign.mx` (Resend,
    6. `supabase/migrations/0005_portal_por_cliente.sql` — **portal por cliente**: candados entre empresas, consola METIS, marca por empresa, Realtime.
    7. `supabase/migrations/0006_borrar_cliente.sql` — RPC `delete_tenant` para borrar un cliente desde la consola (sólo platform admins; exige escribir el nombre exacto).
 3. En Supabase → Project Settings → **Data API** → *Exposed schemas*: agrega `metis` (además de `public`). Sin esto la API responde `PGRST106 Invalid schema: metis` y el login/unirme no puede leer membresías ni llamar los RPC.
-4. En Supabase → Authentication → URL Configuration: Site URL = tu dominio de Vercel y agrega `https://<dominio>/auth/callback` a Redirect URLs. Activa el proveedor Email (magic link) y, si quieres, Google.
+4. En Supabase → Authentication → URL Configuration: Site URL = tu dominio de Vercel y agrega `https://<dominio>/auth/callback` a Redirect URLs. Activa el proveedor Email (contraseña) y, si quieres, Google.
 5. En Vercel → Settings → General: **Root Directory = `app`** y Framework Preset = Next.js (un build que termina en 2–3 s es señal de que está desplegando la raíz del repo). Para que el sitio sea público, en Settings → **Deployment Protection** desactiva *Vercel Authentication* para Production (si no, cualquier visitante y el cron reciben un 302 al SSO de Vercel).
 6. Para los correos de recordatorio crea una cuenta en [Resend](https://resend.com), verifica tu dominio y carga `RESEND_API_KEY` y `EMAIL_FROM`. Sin ellas el cron corre en *dry-run* (sólo registra).
 7. El cron ya está declarado en `app/vercel.json` (diario 15:00 UTC = 9:00 Monterrey). Vercel lo activa solo al desplegar; prueba manual: `GET /api/cron/recordatorios?dry=1&force=1` con header `Authorization: Bearer $CRON_SECRET`.
@@ -70,9 +70,11 @@ Para regenerar el seed cuando cambien los datos demo: `npx tsx scripts/gen-seed-
 
 ### Cómo entra un usuario al círculo de su empresa
 
-1. `/login` — inicia sesión con su correo (magic link) o Google. Supabase crea `auth.users` y un trigger crea `metis.profiles`.
-2. `/unirme` — captura el **código de empresa** (p. ej. `ANDES-2026`, visible en *Usuarios y roles*) → RPC `metis.join_with_code` crea su `membership`. O bien llega desde el enlace de una **invitación** (`/login?inv=<token>`) → RPC `metis.accept_invitation`. Si su correo ya tenía invitación pendiente, se acepta sola al registrarse.
-3. Desde ese momento RLS le muestra sólo los datos de su empresa; el `middleware.ts` manda a `/login` si no hay sesión y a `/unirme` si no pertenece a ninguna empresa.
+1. Un administrador la invita por correo (*Usuarios y roles*, importación de organigrama o Consola). No hay registro abierto ni código de empresa.
+2. El enlace del correo (`/login?inv=<token>&k=<llave>`) abre «Crea tu contraseña» con su correo ya puesto. La llave (`lib/invitations/llave.ts`, HMAC con `SUPABASE_SERVICE_ROLE_KEY`) sólo viaja en el correo y nunca se muestra en la plataforma. Si se cambia esa variable, los enlaces ya enviados dejan de servir y se reenvían. `/api/invitaciones/activar` crea la cuenta confirmada y la base aplica la invitación.
+3. Desde entonces entra en `/login` con correo y contraseña (o Google con el mismo correo). «¿Olvidaste tu contraseña?» lleva a `/login/nueva-contrasena`. Una cuenta que ya existía nunca cambia su contraseña desde la invitación.
+4. RLS le muestra sólo los datos de su empresa; `middleware.ts` manda a `/login` sin sesión y a `/unirme` sin empresa (ahí se aplica su invitación o se le explica que le falta una).
+5. `0043_acceso_por_invitacion.sql` cierra `join_with_code` y las funciones internas en la base. Prueba: `supabase/tests/acceso_test.sql`; reversa: `docs/sql/0043_revertir.sql`.
 
 ### Portal por cliente (aislamiento multi-empresa)
 
@@ -82,7 +84,7 @@ Una sola app y una sola base de datos; **cada fila lleva `tenant_id`** y el aisl
 - **Candados** (0005): trigger `assert_same_tenant` impide ligar filas de empresas distintas (p. ej. un resultado de A sobre un alcance de B) y `forbid_tenant_change` impide mover una fila a otra empresa.
 - **Proveedor Supabase** (`src/lib/store-supabase.tsx`): con Supabase configurado, todo lo que se guarda (estrategia, catálogo, alcances, unidades, scorecards, resultados, usuarios, recordatorios) va a la base de datos; los demás miembros lo ven al instante por **Realtime** (y al volver a la pestaña). Sin Supabase la app cae al modo demo (localStorage).
 - **Varias empresas**: si alguien pertenece a más de una, aparece un selector arriba; la empresa activa se recuerda en el navegador (`metis-active-tenant`) o con `?empresa=<slug>`.
-- **Consola METIS** (`/consola`, sólo `metis.platform_admins`): lista de clientes, alta de cliente (`create_tenant` → código de equipo + invitación al dueño), "Entrar como consultor" y **borrar cliente** (aviso de confirmación tipo iOS donde hay que escribir el nombre; borra en cascada todos sus datos pero no las cuentas de usuario).
+- **Consola METIS** (`/consola`, sólo `metis.platform_admins`): lista de clientes, alta de cliente (`create_tenant` → invitación al dueño), "Entrar como consultor" y **borrar cliente** (aviso de confirmación tipo iOS donde hay que escribir el nombre; borra en cascada todos sus datos pero no las cuentas de usuario).
 - **Prueba de integración** (`src/lib/portal.it.test.ts`): verifica con JWT por usuario que una empresa no puede leer ni escribir datos de otra. Se salta si no existen `METIS_IT_URL` y `METIS_IT_JWT_SECRET` (apunta a un Supabase/PostgREST de pruebas, nunca a producción).
 
 **Configurar un cliente nuevo:** Consola → Alta de cliente → (dueño entra con su invitación) → Estrategia (objetivos y LAE) → Catálogo de elementos → "Medir aquí" (elemento + alcance + Owner) → cada quien crea su Scorecard y agrega elementos → Carga mensual.
@@ -117,16 +119,16 @@ Reglas de marca: espacio libre mínimo = altura de la "ê"; mínimo 90 px de anc
 | **Flujo de scorecard** | Borrador → Enviado → Aprobado / Ajustes solicitados / Denegado, con historial. |
 | **Unidades** | Catálogo por empresa (%, $, USD, ton, pzas, días…) con símbolo, posición y decimales. El cliente agrega/edita/quita; las que están en uso no se borran. |
 | **Recordatorios** | Cada mes METIS avisa por correo a cada Owner con datos pendientes (días y hora configurables) y, opcionalmente, manda un resumen al jefe. |
-| **Código de empresa / invitación** | Dos caminos para entrar al círculo de la empresa; ambos crean la `membership` que activa el RLS. |
+| **Invitación** | Único camino para entrar al círculo de la empresa; crea la `membership` que activa el RLS. |
 
 ## Rutas
 
 - `/` landing comercial · `/indice` Índice de Alineación (20 preguntas, resultado en pantalla + PDF)
 - `/inicio` panel · `/scorecard` mi scorecard · `/carga` carga mensual con propagación Owner→Contributor
 - `/mapa` mapa de alineación · `/equipo` aprobar scorecards · `/reportes` cumplimiento por colaborador/mes
-- `/login` `/unirme` acceso por correo + código de empresa o invitación · `/auth/callback` retorno de Supabase
+- `/login` `/unirme` acceso con correo y contraseña, sólo por invitación · `/auth/callback` retorno de Supabase
 - `/consola` consola METIS de clientes (sólo administradores de plataforma) · `/config/estrategia` objetivos y LAE
-- `/config/catalogo` `/config/alcances` `/config/unidades` `/config/usuarios` (código de empresa, invitaciones) `/config/notificaciones` (recordatorios con vista previa)
+- `/config/catalogo` `/config/alcances` `/config/unidades` `/config/usuarios` (invitaciones) `/config/notificaciones` (recordatorios con vista previa)
 - `/api/cron/recordatorios` cron diario de Vercel
 - `/sesiones` `/compromisos` — v1 (placeholder)
 

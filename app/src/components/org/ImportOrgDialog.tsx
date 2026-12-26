@@ -198,7 +198,7 @@ export function ImportOrgDialog({ onClose }: { onClose: () => void }) {
                 </div>
               )}
               {!mail && !result.error && result.invited > 0 && (
-                <p className="mt-3 text-xs text-slate-500">{real ? "No se enviaron correos. Cuando quieras, mándalos desde la lista de Invitaciones o comparte el código de empresa." : "Demo: las invitaciones aparecen en la lista, sin correo."}</p>
+                <p className="mt-3 text-xs text-slate-500">{real ? "No se enviaron correos. Cuando quieras, mándalos desde la lista de Invitaciones." : "Demo: las invitaciones aparecen en la lista, sin correo."}</p>
               )}
 
               <div className="mt-5 flex justify-end gap-2">

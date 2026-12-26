@@ -30,7 +30,7 @@ export const PRIVACIDAD_ALIGN: DocLegal = {
     {
       id: "datos",
       title: "Datos que tratamos",
-      body: ["La plataforma es para empresas que contratan a mêtis. Para entrar necesitas una cuenta, que creas con Google o con tu correo, y una invitación o código de tu empresa. Tratamos:"],
+      body: ["La plataforma es para empresas que contratan a mêtis. Para entrar necesitas que tu empresa te invite por correo y una cuenta con ese correo, con contraseña o con Google. Tratamos:"],
       items: [
         "Datos de cuenta: nombre, correo electrónico y, si entras con Google o Microsoft, el identificador de tu cuenta y tu foto de perfil.",
         "Datos de tu papel en la empresa: puesto, área, equipo y permisos dentro de la plataforma.",

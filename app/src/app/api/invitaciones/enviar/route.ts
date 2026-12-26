@@ -2,16 +2,14 @@
  * Envía (o reenvía) por correo una invitación ya guardada.
  * Body: { id } o { token }. La lectura se hace con la sesión del usuario, así que RLS garantiza
  * que sólo puede mandarla un owner/admin/jefe de esa empresa o un admin de la plataforma.
+ * El enlace de activación nunca se devuelve aquí: sólo llega al correo invitado.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
 import { hasEmail, sendMail } from "@/lib/email";
-import { SITE_URL } from "@/lib/site";
-import { invitationEmail } from "@/lib/invitations/email";
+import { CAMPOS_INVITACION, correoDeInvitacion, type Invitacion } from "@/lib/invitations/servidor";
 
 export const dynamic = "force-dynamic";
-
-const ROLE: Record<string, string> = { owner: "Dueño del portal", admin: "Administrador", manager: "Jefe", member: "Colaborador" };
 
 export async function POST(req: NextRequest) {
   const sb = await supabaseServer();
@@ -23,14 +21,15 @@ export async function POST(req: NextRequest) {
   if (!body.id && !body.token) return NextResponse.json({ ok: false, error: "Falta la invitación." }, { status: 400 });
 
   const db = sb.schema("metis");
-  // Se lee con service role si existe (el admin de plataforma puede no ser miembro); el permiso se valida abajo.
-  const src = supabaseAdmin() ?? db;
+  // Se lee con service role (el admin de plataforma puede no ser miembro); el permiso se valida abajo.
+  const admin = supabaseAdmin();
+  if (!admin) return NextResponse.json({ ok: false, error: "Falta SUPABASE_SERVICE_ROLE_KEY en Vercel para enviar invitaciones." }, { status: 503 });
   // La invitación puede tardar un instante en existir (se guarda en paralelo desde el navegador).
-  let inv: { id: string; tenant_id: string; email: string; role: string; title: string | null; token: string; status: string; invited_by: string | null } | null = null;
+  let inv: Invitacion | null = null;
   for (let i = 0; i < 5 && !inv; i++) {
-    const q = src.from("invitations").select("id, tenant_id, email, role, title, token, status, invited_by");
+    const q = admin.from("invitations").select(CAMPOS_INVITACION);
     const r = await (body.id ? q.eq("id", body.id) : q.eq("token", body.token!)).maybeSingle();
-    inv = r.data ?? null;
+    inv = (r.data as Invitacion | null) ?? null;
     if (!inv) await new Promise((res) => setTimeout(res, 400));
   }
   if (!inv) return NextResponse.json({ ok: false, error: "No encontré la invitación o no tienes permiso para enviarla." }, { status: 404 });
@@ -45,31 +44,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Sólo un administrador o jefe puede enviar invitaciones." }, { status: 403 });
   }
 
-  const reader = supabaseAdmin() ?? db;
-  const [tenant, inviter] = await Promise.all([
-    reader.from("tenants").select("name").eq("id", inv.tenant_id).maybeSingle(),
-    reader.from("profiles").select("full_name").eq("id", inv.invited_by ?? u.user.id).maybeSingle(),
-  ]);
-  const tenantName = (tenant.data as { name?: string } | null)?.name ?? "tu empresa";
-  const inviterName = (inviter.data as { full_name?: string } | null)?.full_name ?? null;
-
-  const mail = invitationEmail({ tenantName, inviterName, role: inv.title || ROLE[inv.role] || null, appUrl: SITE_URL, token: inv.token, email: inv.email, alreadyMember: inv.status === "accepted" });
   if (!hasEmail) {
-    return NextResponse.json({ ok: false, notConfigured: true, link: mail.link, error: "El envío de correos aún no está configurado (falta RESEND_API_KEY en Vercel). Copia el enlace y mándalo por WhatsApp o correo." }, { status: 200 });
+    return NextResponse.json({ ok: false, notConfigured: true, error: "El envío de correos aún no está configurado (falta RESEND_API_KEY en Vercel)." }, { status: 200 });
   }
+  // Cada envío da 14 días completos, también al reenviar una que ya había vencido.
+  if (inv.status === "pending") {
+    const { error } = await admin.from("invitations").update({ expires_at: new Date(Date.now() + 14 * 86_400_000).toISOString() }).eq("id", inv.id);
+    if (error) return NextResponse.json({ ok: false, error: "No se pudo renovar la invitación. Intenta de nuevo." }, { status: 200 });
+  }
+  const mail = await correoDeInvitacion(admin, inv, u.user.id).catch(() => null);
+  if (!mail) return NextResponse.json({ ok: false, error: "No se pudo preparar el correo. Intenta de nuevo." }, { status: 200 });
   const r = await sendMail({ to: inv.email, subject: mail.subject, html: mail.html, text: mail.text });
-
-  const admin = supabaseAdmin();
-  if (admin) {
-    await admin.from("notification_log").insert({ tenant_id: inv.tenant_id, user_id: null, channel: "email", kind: "invitation", subject: mail.subject, status: r.ok ? "sent" : "failed", error: r.error ?? null });
-  }
-  if (!r.ok) return NextResponse.json({ ok: false, link: mail.link, error: explain(r.error ?? "") }, { status: 200 });
-  return NextResponse.json({ ok: true, to: inv.email, link: mail.link });
+  await admin.from("notification_log").insert({ tenant_id: inv.tenant_id, user_id: null, channel: "email", kind: "invitation", subject: mail.subject, status: r.ok ? "sent" : "failed", error: r.error ?? null });
+  if (!r.ok) return NextResponse.json({ ok: false, error: explain(r.error ?? "") }, { status: 200 });
+  return NextResponse.json({ ok: true, to: inv.email });
 }
 
 function explain(e: string) {
-  if (/domain is not verified|not verified/i.test(e)) return "El dominio de correo aún no está verificado en Resend. Mientras, copia el enlace y mándalo tú.";
+  if (/domain is not verified|not verified/i.test(e)) return "El dominio de correo aún no está verificado en Resend.";
   if (/only send testing emails|own email/i.test(e)) return "Resend está en modo prueba y sólo deja enviar a tu propio correo. Verifica el dominio metisalign.mx en Resend.";
-  if (/401|403|api key/i.test(e)) return "La API key de Resend no es válida. Mientras, copia el enlace y mándalo tú.";
+  if (/401|403|api key/i.test(e)) return "La API key de Resend no es válida.";
   return "No se pudo enviar el correo: " + e;
 }
