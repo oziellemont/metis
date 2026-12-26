@@ -8,7 +8,7 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: stri
     columnas: [
       ["Firma", [["Inicio", RUTAS.inicio.es], ["Soluciones", RUTAS.soluciones.es], ["Plataforma", RUTAS.plataforma.es], ["Contacto", RUTAS.contacto.es]]],
       ["Empieza", [["Índice de Alineación", RUTAS.indice.es], ["Solicita una propuesta", propuestaHref("es")], ["Solicita una demo", demoHref("es")]]],
-      ["Clientes", [["Acceso clientes", "/login"], ["Tengo un código", "/unirme"]]],
+      ["Clientes", [["Acceso clientes", "/login"]]],
     ],
     ciudad: "Monterrey, N.L., México",
     derechos: "© 2026 mêtis. Todos los derechos reservados.",
@@ -20,7 +20,7 @@ const T: Record<Idioma, { columnas: [string, [string, string][]][]; ciudad: stri
     columnas: [
       ["Firm", [["Home", RUTAS.inicio.en], ["Solutions", RUTAS.soluciones.en], ["Platform", RUTAS.plataforma.en], ["Contact", RUTAS.contacto.en]]],
       ["Get started", [["Alignment Index", RUTAS.indice.en], ["Request a proposal", propuestaHref("en")], ["Request a demo", demoHref("en")]]],
-      ["Clients", [["Client login", "/login"], ["I have an invite code", "/unirme"]]],
+      ["Clients", [["Client login", "/login"]]],
     ],
     ciudad: "Monterrey, N.L., Mexico",
     derechos: "© 2026 mêtis. All rights reserved.",

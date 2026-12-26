@@ -184,7 +184,7 @@ export async function loadTenant(sb: SupabaseClient, tenantId: string): Promise<
   const settings = (t.settings ?? {}) as Record<string, unknown>;
   const tenant: Tenant = {
     id: t.id, name: t.name, plan: t.plan, slug: t.slug, logoUrl: t.logo_url ?? null, brandColor: t.brand_color ?? null,
-    joinCode: t.join_code ?? undefined, settings, fiscalYear: t.fiscal_year ?? undefined,
+    settings, fiscalYear: t.fiscal_year ?? undefined,
     reminders: { ...DEFAULT_REMINDERS, ...((settings.reminders as Partial<ReminderSettings>) ?? {}) },
     rv: { ...DEFAULT_RV, ...((settings.rv as Partial<RvSettings>) ?? {}) },
     causal: sanitizeLinks(settings.causal),

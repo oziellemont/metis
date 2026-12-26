@@ -92,7 +92,6 @@ export interface MetisStore extends StoreData {
   revokeInvitation: (id: string) => void;
   /** Importa un organigrama: invita a los nuevos y actualiza a quienes ya están. */
   importOrg: (rows: OrgImportRow[]) => Promise<OrgImportResult>;
-  regenerateJoinCode: () => Promise<string>;
   updateMember: (userId: string, patch: { role?: User["role"]; managerId?: string | null; title?: string }) => void;
   updateReminders: (r: ReminderSettings) => void;
   /** Revisiones Verticales automáticas (1 a 1). */

@@ -244,10 +244,12 @@ describe("inglés con estándar editorial", () => {
     expect(inicio).not.toContain("🎉");
   });
   it("las pantallas de acceso usan el mismo lenguaje visual del sitio", () => {
-    for (const r of ["login", "unirme"]) {
+    for (const r of ["login", "login/nueva-contrasena", "unirme"]) {
       const f = readFileSync(join(__dirname, "..", "app", r, "page.tsx"), "utf8");
       expect(f).toContain("<MarcoAcceso>");
+      expect(f).toContain("<VidrioAhumado");
       expect(f).not.toContain('className="card');
+      expect(f).not.toMatch(/joinWithCode|código de empresa/i);
     }
   });
   it("el acceso muestra sólo el símbolo y un carrusel de tres pantallas con las bondades de mêtis", () => {

@@ -1,7 +1,7 @@
 "use client";
 /**
  * Consola mêtis · sólo para el equipo mêtis (tabla metis.platform_admins).
- * Da de alta clientes (cada uno es un portal aislado), muestra su código de acceso y permite entrar a su portal.
+ * Da de alta clientes (cada uno es un portal aislado), invita a su responsable y permite entrar a su portal.
  * La consola sólo ve conteos; los datos de cada cliente siguen protegidos por RLS.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -14,10 +14,10 @@ import { Logo } from "@/components/ui/Logo";
 import { supabaseBrowser, hasSupabase } from "@/lib/supabase/client";
 import { rememberActiveTenant } from "@/lib/auth";
 
-interface Client { id: string; name: string; slug: string; plan: string; status: string; join_code: string | null; created_at: string; members: number; scorecards: number; i_am_member: boolean }
+interface Client { id: string; name: string; slug: string; plan: string; status: string; created_at: string; members: number; scorecards: number; i_am_member: boolean }
 interface Billing { tenant_id: string; billable: number; peak: number; members: number }
 interface HistoryRow { tenant_name: string; period: string; peak: number; billable: number; members: number }
-interface Created { tenant_id: string; join_code: string; invitation_token: string | null; name: string; ownerEmail: string; mail?: { state: "sending" | "sent" | "error"; msg?: string } }
+interface Created { tenant_id: string; invitation_token: string | null; name: string; ownerEmail: string; mail?: { state: "sending" | "sent" | "error"; msg?: string } }
 
 const PLANS = [{ id: "arranca", label: "Arranca" }, { id: "crece", label: "Crece" }, { id: "escala", label: "Escala" }];
 
@@ -62,7 +62,7 @@ export default function Consola() {
     });
     setBusy(false);
     if (r.error) { setErr(r.error.message); return; }
-    const row = (Array.isArray(r.data) ? r.data[0] : r.data) as { tenant_id: string; join_code: string; invitation_token: string | null };
+    const row = (Array.isArray(r.data) ? r.data[0] : r.data) as { tenant_id: string; invitation_token: string | null };
     const base: Created = { ...row, name: f.name.trim(), ownerEmail: f.ownerEmail.trim() };
     setCreated(row.invitation_token ? { ...base, mail: { state: "sending" } } : base);
     if (row.invitation_token) {
@@ -154,7 +154,7 @@ export default function Consola() {
                 <Dropdown label="Plan" value={f.plan} onChange={(v) => setF({ ...f, plan: v })} options={PLANS.map((p) => ({ value: p.id, label: p.label }))} />
                 <label className="label mt-3">Correo del responsable del cliente (opcional)</label>
                 <input type="email" className="input" value={f.ownerEmail} onChange={(e) => setF({ ...f, ownerEmail: e.target.value })} placeholder="director@cliente.com" />
-                <p className="text-[11px] text-slate-400 mt-1">Queda como Dueño del portal. Si ya tiene cuenta entra directo; si no, se le activa al iniciar sesión con ese correo.</p>
+                <p className="text-[11px] text-slate-400 mt-1">Queda como Dueño del portal. Si ya tiene cuenta entra directo; si no, le llega un correo para crear su contraseña.</p>
                 <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.addMe} onChange={(e) => setF({ ...f, addMe: e.target.checked })} /> Agregarme como consultor (administrador)</label>
                 <button className="btn-primary w-full justify-center mt-4" disabled={busy || !f.name.trim()}>{busy ? "Creando…" : "Crear portal"}</button>
               </form>
@@ -165,16 +165,10 @@ export default function Consola() {
                     <div className="font-semibold text-sob">Portal de {created.name} creado ✓</div>
                     <p className="text-xs text-slate-600 mt-1">Ya tiene tipos de alcance base (Empresa, Región, Unidad de negocio, Planta, Área), unidades de medida y un alcance raíz.</p>
                     <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
-                      <div className="rounded-xl bg-white p-3">
-                        <div className="text-xs text-slate-500">Código de empresa</div>
-                        <div className="font-mono font-semibold tracking-widest">{created.join_code}</div>
-                        <button type="button" className="text-xs text-indigo mt-1 inline-flex items-center gap-1" onClick={() => copy("new-link", `${origin}/unirme?code=${created.join_code}`)}>{copied === "new-link" ? <Check size={12} /> : <Link2 size={12} />} Copiar enlace para el equipo</button>
-                      </div>
                       {created.invitation_token && (
                         <div className="rounded-xl bg-white p-3">
                           <div className="text-xs text-slate-500">Invitación para {created.ownerEmail}</div>
                           {created.mail && <div className={`text-xs mt-0.5 ${created.mail.state === "error" ? "text-coral" : created.mail.state === "sent" ? "text-sob" : "text-slate-400"}`}>{created.mail.state === "sending" ? "Enviando correo…" : created.mail.state === "sent" ? `✓ ${created.mail.msg}` : created.mail.msg}</div>}
-                          <button type="button" className="text-xs text-indigo mt-1 inline-flex items-center gap-1" onClick={() => copy("new-inv", `${origin}/login?inv=${created.invitation_token}`)}>{copied === "new-inv" ? <Check size={12} /> : <Copy size={12} />} Copiar enlace de invitación</button>
                         </div>
                       )}
                     </div>
@@ -200,18 +194,13 @@ export default function Consola() {
 
                 <div className="card overflow-x-auto">
                   <table className="w-full min-w-[760px]">
-                    <thead className="border-b border-slate-100"><tr><th className="th">Cliente</th><th className="th">Plan</th><th className="th">Código</th><th className="th text-right">Personas</th><th className="th text-right" title="Activos con scorecard del año · pico del mes">Se cobran</th><th className="th text-right">Estimado / mes</th><th className="th" /></tr></thead>
+                    <thead className="border-b border-slate-100"><tr><th className="th">Cliente</th><th className="th">Plan</th><th className="th text-right">Personas</th><th className="th text-right" title="Activos con scorecard del año · pico del mes">Se cobran</th><th className="th text-right">Estimado / mes</th><th className="th" /></tr></thead>
                     <tbody className="divide-y divide-slate-100">
-                      {clients.length === 0 && <tr><td className="td text-slate-400" colSpan={7}>Aún no hay clientes.</td></tr>}
+                      {clients.length === 0 && <tr><td className="td text-slate-400" colSpan={6}>Aún no hay clientes.</td></tr>}
                       {clients.map((c) => (
                         <tr key={c.id}>
                           <td className="td"><div className="flex items-center gap-2"><Building2 size={14} className="text-slate-400" /><div><div className="font-medium">{c.name}</div><div className="text-[11px] text-slate-400">alta {new Date(c.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}</div></div></div></td>
                           <td className="td text-slate-600 capitalize">{c.plan}</td>
-                          <td className="td">
-                            {c.join_code ? (
-                              <button className="font-mono text-xs inline-flex items-center gap-1 hover:text-indigo" onClick={() => copy(c.id, c.join_code!)} title="Copiar código">{c.join_code} {copied === c.id ? <Check size={12} /> : <Copy size={12} />}</button>
-                            ) : "—"}
-                          </td>
                           <td className="td text-right tabular-nums"><span className="inline-flex items-center gap-1"><Users size={12} className="text-slate-400" />{c.members}</span></td>
                           {(() => {
                             const b = billing?.[c.id];

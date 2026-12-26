@@ -73,7 +73,6 @@ describe.skipIf(!URL_ || !SECRET)("portal por cliente · integración", () => {
 
   it("el portal nuevo trae su estructura base", async () => {
     const d = await loadTenant(as(U.dueno), acme);
-    expect(d.tenant.joinCode).toBeTruthy();
     expect(d.scopeTypes.map((s) => s.name)).toContain("Planta");
     expect(d.scopes).toHaveLength(1);
     expect(d.units.length).toBeGreaterThan(3);
@@ -137,23 +136,21 @@ describe.skipIf(!URL_ || !SECRET)("portal por cliente · integración", () => {
     const other = await db.from("results").upsert(toDb.result(ANDES, { id: newId(), elementScopeId: ES_DIEGO, year: 2026, month: 10, value: 1, loadedBy: U.mariana }), { onConflict: "element_scope_id,year,month" });
     expect(other.error).not.toBeNull();
     const regen = await db.rpc("regenerate_join_code", { p_tenant: ANDES });
-    expect(regen.error?.message).toMatch(/forbidden/);
+    expect(regen.error?.message).toMatch(/permission denied/);
     // Diego (compañero) ve el dato que capturó Mariana
     const seen = await loadTenant(as(U.diego), ANDES);
     expect(seen.results.find((r) => r.elementScopeId === ES_MARIANA && r.month === 10)?.value).toBe(96.1);
   });
 
-  it("invitaciones y código por empresa", async () => {
+  it("invitaciones por empresa y código retirado", async () => {
     const db = as(U.dueno).schema("metis");
     const inv = { id: newId(), email: "Nuevo@Aceros.mx", role: "manager" as const, managerId: U.dueno, title: "Gerente de Planta", status: "pending" as const, createdAt: "", token: "t" + newId().replace(/-/g, "") };
     const r = await db.from("invitations").insert(toDb.invitation(acme, inv, U.dueno));
     expect(r.error).toBeNull();
     const code = await db.rpc("regenerate_join_code", { p_tenant: acme });
-    expect(code.error).toBeNull();
-    expect(String(code.data)).toMatch(/-/);
+    expect(code.error?.message).toMatch(/permission denied/);
     const d = await loadTenant(as(U.oziel), acme);
     expect(d.invitations[0].email).toBe("nuevo@aceros.mx");
     expect(d.invitations[0].role).toBe("manager");
-    expect(d.tenant.joinCode).toBe(code.data);
   });
 });

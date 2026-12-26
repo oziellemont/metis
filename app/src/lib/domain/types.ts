@@ -180,7 +180,7 @@ export interface Tenant {
   brandColor?: string | null;
   /** Ajustes crudos (jsonb) para no perder llaves al guardar. */
   settings?: Record<string, unknown>;
-  /** Código de acceso con el que un colaborador se une al círculo de la empresa. */
+  /** Retirado (0043): ya nadie entra con código. Sólo queda para el seed de la columna join_code. */
   joinCode?: string;
   /** Configuración de recordatorios de cierre de mes. */
   reminders?: ReminderSettings;

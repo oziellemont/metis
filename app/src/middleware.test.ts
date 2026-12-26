@@ -104,6 +104,14 @@ describe("mêtis Align no cambia", () => {
   it("sin sesión, su app manda a /login de Align", async () => {
     expect(loc(await call("https://app.metis.mx/inicio"))).toBe("/login?next=%2Finicio");
   });
+  it("con sesión, /login sólo manda a rutas de este sitio", async () => {
+    currentUser = { id: "u1" };
+    const dest = async (q: string) => (await call(`https://app.metis.mx/login${q}`)).headers.get("location");
+    expect(await dest("?next=/scorecard")).toBe("https://app.metis.mx/scorecard");
+    for (const malo of ["//malo.com", "/\\\\malo.com", "https://malo.com", "/login"]) expect(await dest(`?next=${encodeURIComponent(malo)}`), malo).toBe("https://app.metis.mx/unirme");
+    expect(await dest("?inv=abc")).toBe("https://app.metis.mx/unirme?inv=abc");
+    expect(await dest("?inv=abc&k=llave")).toBeNull();
+  });
   it("con sesión pero sin empresa, a /unirme", async () => {
     currentUser = { id: "u1" };
     expect(loc(await call("https://app.metis.mx/inicio"))).toBe("/unirme");
