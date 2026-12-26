@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/motion";
 export function Avatar({ initials, size = "md", className }: { initials: string; size?: "sm" | "md" | "lg"; className?: string }) {
   const s = { sm: "h-6 w-6 text-[10px]", md: "h-8 w-8 text-xs", lg: "h-12 w-12 text-base" }[size];
   return (
-    <span className={clsx("inline-flex items-center justify-center rounded-full bg-indigo-soft text-indigo font-semibold shrink-0", s, className)}>
+    <span className={clsx("avatar inline-flex items-center justify-center rounded-full bg-indigo-soft text-indigo font-semibold shrink-0", s, className)}>
       {initials}
     </span>
   );
@@ -85,9 +85,9 @@ export function Sparkline({ values, targets, dir, className }: { values: (number
   const good = dir === "up" ? last >= targets.sat : last <= targets.sat;
   return (
     <svg width={W} height={H} className={className} aria-hidden>
-      <line x1={0} x2={W} y1={y(targets.sat)} y2={y(targets.sat)} stroke="#CBD5E1" strokeDasharray="2 2" />
-      <path d={d} fill="none" stroke={good ? "#171A3A" : "#F2545B"} strokeWidth={1.5} />
-      <circle cx={x(pts[pts.length - 1].i)} cy={y(last)} r={2} fill={good ? "#171A3A" : "#F2545B"} />
+      <line x1={0} x2={W} y1={y(targets.sat)} y2={y(targets.sat)} stroke="rgb(var(--t-300))" strokeDasharray="2 2" />
+      <path d={d} fill="none" stroke={good ? "rgb(var(--t-ink))" : "#F2545B"} strokeWidth={1.5} />
+      <circle cx={x(pts[pts.length - 1].i)} cy={y(last)} r={2} fill={good ? "rgb(var(--t-ink))" : "#F2545B"} />
     </svg>
   );
 }

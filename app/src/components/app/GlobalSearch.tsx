@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Search, Gauge, FolderKanban, User as UserIcon, Target, Flag, CornerDownLeft, ArrowRight, X } from "lucide-react";
+import { Backdrop } from "@/components/ui/motion";
 import { useMetis } from "@/lib/store";
 import { matchScore, norm } from "@/lib/search";
 import { matchesNum } from "@/lib/domain/elementNum";
@@ -25,11 +26,8 @@ type Hit = {
 const GROUP_ORDER: Hit["group"][] = ["Páginas", "Indicadores", "Proyectos", "Colaboradores", "Estrategia"];
 const MAX_PER_GROUP = 5;
 
-/**
- * overlay: el botón ocupa siempre su lugar (un círculo) y al abrirse crece hacia la izquierda por encima
- * de lo que tenga al lado, sin empujar el resto de la barra (así el menú centrado no se mueve).
- */
-export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; overlay?: boolean }) {
+/** Buscador de la plataforma: ventana al centro. La abre el Shell (menú, Ctrl/⌘ + K o «/») y aquí se cierra. */
+export function GlobalSearch({ pages, onClose }: { pages: NavPage[]; onClose: () => void }) {
   const s = useMetis();
   const router = useRouter();
   const path = usePathname();
@@ -37,36 +35,14 @@ export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; ove
   const canConfig = me.role === "admin" || me.role === "manager";
 
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // ⌘K / Ctrl+K y "/" abren el buscador
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && (e.target.closest("input, textarea, select, [contenteditable=true]") !== null);
-      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault(); inputRef.current?.focus(); inputRef.current?.select(); setOpen(true);
-      } else if (e.key === "/" && !typing) {
-        e.preventDefault(); inputRef.current?.focus(); setOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // clic fuera cierra
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (!boxRef.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
-
-  // al cambiar de página, se limpia
-  useEffect(() => { setOpen(false); setQ(""); }, [path]);
+  // al cambiar de página se cierra
+  const inicial = useRef(path);
+  useEffect(() => { if (path !== inicial.current) onClose(); }, [path, onClose]);
+  useEffect(() => { inputRef.current?.focus(); }, []);
 
   const hits = useMemo<Hit[]>(() => {
     if (!norm(q)) return [];
@@ -137,7 +113,7 @@ export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; ove
   }, [active]);
 
   const go = (h: Hit) => {
-    setOpen(false); setQ(""); inputRef.current?.blur();
+    onClose();
     const url = h.focus ? `${h.href}#${h.focus}` : h.href;
     if (h.href === path && h.focus) {
       window.history.replaceState(null, "", url);
@@ -148,65 +124,50 @@ export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; ove
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, Math.max(hits.length - 1, 0))); }
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, Math.max(hits.length - 1, 0))); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
     else if (e.key === "Enter") { const h = hits[active]; if (h) { e.preventDefault(); go(h); } }
-    else if (e.key === "Escape") { e.preventDefault(); if (q) setQ(""); else { setOpen(false); inputRef.current?.blur(); } }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (q) setQ(""); else onClose(); }
   };
 
-  const showPanel = open && norm(q).length > 0;
-  const expanded = open || q.length > 0;
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => { setIsMac(/Mac|iPhone|iPad/.test(navigator.platform)); }, []);
+  const showPanel = norm(q).length > 0;
 
   let idx = -1;
   return (
-    <div ref={boxRef} className={clsx("relative hidden md:block", overlay && "h-10 w-10")}>
-      <label
-        className={clsx("search-expand flex h-10 items-center", overlay ? "absolute right-0 top-0 z-30" : "relative", "rounded-full text-sm cursor-text overflow-hidden",
-          expanded ? "bg-white shadow-md shadow-slate-900/5 ring-2 ring-indigo/25" : "bg-white/70 ring-1 ring-slate-200 hover:bg-white hover:ring-slate-300 cursor-pointer")}
-        style={{ width: expanded ? (overlay ? "min(30rem, calc(100vw - 30rem))" : "min(30rem, calc(100vw - 34rem))") : "2.5rem" }}
-        title={expanded ? undefined : `Buscar (${isMac ? "⌘K" : "Ctrl K"})`}
-        onMouseDown={(e) => { if (!expanded) { e.preventDefault(); setOpen(true); requestAnimationFrame(() => inputRef.current?.focus()); } }}
-      >
-        <span className="grid h-10 w-10 shrink-0 place-items-center">
-          <Search size={16} className={expanded ? "text-indigo" : "text-slate-500"} />
-        </span>
-        <input
-          ref={inputRef}
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-          placeholder="Buscar KPI, proyecto, persona o página…"
-          className={clsx("min-w-0 bg-transparent outline-none text-ink placeholder:text-slate-400 nav-fade", expanded ? "flex-1 opacity-100" : "w-0 opacity-0")}
-          tabIndex={expanded ? 0 : -1}
-          role="combobox"
-          aria-expanded={showPanel}
-          aria-controls="metis-search-results"
-          aria-autocomplete="list"
-          aria-label="Buscar"
-          autoComplete="off"
-          spellCheck={false}
-        />
-        {expanded && !q && <kbd className="mr-3 hidden lg:inline text-[10px] font-medium text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 bg-white shrink-0">Esc</kbd>}
-        {expanded && q && (
-          <button type="button" aria-label="Borrar búsqueda" onMouseDown={(e) => { e.preventDefault(); setQ(""); inputRef.current?.focus(); }}
-            className="mr-2 grid h-6 w-6 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-ink">
-            <X size={14} />
+    <Backdrop onClose={onClose} center={false} z="z-[65]" className="pt-[12vh]">
+      <div role="dialog" aria-modal="true" aria-label="Buscador" className="w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_30px_80px_-30px_rgba(23,26,58,0.5)]">
+        <label className="flex h-14 cursor-text items-center gap-3 px-5">
+          <Search size={18} className="shrink-0 text-indigo" />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Buscar KPI, proyecto, persona o página…"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-slate-400"
+            role="combobox"
+            aria-expanded={showPanel}
+            aria-controls="metis-search-results"
+            aria-autocomplete="list"
+            aria-label="Buscar"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <button type="button" aria-label={q ? "Borrar búsqueda" : "Cerrar buscador"} onClick={() => { if (q) { setQ(""); inputRef.current?.focus(); } else onClose(); }}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-ink">
+            <X size={16} />
           </button>
-        )}
-      </label>
+        </label>
 
       {showPanel && (
-        <div style={overlay ? { width: "min(30rem, calc(100vw - 30rem))" } : undefined} className={clsx("help-in absolute right-0 top-full mt-2 rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-900/5 overflow-hidden z-30", !overlay && "left-0")}>
+        <div className="border-t border-slate-100">
           {hits.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500">
               Sin resultados para <span className="font-medium text-ink">“{q.trim()}”</span>
               <div className="text-xs text-slate-400 mt-1">Prueba con el nombre de un KPI, proyecto, alcance o persona.</div>
             </div>
           ) : (
-            <div ref={listRef} id="metis-search-results" role="listbox" className="max-h-[60vh] overflow-y-auto py-1.5">
+            <div ref={listRef} id="metis-search-results" role="listbox" className="max-h-[52vh] overflow-y-auto py-1.5">
               {Array.from(new Set(hits.map((h) => h.group))).map((g) => {
                 const items = hits.filter((h) => h.group === g);
                 if (!items.length) return null;
@@ -254,7 +215,8 @@ export function GlobalSearch({ pages, overlay = false }: { pages: NavPage[]; ove
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </Backdrop>
   );
 }
 

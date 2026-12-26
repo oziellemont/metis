@@ -228,14 +228,21 @@ describe("inglés con estándar editorial", () => {
     const shell = comp("components", "app", "Shell.tsx");
     expect(shell).toContain('className="plataforma min-h-screen"');
     expect(shell).toContain('id="metis-layer"');
-    // barra superior blanca con el logo y la cápsula morada en la sección activa
-    expect(shell).toContain("bg-white/95");
-    expect(shell).toContain("rounded-full bg-indigo");
-    expect(shell).not.toContain("<aside");
+    // barra lateral de vidrio con la cápsula morada en la sección activa y el modo nocturno
+    expect(shell).toContain("<aside");
+    expect(shell).toContain("<BarraLateral");
+    const barra = comp("components", "app", "BarraLateral.tsx");
+    expect(barra).toContain("vidrio-barra");
+    expect(barra).toContain("rounded-full bg-indigo");
+    expect(barra).toContain('aria-label="Modo nocturno"');
     expect(shell).toContain('aria-label="Abrir menú"');
     expect(shell).toContain("setMenu(false); }, [path]");
     const css = comp("app", "globals.css");
     expect(css).toContain(".plataforma .btn-primary { @apply bg-ink text-white hover:bg-indigo; }");
+    // el modo nocturno sólo vive en pantalla (los PDF salen en blanco) y no toca métis CEO ni el sitio
+    expect(css).toMatch(/@media screen \{\s+html\[data-noche\]/);
+    expect(comp("app", "(app)", "layout.tsx")).toContain("GUION_TEMA");
+    expect(comp("app", "layout.tsx")).not.toContain("GUION_TEMA");
     expect(css).toContain(".plataforma main .grid > * { min-width: 0; }");
     const ui = comp("components", "ui", "primitives.tsx");
     expect(ui).toContain("font-light tracking-tight text-ink [&_strong]:font-semibold");
@@ -252,12 +259,12 @@ describe("inglés con estándar editorial", () => {
       expect(f).not.toMatch(/joinWithCode|código de empresa/i);
     }
   });
-  it("el acceso muestra sólo el símbolo y un carrusel de tres pantallas con las bondades de mêtis", () => {
+  it("el acceso muestra sólo el símbolo y la tarjeta al centro; el carrusel queda guardado y oculto", () => {
     const marco = readFileSync(join(__dirname, "..", "components", "acceso", "MarcoAcceso.tsx"), "utf8");
     expect(marco).toContain('<Logo variant="icon" height={44}');
-    expect(marco).toContain('<Logo variant="icon" height={40}');
     expect(marco).not.toContain('variant="light"');
-    expect(marco).toContain("<CarruselAcceso />");
+    expect(marco).not.toContain("<CarruselAcceso");
+    expect(marco).not.toContain("grid-cols");
     expect(marco).not.toContain("Plataforma mêtis");
     expect(marco).not.toContain("Sin contraseñas");
     const car = readFileSync(join(__dirname, "..", "components", "acceso", "CarruselAcceso.tsx"), "utf8");

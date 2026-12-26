@@ -50,7 +50,7 @@ export default function Notificaciones() {
             <div className="flex items-center justify-between">
               <div><h3 className="font-semibold flex items-center gap-2"><Bell size={16} className="text-indigo" /> Recordatorio de cierre de mes</h3><p className="text-xs text-slate-500 mt-0.5">Se envía sólo a quien tiene datos pendientes como Owner. Si ya cargó todo, no recibe nada.</p></div>
               <button type="button" onClick={() => setF({ ...f, enabled: !f.enabled })} className={clsx("relative h-6 w-11 rounded-full transition-colors", f.enabled ? "bg-ink" : "bg-slate-200")} aria-label="Activar recordatorios">
-                <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", f.enabled ? "left-[22px]" : "left-0.5")} />
+                <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-[#fff] shadow transition-all", f.enabled ? "left-[22px]" : "left-0.5")} />
               </button>
             </div>
             <div className={clsx("mt-5 space-y-5", !f.enabled && "opacity-50 pointer-events-none")}>

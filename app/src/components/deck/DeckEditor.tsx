@@ -126,7 +126,7 @@ export function DeckEditor({ deck, edits, onSave, onClose, notes: notes0, audien
   };
 
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-slate-50" role="dialog" aria-label={`Editar ${deck.name}`}>
+    <div className="tema-fijo fixed inset-0 z-[65] flex flex-col bg-slate-50" role="dialog" aria-label={`Editar ${deck.name}`}>
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-5 py-3">
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">Editar · {deck.name}</div>

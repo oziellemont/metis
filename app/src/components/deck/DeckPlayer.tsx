@@ -42,7 +42,7 @@ export function DeckPlayer({ deck, onExit, onPrint, start = 0 }: { deck: Deck; o
 
   return (
     <Layer stage={false}>
-      <div className={clsx("no-print fixed inset-0 z-[70] flex flex-col transition-colors duration-500", tone === "white" ? "bg-white text-ink" : tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label={`${en ? "Presentation mode" : "Modo presentación"} · ${deck.name}`}>
+      <div className={clsx("tema-fijo no-print fixed inset-0 z-[70] flex flex-col transition-colors duration-500", tone === "white" ? "bg-white text-ink" : tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label={`${en ? "Presentation mode" : "Modo presentación"} · ${deck.name}`}>
         {photo && (
           <>
             <Image key={photo} src={`/sitio/${photo}.webp`} alt="" fill priority sizes="100vw" className={clsx("sitio-zoom object-cover", POS[photo] ?? "object-center")} />

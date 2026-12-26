@@ -27,8 +27,9 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // el modo nocturno marca <html> antes de que cargue la página (components/app/Tema.tsx)
   return (
-    <html lang="es-MX">
+    <html lang="es-MX" suppressHydrationWarning>
       <body className="font-sans min-h-screen">{children}</body>
     </html>
   );

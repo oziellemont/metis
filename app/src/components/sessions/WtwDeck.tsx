@@ -204,7 +204,7 @@ export function WtwDeck({ session, onExit }: { session: Session; onExit: (finish
 
   return (
     <Layer stage={false}>
-    <div className={clsx("fixed inset-0 z-[70] flex flex-col transition-colors duration-500", cur.tone === "white" ? "bg-white text-ink" : cur.tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label="Modo presentación · Operational Review">
+    <div className={clsx("tema-fijo fixed inset-0 z-[70] flex flex-col transition-colors duration-500", cur.tone === "white" ? "bg-white text-ink" : cur.tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label="Modo presentación · Operational Review">
       {cur.tone === "cover" && (
         <>
           <Image src="/sitio/cumbre-nevada.webp" alt="" fill priority sizes="100vw" className="sitio-zoom object-cover" />

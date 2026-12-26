@@ -63,7 +63,7 @@ export function EmptyState({ icon, title, text, action, tone = "calm", className
       <div className="relative mb-4 grid h-20 w-20 place-items-center">
         <span aria-hidden className={clsx("empty-halo absolute inset-0 rounded-full", tone === "done" ? "bg-mint-soft" : "bg-indigo-soft")} />
         <span aria-hidden className={clsx("absolute inset-3 rounded-full", tone === "done" ? "bg-mint/15" : "bg-indigo/10")} />
-        <span className={clsx("empty-float relative", tone === "done" ? "text-[#0B7F59]" : "text-indigo")}>{icon}</span>
+        <span className={clsx("empty-float relative", tone === "done" ? "text-menta" : "text-indigo")}>{icon}</span>
       </div>
       <div className="text-[15px] font-semibold text-ink">{title}</div>
       {text && <p className="mt-1 max-w-sm text-sm text-slate-500">{text}</p>}
