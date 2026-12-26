@@ -299,7 +299,7 @@ export function ReviewDeck({ session, onExit }: { session: Session; onExit: (fin
 
   return (
     <Layer stage={false}>
-    <div className={clsx("fixed inset-0 z-[70] flex flex-col transition-colors duration-500", cur.tone === "white" ? "bg-white text-ink" : cur.tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label={`Modo presentación · ${deckName}`}>
+    <div className={clsx("tema-fijo fixed inset-0 z-[70] flex flex-col transition-colors duration-500", cur.tone === "white" ? "bg-white text-ink" : cur.tone === "purple" ? "bg-[#2A1F86] text-white" : "bg-[#0E1030] text-white")} role="dialog" aria-label={`Modo presentación · ${deckName}`}>
       {cur.tone === "cover" && (
         <>
           <Image src={cover.src} alt="" fill priority sizes="100vw" className={clsx("sitio-zoom object-cover", cover.pos)} />

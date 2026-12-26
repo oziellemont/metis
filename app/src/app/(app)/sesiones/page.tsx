@@ -188,7 +188,7 @@ export default function SesionesPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
                       <h3 className="text-sm font-semibold">Próximas sesiones</h3>
                       {rvRows.length > 0 && (
-                        <span className={clsx("chip", rvCfg.enabled ? "bg-mint-soft text-[#0B7F59]" : "bg-slate-100 text-slate-500")} title="Revisiones Verticales 1 a 1: 30 minutos, invitación a su calendario y recordatorios 3 días antes, 1 día antes y el mismo día.">
+                        <span className={clsx("chip", rvCfg.enabled ? "bg-mint-soft text-menta" : "bg-slate-100 text-slate-500")} title="Revisiones Verticales 1 a 1: 30 minutos, invitación a su calendario y recordatorios 3 días antes, 1 día antes y el mismo día.">
                           {rvCfg.enabled ? <><Sparkles size={12} /> 1:1 automáticas {rvCfg.cadenceWeeks === 8 ? "cada bimestre" : `cada ${rvCfg.cadenceWeeks} semanas`}</>
                             : me.role === "admin" ? <Link href="/config/notificaciones" className="hover:text-indigo">1:1 automáticas apagadas · activar</Link> : "1:1 automáticas apagadas"}
                         </span>
@@ -217,7 +217,7 @@ export default function SesionesPage() {
                               </div>
                               <span className="hidden text-sm text-slate-400 lg:block">Por agendar</span><span className="hidden lg:block" />
                               <span className="hidden lg:block"><AvatarGroup people={[it.mine ? me : it.other, it.mine ? it.other : me].map((p) => ({ id: p.id, name: p.name, initials: p.initials }))} /></span>
-                              <span className="hidden lg:block"><span className="chip bg-amber-soft text-[#9A5B00]">Sin agendar</span></span>
+                              <span className="hidden lg:block"><span className="chip bg-amber-soft text-ambar">Sin agendar</span></span>
                               <span className="text-right">
                                 {it.mine ? <button className="btn-ghost !px-3 !py-1.5 text-xs" onClick={() => scheduleRv(it.participantId)}><CalendarPlus size={13} /> Agendar</button>
                                   : <span className="text-xs text-slate-400">{rvCfg.enabled ? "Se agenda sola" : "La agenda tu jefe"}</span>}

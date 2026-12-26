@@ -97,7 +97,7 @@ export function ProgressBar({ p, label = true, className }: { p: Progress; label
       <div className="relative h-1.5 min-w-[3rem] flex-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance">
         <div className={clsx("absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out", full ? "bg-mint" : "bg-indigo")} style={{ width: `${p.pct}%` }} />
       </div>
-      {label && <span className={clsx("w-9 shrink-0 text-right text-xs tabular-nums", full ? "text-[#0B7F59]" : p.pct ? "text-ink" : "text-slate-400")}>{p.pct}%</span>}
+      {label && <span className={clsx("w-9 shrink-0 text-right text-xs tabular-nums", full ? "text-menta" : p.pct ? "text-ink" : "text-slate-400")}>{p.pct}%</span>}
     </div>
   );
 }
@@ -124,7 +124,7 @@ export function StepList({ c, onError, dense = false, autoFocus = false }: { c: 
       )}
       {editable && steps.length < STEP_MAX && <AddStep dense={dense} autoFocus={autoFocus} first={steps.length === 0} onAdd={(t) => fail(st.add(c, t))} />}
       {ready && st.can(c) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-mint-soft/70 px-3 py-2 text-[13px] text-[#0B7F59]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-mint-soft/70 px-3 py-2 text-[13px] text-menta">
           <span className="flex-1">Todos los subcompromisos están hechos.</span>
           <button ref={closeBtn} type="button" className="rounded-lg bg-[#0B7F59] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#096b4b]"
             onClick={() => { const e = st.close(c); if (e) onError(e); else burst(closeBtn.current); }}>

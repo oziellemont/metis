@@ -36,7 +36,7 @@ export function AgendaCard({ lines, total, badge, onOpen, cardRef }: {
       <div className="flex items-center justify-between gap-2 px-5 pb-2 pt-4">
         <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-indigo">Lo que sigue</h2>
         <span className="flex items-center gap-2">
-          {urgent > 0 && <span className="chip bg-amber-soft text-[#9A5B00]">{urgent} pendiente{urgent === 1 ? "" : "s"}</span>}
+          {urgent > 0 && <span className="chip bg-amber-soft text-ambar">{urgent} pendiente{urgent === 1 ? "" : "s"}</span>}
           <ArrowUpRight size={16} className="text-slate-300 transition-colors group-hover:text-ink" />
         </span>
       </div>
@@ -51,7 +51,7 @@ export function AgendaCard({ lines, total, badge, onOpen, cardRef }: {
                 <span className={clsx(l.locked && "opacity-60")}>{badge(l.x.kind)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink">{l.title}</span>
-                  <span className={clsx("block truncate text-xs", l.hint ? "text-[#9A5B00]" : "text-slate-400")}>
+                  <span className={clsx("block truncate text-xs", l.hint ? "text-ambar" : "text-slate-400")}>
                     {l.hint ?? <>{date} · {time} · {countdown(l.x.scheduledAt).toLowerCase()}</>}
                   </span>
                 </span>

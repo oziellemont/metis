@@ -44,7 +44,7 @@ export function ReviewEditor({ sessionId, esId, review, canEdit, ownerName, peri
         addLabel="Agregar acción" empty={`${first} aún no captura sus acciones.`}
         onChange={(v) => { dirty.current = true; setActs(v); }} onCommit={(v) => save(take, v ?? acts)} accent />
       {canEdit && !enabled && (
-        <p className={clsx("rounded-2xl bg-amber-soft px-4 py-3 text-sm text-[#9A5B00]", !compact && "xl:col-span-2")}>
+        <p className={clsx("rounded-2xl bg-amber-soft px-4 py-3 text-sm text-ambar", !compact && "xl:col-span-2")}>
           Para capturar Key Takeaways y Key Actions, tu administrador debe aplicar la actualización 0028.
         </p>
       )}
@@ -80,7 +80,7 @@ function PointList({ title, hint, max, items, editable, empty, addLabel, placeho
   };
   const remove = (k: number) => { const next = items.filter((_, j) => j !== k); onChange(next); onCommit(next); };
   const full = items.length >= max;
-  const ink = accent ? "text-[#0B7F5A]" : "text-indigo";
+  const ink = accent ? "text-menta" : "text-indigo";
 
   return (
     <section>

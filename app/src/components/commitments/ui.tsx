@@ -17,9 +17,9 @@ import { commitmentState, dueLabel } from "@/lib/sessions/logic";
 
 export const BOARD_STATUS_UI: Record<BoardStatus, { label: string; tone: string; dot: string; icon: React.ElementType }> = {
   open: { label: "Abierto", tone: "bg-slate-100 text-slate-600", dot: "bg-slate-400", icon: Circle },
-  in_progress: { label: "En curso", tone: "bg-amber-soft text-[#9A5B00]", dot: "bg-amber", icon: CircleDashed },
+  in_progress: { label: "En curso", tone: "bg-amber-soft text-ambar", dot: "bg-amber", icon: CircleDashed },
   blocked: { label: "Bloqueado", tone: "bg-coral-soft text-coral", dot: "bg-coral", icon: Ban },
-  done: { label: "Cumplido", tone: "bg-mint-soft text-[#0B7F59]", dot: "bg-mint", icon: CheckCircle2 },
+  done: { label: "Cumplido", tone: "bg-mint-soft text-menta", dot: "bg-mint", icon: CheckCircle2 },
   missed: { label: "No cumplido", tone: "bg-coral-soft text-coral", dot: "bg-coral", icon: XCircle },
   cancelled: { label: "Cancelado", tone: "bg-slate-100 text-slate-400", dot: "bg-slate-300", icon: MinusCircle },
 };

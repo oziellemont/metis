@@ -1,7 +1,7 @@
 /**
  * Navegación de la plataforma por secciones.
  *
- * Cada sección es una pestaña de la barra superior. Al entrar, sus subpantallas se recorren con
+ * Cada sección es una opción de la barra lateral. Al entrar, sus subpantallas se recorren con
  * pestañas (tab pill). Las rutas no cambian: sólo se agrupan. Los permisos los decide quien
  * llama (ver `visibleSections`).
  */
@@ -35,7 +35,7 @@ export const SECTIONS: NavSection[] = [
       { href: "/sesiones", label: "Ejecución", badge: "sesiones" },
     ],
   },
-  // el seguimiento de compromisos tiene su propia sección en la barra superior
+  // el seguimiento de compromisos tiene su propia sección en el menú
   { key: "compromisos", label: "Compromisos", tabs: [{ href: "/compromisos", label: "Compromisos", badge: "compromisos" }] },
   {
     key: "config", label: "Configuración", tabs: [

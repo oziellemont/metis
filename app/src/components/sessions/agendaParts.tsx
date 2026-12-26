@@ -70,7 +70,7 @@ const KIND_TONE: Record<SessionKind, string> = {
   wtm: "bg-ink text-white",
   rv: "bg-slate-100 text-ink",
   qsr: "bg-indigo text-white",
-  asp: "bg-mint-soft text-[#0B7F59]",
+  asp: "bg-mint-soft text-menta",
 };
 
 export function KindBadge({ kind, small, large }: { kind: SessionKind; small?: boolean; large?: boolean }) {

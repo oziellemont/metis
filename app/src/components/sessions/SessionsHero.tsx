@@ -150,7 +150,7 @@ export function PendingCard({ sessions, commitments, today, badge }: {
                 {badge(x.kind)}
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">{title}</div>
-                  <div className="truncate text-xs text-[#9A5B00]">{hint}</div>
+                  <div className="truncate text-xs text-ambar">{hint}</div>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-slate-500 group-hover:text-ink">{cta} <ArrowRight size={12} /></span>
               </Link>

@@ -210,8 +210,8 @@ export default function Mapa() {
           {showLinks && size.w > 0 && (
             <svg className="pointer-events-none absolute inset-0 z-[1] hidden md:block" width={size.w} height={size.h} aria-hidden>
               <defs>
-                <marker id="mapa-punta" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#4F3FE0" /></marker>
-                <marker id="mapa-punta-tenue" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#C7CBE3" /></marker>
+                <marker id="mapa-punta" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="rgb(var(--trazo-on))" /></marker>
+                <marker id="mapa-punta-tenue" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="rgb(var(--trazo))" /></marker>
               </defs>
               {visibleLinks.map((l, i) => {
                 const on = !!focus?.links.has(l.id);
@@ -219,7 +219,7 @@ export default function Mapa() {
                 const p = curve(boxes[l.from], boxes[l.to]);
                 return (
                   <g key={l.id} style={{ opacity: dim ? 0.1 : 1, transition: "opacity .35s" }}>
-                    <path d={p} pathLength={1} fill="none" stroke={on ? "#4F3FE0" : "#C7CBE3"} strokeWidth={on ? 1.75 : 1.25} markerEnd={on ? "url(#mapa-punta)" : "url(#mapa-punta-tenue)"} className="mapa-trazo" style={d(1000 + i * 70)} />
+                    <path d={p} pathLength={1} fill="none" stroke={on ? "rgb(var(--trazo-on))" : "rgb(var(--trazo))"} strokeWidth={on ? 1.75 : 1.25} markerEnd={on ? "url(#mapa-punta)" : "url(#mapa-punta-tenue)"} className="mapa-trazo" style={d(1000 + i * 70)} />
                     {on && <path d={p} pathLength={1} fill="none" stroke="#8E84F0" strokeWidth={2.25} strokeLinecap="round" className="mapa-flujo" />}
                   </g>
                 );
@@ -243,10 +243,10 @@ export default function Mapa() {
           {size.w > 0 && tree && (
             <svg className="pointer-events-none absolute inset-0 z-[1] hidden md:block" width={size.w} height={size.h} aria-hidden>
               <g className="tree-pop" style={d(420)}>
-                <path d={`M${tree.mx},${tree.my} V${tree.y}`} stroke="#CBD5E1" strokeWidth={1} fill="none" />
-                {tree.xs.length > 1 && <path d={`M${Math.min(...tree.xs)},${tree.y} H${Math.max(...tree.xs)}`} stroke="#CBD5E1" strokeWidth={1} fill="none" />}
+                <path d={`M${tree.mx},${tree.my} V${tree.y}`} stroke="rgb(var(--t-300))" strokeWidth={1} fill="none" />
+                {tree.xs.length > 1 && <path d={`M${Math.min(...tree.xs)},${tree.y} H${Math.max(...tree.xs)}`} stroke="rgb(var(--t-300))" strokeWidth={1} fill="none" />}
                 {tree.dots.map((t) => (
-                  <path key={t.id} d={`M${t.x},${tree.y} V${t.y}`} stroke={t.id === activeLae ? "#4F3FE0" : "#CBD5E1"} strokeWidth={t.id === activeLae ? 1.5 : 1} fill="none" style={{ transition: "stroke .3s" }} />
+                  <path key={t.id} d={`M${t.x},${tree.y} V${t.y}`} stroke={t.id === activeLae ? "rgb(var(--trazo-on))" : "rgb(var(--t-300))"} strokeWidth={t.id === activeLae ? 1.5 : 1} fill="none" style={{ transition: "stroke .3s" }} />
                 ))}
               </g>
             </svg>
@@ -425,7 +425,7 @@ function Panel({ node, links, nodes, isAdmin, onClose, onGo }: {
               <Why i={path.length} text={finalLae.description ?? `Es uno de los resultados con los que se mide ${finalLae.name}.`} />
               <Step i={path.length + 1} title={finalLae.name} sub="Línea de acción" dot={finalLae.color ?? "#4F3FE0"} />
               <Why i={path.length + 1} text="Cada línea de acción es un pilar de la meta grande." />
-              <Step i={path.length + 2} title={mega?.name ?? "MEGA"} sub={`MEGA${mega?.horizon ? ` · ${mega.horizon}` : ""}`} dot="#0E1030" strong />
+              <Step i={path.length + 2} title={mega?.name ?? "MEGA"} sub={`MEGA${mega?.horizon ? ` · ${mega.horizon}` : ""}`} dot="rgb(var(--t-ink))" strong />
             </ol>
             {path.length === 0 && (
               <p className="mt-3 text-xs text-slate-400">Aún no se ha dicho a qué otro resultado contribuye.{isAdmin ? " Conéctalo abajo para contar la historia completa." : ""}</p>
