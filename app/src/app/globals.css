@@ -317,15 +317,17 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
 .vidrio-barra { background: linear-gradient(165deg, rgb(255 255 255 / .82), rgb(255 255 255 / .62)); border: 1px solid rgb(255 255 255 / .9); box-shadow: 0 0 0 1px rgb(23 26 58 / .06), 0 18px 48px -20px rgb(23 26 58 / .28); }
 .vidrio-tope { background: rgb(247 247 251 / .82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .barra-panel.vidrio-barra { background: linear-gradient(165deg, #fff, #F4F4FA); }
-.barra-ancho { transition: width .26s cubic-bezier(.22,1,.36,1); }
-.vidrio-barra .fold { transition: grid-template-rows .24s cubic-bezier(.22,1,.36,1); }
-.barra-glide { transition: transform .24s cubic-bezier(.22,1,.36,1), opacity .15s; }
-.barra-texto { transition: opacity .16s ease, transform .26s cubic-bezier(.22,1,.36,1); }
+.barra-ancho { transition: width .42s cubic-bezier(.34,1.1,.5,1); }
+.vidrio-barra .fold { transition: grid-template-rows .42s cubic-bezier(.34,1,.5,1); }
+/* Número de pendientes: morado sobre claro, blanco sobre morado. */
+.aviso { background: #4F3FE0; color: #fff; }
+.aviso[data-sobre] { background: #fff; color: #4F3FE0; }
+.barra-texto { transition: opacity .22s ease, transform .42s cubic-bezier(.34,1.1,.5,1); }
 .barra-texto[data-on="0"] { opacity: 0; transform: translateX(-8px); pointer-events: none; }
 @keyframes barra-panel { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 .barra-panel { animation: barra-panel .26s cubic-bezier(.22,1,.36,1) both; }
 .solo-noche { display: none; }
-@media (prefers-reduced-motion: reduce) { .barra-ancho, .barra-texto, .barra-glide, .vidrio-barra .fold { transition: none; } .barra-panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .barra-ancho, .barra-texto, .vidrio-barra .fold { transition: none; } .barra-panel { animation: none; } }
 
 /* ───────── Modo nocturno de la plataforma ─────────
    <html data-noche> sólo existe en las pantallas de la plataforma (components/app/Tema.tsx): el sitio, el acceso,
@@ -351,6 +353,7 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
   html[data-noche] .tabla-fija :is(th, td):first-child { background: rgb(41 35 104 / .97); box-shadow: 1px 0 0 rgb(255 255 255 / .12); }
   html[data-noche] .tabla-fija tr:hover td:first-child { background: rgb(62 54 142); }
   /* encimados no se transparentan */
+  html[data-noche] .aviso { background: #fff; color: #3A2DB5; }
   html[data-noche] .avatar { background: #5146B4; color: #fff; }
   html[data-noche] .ring-white { --tw-ring-color: #2A2370; }
   html[data-noche] .mapa-lienzo { background-image: radial-gradient(rgb(255 255 255 / .14) 1px, transparent 1px); }

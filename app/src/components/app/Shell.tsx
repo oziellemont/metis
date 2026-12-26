@@ -24,7 +24,7 @@ import { useRubberBand } from "@/components/ui/motion";
 
 /** Se recuerda si la barra lateral quedó abierta. */
 const BARRA_KEY = "metis-barra";
-const MOV_BARRA: KeyframeAnimationOptions = { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" };
+const MOV_BARRA: KeyframeAnimationOptions = { duration: 420, easing: "cubic-bezier(.34,1.1,.5,1)" };
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ícono de cada sección del menú. */
@@ -119,10 +119,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   /** Academy siempre abre; el resto espera a que se complete el curso. */
   const deSeccion = (sec: NavSection): OpcionMenu => ({
     href: sec.tabs[0].href, label: sec.label, icon: ICON[sec.key], badge: sectionBadge(sec), bloqueada: locked,
-    tono: sec.key === "ejecucion" && sessionsToApprove > 0 ? "bg-amber" : "bg-coral",
     tabs: sec.tabs.map((t) => ({ href: t.href, label: t.label, badge: badgeOf(t) })),
   });
-  const suelta = (href: string, label: string, icon: React.ElementType, bloqueada: boolean): OpcionMenu => ({ href, label, icon, badge: 0, tono: "bg-coral", bloqueada, tabs: [] });
+  const suelta = (href: string, label: string, icon: React.ElementType, bloqueada: boolean): OpcionMenu => ({ href, label, icon, badge: 0, bloqueada, tabs: [] });
   const grupos: OpcionMenu[][] = [
     [...main.map(deSeccion), suelta("/academy", "Academy", GraduationCap, false)],
     [...(config ? [deSeccion(config)] : []), ...(s.isPlatformAdmin ? [suelta("/consola", "Consola de clientes", Shield, locked)] : [])],
