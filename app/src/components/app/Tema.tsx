@@ -35,7 +35,7 @@ export function useTema() {
     root.dataset.cambio = "";
     const t = document.startViewTransition(aplicar);
     t.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: 620, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+      { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
     t.finished.finally(() => { delete root.dataset.cambio; });
   }, []);
 

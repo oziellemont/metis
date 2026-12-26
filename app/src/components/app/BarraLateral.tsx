@@ -62,7 +62,7 @@ export function BarraLateral(p: Props) {
           {conTabs && abierta && (
             <button type="button" aria-label={`${desplegada ? "Plegar" : "Desplegar"} ${o.label}`} aria-expanded={desplegada} onClick={() => setPlegadas((x) => ({ ...x, [o.href]: !desplegada }))}
               className={clsx("absolute right-1.5 top-1.5 z-20 grid h-8 w-8 place-items-center rounded-full transition-colors", on ? "text-white/80 hover:bg-white/20 hover:text-white" : "text-slate-400 hover:bg-slate-200/70 hover:text-ink")}>
-              <ChevronDown size={15} className={clsx("transition-transform duration-300", !desplegada && "-rotate-90")} />
+              <ChevronDown size={15} className={clsx("transition-transform duration-200", !desplegada && "-rotate-90")} />
             </button>
           )}
         </div>
@@ -88,7 +88,7 @@ export function BarraLateral(p: Props) {
   };
 
   return (
-    <div className={clsx("vidrio-barra relative flex h-full flex-col p-3 text-ink", panel ? "barra-panel w-full rounded-r-[30px]" : clsx("barra-ancho", abierta ? "w-[16.5rem] rounded-[30px]" : "w-[4.375rem] rounded-[35px]"))}>
+    <div className={clsx("vidrio-barra relative flex h-full flex-col p-3 text-ink", panel ? "barra-panel w-full rounded-r-[30px]" : clsx(abierta ? "w-[16.5rem] rounded-[30px]" : "w-[4.375rem] rounded-[35px]"))}>
       <div className="flex h-11 shrink-0 items-center">
         {/* el mismo logo horizontal: contraída sólo asoma el símbolo */}
         <Link href="/inicio" aria-label="Ir a inicio" className="barra-ancho ml-[5px] block overflow-hidden" style={{ width: abierta ? 104 : 34 }}>
@@ -99,7 +99,7 @@ export function BarraLateral(p: Props) {
       {p.onAlternar && (
         <button type="button" onClick={p.onAlternar} aria-label={abierta ? "Contraer menú" : "Expandir menú"} aria-expanded={abierta} data-tip={`${abierta ? "Contraer" : "Expandir"} menú · Ctrl B`}
           className="tap absolute -right-3 top-[22px] z-30 grid h-6 w-6 place-items-center rounded-full bg-[#fff] text-[#171A3A] shadow-[0_2px_10px_rgba(14,16,48,0.28)] ring-1 ring-[#171A3A]/10">
-          <ChevronRight size={14} strokeWidth={2.4} className={clsx("transition-transform duration-500", abierta && "rotate-180")} />
+          <ChevronRight size={14} strokeWidth={2.4} className={clsx("transition-transform duration-300", abierta && "rotate-180")} />
         </button>
       )}
 
@@ -166,21 +166,27 @@ function Deslizante({ activa, children }: { activa: string | null; children: (de
   const destino = yendo ?? activa;
   // la fila vive dentro de un contenedor relativo: se mide contra la lista
   const alto = (el: HTMLElement) => el.getBoundingClientRect().top - wrap.current!.getBoundingClientRect().top;
+  /** Dónde quedará la fila cuando terminen de abrirse o plegarse las secciones que tiene arriba. */
+  const altoFinal = (el: HTMLElement) => {
+    let y = alto(el);
+    wrap.current!.querySelectorAll<HTMLElement>(".fold").forEach((f) => {
+      if (f.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) y += (f.dataset.open === "1" ? f.firstElementChild!.scrollHeight : 0) - f.getBoundingClientRect().height;
+    });
+    return Math.round(y);
+  };
+  // en cada render: así la cápsula sale al mismo tiempo que la sección que se pliega, directo a su lugar final
   useLayoutEffect(() => {
-    const medir = () => { const el = destino ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(destino)}"]`) : null; setY(el ? alto(el) : null); };
-    medir();
-    const t = requestAnimationFrame(() => setLista(true)); // la primera vez se coloca sin animación
-    const ro = new ResizeObserver(medir); // al plegar o desplegar una sección, la sigue
-    if (wrap.current) ro.observe(wrap.current);
-    return () => { cancelAnimationFrame(t); ro.disconnect(); };
-  }, [destino]);
+    const el = destino ? wrap.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(destino)}"]`) : null;
+    setY(el ? altoFinal(el) : null);
+  });
+  useEffect(() => { const t = requestAnimationFrame(() => setLista(true)); return () => cancelAnimationFrame(t); }, []); // la primera vez se coloca sin animación
   const fila = (e: React.MouseEvent) => { const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); return el && wrap.current?.contains(el) ? el : null; };
   return (
     <nav ref={wrap} aria-label="Menú principal" className="relative" onMouseLeave={() => setSobre(null)}
       onMouseOver={(e) => { const el = fila(e); if (el) setSobre({ y: alto(el), key: el.dataset.nav }); }}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const el = fila(e); if (el?.dataset.nav) setYendo(el.dataset.nav); }}>
-      {sobre && <span aria-hidden className="nav-glide pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-slate-200/60" style={{ transform: `translateY(${sobre.y}px)`, opacity: sobre.key === destino ? 0 : 1 }} />}
-      {y !== null && <span aria-hidden className={clsx("capsula pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-indigo shadow-[0_6px_16px_-6px_rgba(79,63,224,0.55)]", lista && "nav-glide")} style={{ transform: `translateY(${y}px)` }} />}
+      {sobre && <span aria-hidden className="barra-glide pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-slate-200/60" style={{ transform: `translateY(${sobre.y}px)`, opacity: sobre.key === destino ? 0 : 1 }} />}
+      {y !== null && <span aria-hidden className={clsx("capsula pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-indigo shadow-[0_6px_16px_-6px_rgba(79,63,224,0.55)]", lista && "barra-glide")} style={{ transform: `translateY(${y}px)` }} />}
       {children(destino)}
     </nav>
   );
