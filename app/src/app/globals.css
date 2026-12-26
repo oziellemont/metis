@@ -319,6 +319,9 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
 .barra-panel.vidrio-barra { background: linear-gradient(165deg, #fff, #F4F4FA); }
 .barra-ancho { transition: width .42s cubic-bezier(.34,1.1,.5,1); }
 .vidrio-barra .fold { transition: grid-template-rows .42s cubic-bezier(.34,1,.5,1); }
+/* Opción activa del menú: los tres tonos del logo (public/brand/icono.svg) en un solo degradado continuo.
+   El tono claro se queda bajo el ícono: el nombre en blanco empieza donde ya hay contraste. */
+.capsula { background: linear-gradient(110deg, #8B7FF8, #6455F0 26%, #3E2FC2); box-shadow: 0 6px 16px -6px rgb(79 63 224 / .55); }
 /* Número de pendientes: morado sobre claro, blanco sobre morado. */
 .aviso { background: #4F3FE0; color: #fff; }
 .aviso[data-sobre] { background: #fff; color: #4F3FE0; }
