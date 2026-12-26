@@ -12,6 +12,7 @@
 import { supabaseBrowser, hasSupabase } from "./supabase/client";
 import { demoData } from "./demo/seed";
 import { ceoAuthMessage, ceoSafeNext } from "./ceo/auth-routes";
+import { marcarActividad } from "./inactividad";
 
 export const SESSION_KEY = "metis-session-v1";
 /** Empresa (portal) que se abre al entrar. La comparte el store real. */
@@ -43,15 +44,18 @@ export function destinoSeguro(next: string | null | undefined): string {
 
 export async function signInWithPassword(email: string, password: string): Promise<Resultado> {
   const sb = supabaseBrowser();
-  if (!sb) { sesionDemo(email); return { ok: true }; }
+  if (!sb) { sesionDemo(email); marcarActividad(); return { ok: true }; }
   try {
     const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-    return error ? falla(error.message) : { ok: true };
+    if (error) return falla(error.message);
+    marcarActividad(); // sesión nueva: el reloj de inactividad empieza de cero
+    return { ok: true };
   } catch { return falla("network"); }
 }
 
 export async function signInWithGoogle(next = "/unirme"): Promise<Resultado & { demo?: boolean }> {
   const sb = supabaseBrowser();
+  marcarActividad(); // al volver de Google la sesión es nueva
   if (!sb) { sesionDemo("tu.correo@empresa.com"); return { ok: true, demo: true }; }
   const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(next), queryParams: { prompt: "select_account" } } });
   return error ? falla(error.message) : { ok: true };
@@ -73,7 +77,9 @@ export async function updatePassword(password: string): Promise<Resultado> {
   if (!sb) return { ok: true };
   try {
     const { error } = await sb.auth.updateUser({ password });
-    return error ? falla(error.message) : { ok: true };
+    if (error) return falla(error.message);
+    marcarActividad();
+    return { ok: true };
   } catch { return falla("network"); }
 }
 
@@ -98,7 +104,7 @@ export async function verInvitacion(token: string, llave: string) {
 
 /** Crea la contraseña del correo invitado e inicia sesión con ella. */
 export async function activarInvitacion(d: { token: string; llave: string; email: string; nombre: string; password: string }): Promise<Resultado & { motivo?: string }> {
-  if (!hasSupabase) { sesionDemo(d.email); return { ok: true }; }
+  if (!hasSupabase) { sesionDemo(d.email); marcarActividad(); return { ok: true }; }
   const r = await api<{ tenantId: string }>("/api/invitaciones/activar", { token: d.token, llave: d.llave, nombre: d.nombre, password: d.password });
   if (!r.ok) return r;
   const s = await signInWithPassword(d.email, d.password);
@@ -173,6 +179,21 @@ export async function signOut() {
   const sb = supabaseBrowser();
   if (sb) await sb.auth.signOut();
   setDemoSession(null);
+}
+
+/**
+ * Cierra sólo la sesión de este navegador (no la del celular u otros equipos). Si no hay red, borra
+ * las cookies de sesión para que la persona quede fuera de todos modos.
+ */
+export async function cerrarPorInactividad() {
+  setDemoSession(null);
+  const sb = supabaseBrowser();
+  if (!sb) return;
+  const cierre = sb.auth.signOut({ scope: "local" }).then((r) => !r.error, () => false);
+  const ok = await Promise.race([cierre, new Promise<boolean>((r) => setTimeout(() => r(false), 4000))]);
+  if (ok) return;
+  document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^sb-.+-auth-token(\.\d+)?$/.test(n))
+    .forEach((n) => { document.cookie = `${n}=; path=/; max-age=0`; });
 }
 
 export { hasSupabase };
