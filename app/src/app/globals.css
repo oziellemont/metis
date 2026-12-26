@@ -313,15 +313,19 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
 @media (prefers-reduced-motion: reduce) { .vidrio, .vidrio-humo, .clave-pieza, .clave-check, .clave-check path, .clave-no { animation: none !important; } .vidrio-alto, .vidrio-pastilla { transition: none; } .clave-pieza { border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgb(157 143 255 / .75); } .clave-sobra, .clave[data-fase="listo"] .clave-pieza { display: none; } }
 
 /* ───────── Barra lateral de vidrio ───────── */
-.vidrio-barra { background: linear-gradient(165deg, rgb(255 255 255 / .82), rgb(255 255 255 / .62)); border: 1px solid rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); box-shadow: 0 0 0 1px rgb(23 26 58 / .06), 0 18px 48px -20px rgb(23 26 58 / .28); }
+/* Sin backdrop-filter: detrás sólo está el fondo liso (de noche, una foto ya difuminada), así que no se vería y sí cuesta. */
+.vidrio-barra { background: linear-gradient(165deg, rgb(255 255 255 / .82), rgb(255 255 255 / .62)); border: 1px solid rgb(255 255 255 / .9); box-shadow: 0 0 0 1px rgb(23 26 58 / .06), 0 18px 48px -20px rgb(23 26 58 / .28); }
 .vidrio-tope { background: rgb(247 247 251 / .82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.barra-ancho { transition: width .42s cubic-bezier(.22,1,.36,1), border-radius .42s cubic-bezier(.22,1,.36,1); }
-.barra-texto { transition: opacity .24s ease, transform .36s cubic-bezier(.22,1,.36,1); }
+.barra-panel.vidrio-barra { background: linear-gradient(165deg, #fff, #F4F4FA); }
+.barra-ancho { transition: width .26s cubic-bezier(.22,1,.36,1); }
+.vidrio-barra .fold { transition: grid-template-rows .24s cubic-bezier(.22,1,.36,1); }
+.barra-glide { transition: transform .24s cubic-bezier(.22,1,.36,1), opacity .15s; }
+.barra-texto { transition: opacity .16s ease, transform .26s cubic-bezier(.22,1,.36,1); }
 .barra-texto[data-on="0"] { opacity: 0; transform: translateX(-8px); pointer-events: none; }
 @keyframes barra-panel { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-.barra-panel { animation: barra-panel .36s cubic-bezier(.22,1,.36,1) both; }
+.barra-panel { animation: barra-panel .26s cubic-bezier(.22,1,.36,1) both; }
 .solo-noche { display: none; }
-@media (prefers-reduced-motion: reduce) { .barra-ancho, .barra-texto { transition: none; } .barra-panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .barra-ancho, .barra-texto, .barra-glide, .vidrio-barra .fold { transition: none; } .barra-panel { animation: none; } }
 
 /* ───────── Modo nocturno de la plataforma ─────────
    <html data-noche> sólo existe en las pantallas de la plataforma (components/app/Tema.tsx): el sitio, el acceso,
@@ -332,7 +336,7 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
   html[data-noche], html[data-noche] :is(.menu-pop, .menu-out) { color-scheme: dark; --t-ink: 255 255 255; --t-300: 150 153 196; --t-400: 212 214 238; --t-500: 218 220 240; --t-600: 232 233 247; --t-700: 242 243 252; --t-indigo: 214 208 255; --t-mint: 94 236 184; --t-coral: 255 170 175; --t-sky: 150 212 255; --t-amber: 255 202 107; --t-ambar8: 255 217 148; --t-ambar9: 255 225 170; --t-sob: 94 236 184; --t-ambar: 255 217 148; --t-menta: 126 240 200; --sup: 255 255 255; --sup-a: .085; --b-canvas: 255 255 255; --b-canvas-a: .05; --b-ink: 99 80 236; --b-50: 255 255 255; --b-50-a: .055; --b-100: 255 255 255; --b-100-a: .1; --b-200: 255 255 255; --b-200-a: .18; --b-300: 255 255 255; --b-300-a: .42; --b-indigo: 110 92 244; --b-indigo-l: 122 105 248; --b-indigo-s: 157 143 255; --b-indigo-s-a: .24; --b-mint-s: 46 230 168; --b-mint-s-a: .18; --b-amber-s: 245 165 36; --b-amber-s-a: .2; --b-coral-s: 242 84 91; --b-coral-s-a: .24; --b-sky-s: 47 167 245; --b-sky-s-a: .22; --l-indigo: 157 143 255; --l-50: 255 255 255; --l-50-a: .08; --l-100: 255 255 255; --l-100-a: .12; --l-200: 255 255 255; --l-200-a: .2; --l-300: 255 255 255; --l-300-a: .36; --trazo: 140 136 200; --trazo-on: 184 173 255; --linea: 255 255 255; --linea-a: .16; }
   html[data-noche] { background: #17124A; }
   html[data-noche] body { background: transparent; }
-  html[data-noche] body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(42 31 134 / .62), rgb(24 19 82 / .6) 55%, rgb(14 16 48 / .72)), url("/sitio/cumbre-noche-difusa.webp") center bottom / cover no-repeat; }
+  html[data-noche] body::before { content: ""; position: fixed; inset: 0; z-index: -1; will-change: transform; background: linear-gradient(to bottom, rgb(42 31 134 / .62), rgb(24 19 82 / .6) 55%, rgb(14 16 48 / .72)), url("/sitio/cumbre-noche-difusa.webp") center bottom / cover no-repeat; }
   html[data-noche] .plataforma { background: transparent; }
   /* Lo que flota encima de otra cosa lleva fondo sólido, no vidrio. */
   html[data-noche] :is(#metis-layer, .menu-pop, .menu-out, dialog, .sup-solida) { --sup: 34 29 96; --sup-a: 1; }
@@ -344,8 +348,8 @@ html.deck-printing .deck-print-root *, .deck-print-root * { animation: none !imp
   html[data-noche] .barra-panel.vidrio-barra { background: linear-gradient(165deg, rgb(58 48 150 / .94), rgb(24 21 80 / .96)); }
   html[data-noche] .vidrio-tope { background: rgb(30 24 92 / .78); }
   html[data-noche] .capsula { background: rgb(255 255 255 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), 0 8px 20px -10px rgb(0 0 0 / .6); }
-  html[data-noche] .tabla-fija :is(th, td):first-child { background: rgb(44 37 114 / .3); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: 1px 0 0 rgb(255 255 255 / .12); }
-  html[data-noche] .tabla-fija tr:hover td:first-child { background: rgb(78 68 170 / .45); }
+  html[data-noche] .tabla-fija :is(th, td):first-child { background: rgb(41 35 104 / .97); box-shadow: 1px 0 0 rgb(255 255 255 / .12); }
+  html[data-noche] .tabla-fija tr:hover td:first-child { background: rgb(62 54 142); }
   /* encimados no se transparentan */
   html[data-noche] .avatar { background: #5146B4; color: #fff; }
   html[data-noche] .ring-white { --tw-ring-color: #2A2370; }

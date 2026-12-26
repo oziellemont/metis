@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   Home, CalendarClock, Gauge, ListChecks, RotateCcw, AlertTriangle, X, Loader2, Shield, GraduationCap, Menu, Search, Settings,
@@ -24,6 +24,8 @@ import { useRubberBand } from "@/components/ui/motion";
 
 /** Se recuerda si la barra lateral quedó abierta. */
 const BARRA_KEY = "metis-barra";
+const MOV_BARRA: KeyframeAnimationOptions = { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" };
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ícono de cada sección del menú. */
 const ICON: Record<SectionKey, React.ElementType> = {
@@ -76,10 +78,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // barra lateral: contraída (sólo íconos) o abierta; Ctrl/⌘ + B la alterna
   const [abierta, setAbierta] = useState(false);
   useEffect(() => { try { setAbierta(localStorage.getItem(BARRA_KEY) === "1"); } catch { /* sin almacenamiento */ } }, []);
-  const alternar = useCallback(() => setAbierta((v) => {
-    try { localStorage.setItem(BARRA_KEY, v ? "0" : "1"); } catch { /* sin almacenamiento */ }
-    return !v;
-  }), []);
+  const lado = useRef<HTMLElement>(null), columna = useRef<HTMLDivElement>(null);
+  const antes = useRef<{ x: number; ancho: number } | null>(null);
+  const alternar = useCallback(() => {
+    const b = lado.current?.querySelector(".vidrio-barra");
+    if (b && columna.current) antes.current = { x: columna.current.getBoundingClientRect().left, ancho: b.getBoundingClientRect().width };
+    setAbierta((v) => {
+      try { localStorage.setItem(BARRA_KEY, v ? "0" : "1"); } catch { /* sin almacenamiento */ }
+      return !v;
+    });
+  }, []);
+  // La página se acomoda una sola vez, a su ancho final, y se desliza con transform. Animar el ancho de la columna
+  // obligaba a recalcular toda la pantalla en cada cuadro.
+  useIso(() => {
+    const a = antes.current, c = columna.current, b = lado.current?.querySelector<HTMLElement>(".vidrio-barra");
+    antes.current = null;
+    if (!a || !c || !b || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    [c, b].forEach((el) => el.getAnimations().forEach((m) => m.cancel()));
+    c.animate({ transform: [`translateX(${a.x - c.getBoundingClientRect().left}px)`, "translateX(0)"] }, MOV_BARRA);
+    b.animate({ width: [`${a.ancho}px`, `${b.getBoundingClientRect().width}px`] }, MOV_BARRA);
+  }, [abierta]);
   const [buscar, setBuscar] = useState(false);
   const cerrarBuscar = useCallback(() => setBuscar(false), []);
   useEffect(() => {
@@ -128,9 +146,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="plataforma min-h-screen">
-    <div className="stage-root flex min-h-screen">
-      <aside className="no-print relative z-30 hidden shrink-0 md:block">
-        <div className="sticky top-0 h-screen py-3 pl-3"><BarraLateral {...barra} abierta={abierta} onAlternar={alternar} /></div>
+    <div className="stage-root flex min-h-screen overflow-x-clip">
+      <aside ref={lado} className={clsx("no-print relative z-30 hidden shrink-0 md:block", abierta ? "w-[17.25rem]" : "w-[5.125rem]")}>
+        <div className="sticky top-0 h-screen py-3 pl-3 [contain:layout_size]"><BarraLateral {...barra} abierta={abierta} onAlternar={alternar} /></div>
       </aside>
 
       {menu && (
@@ -140,7 +158,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div ref={columna} className="flex-1 min-w-0 flex flex-col">
         {/* en celular: barra breve con menú, logo y buscador; en computadora todo vive en la barra lateral */}
         <header className="vidrio-tope no-print sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200/70 px-3 py-2 md:hidden">
           <button onClick={() => setMenu(true)} className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-slate-200/60" aria-label="Abrir menú" aria-expanded={menu}><Menu size={20} /></button>
