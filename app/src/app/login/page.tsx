@@ -6,6 +6,7 @@ import { MarcoAcceso, TituloAcceso, Flecha, campoAcceso, etiquetaAcceso, botonAc
 import { VidrioAhumado } from "@/components/acceso/VidrioAhumado";
 import { CampoClave, ReglasClave, MS_CAJAS, MS_LISTO, pausa, type FaseClave } from "@/components/acceso/CampoClave";
 import { acceptInvitation, acceptMyInvitations, activarInvitacion, currentEmail, destinoSeguro, hasSupabase, reenviarInvitacion, sendPasswordReset, signInWithGoogle, signInWithPassword, verInvitacion, type VistaInvitacion } from "@/lib/auth";
+import { MOTIVO_INACTIVIDAD } from "@/lib/inactividad";
 import { passwordProblem } from "@/lib/ceo/auth-routes";
 
 type Vista = "cargando" | "entrar" | "invitado" | "olvide" | "activar";
@@ -23,7 +24,7 @@ function Login() {
   const conLlave = Boolean(inv && (llave || !hasSupabase));
   const [vista, setVista] = useState<Vista>(conLlave ? "cargando" : "entrar");
   const [email, setEmail] = useState("");
-  const [aviso, setAviso] = useState(inv && !conLlave ? "Tienes una invitación. Si aún no tienes contraseña, pide tu enlace en «Me invitaron»." : "");
+  const [aviso, setAviso] = useState(inv && !conLlave ? "Tienes una invitación. Si aún no tienes contraseña, pide tu enlace en «Me invitaron»." : sp.get("motivo") === MOTIVO_INACTIVIDAD ? "Cerramos tu sesión por inactividad. Entra de nuevo para volver a donde estabas." : "");
   const [err, setErr] = useState(sp.get("error") ? "El enlace venció o ya se usó. Pide uno nuevo y ábrelo en este mismo navegador." : "");
   const [invitacion, setInvitacion] = useState<VistaInvitacion | null>(null);
   const cambiar = (v: Vista) => { setErr(""); setAviso(""); setVista(v); };
@@ -61,7 +62,7 @@ function Login() {
             </>
           )}
       </VidrioAhumado>
-      <p className="mt-7 px-1 text-sm leading-relaxed text-white/60">¿Tu empresa aún no usa mêtis? <Link href="/plataforma#precios" className={enlaceAcceso}>Conoce los planes</Link> o <Link href="/indice" className={enlaceAcceso}>mide tu alineación gratis</Link>.</p>
+      <p className="mt-7 px-1 text-sm leading-relaxed text-white/80">¿Tu empresa aún no usa mêtis? <Link href="/plataforma#precios" className={enlaceAcceso}>Conoce los planes</Link> o <Link href="/indice" className={enlaceAcceso}>mide tu alineación gratis</Link>.</p>
     </MarcoAcceso>
   );
 }
