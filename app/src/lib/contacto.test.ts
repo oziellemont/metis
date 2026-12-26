@@ -233,7 +233,9 @@ describe("inglés con estándar editorial", () => {
     expect(shell).toContain("<BarraLateral");
     const barra = comp("components", "app", "BarraLateral.tsx");
     expect(barra).toContain("vidrio-barra");
-    expect(barra).toContain("rounded-full bg-indigo");
+    expect(barra).toContain("capsula pointer-events-none");
+    // la opción activa lleva los tonos del logo en un degradado continuo
+    expect(comp("app", "globals.css")).toMatch(/\.capsula \{ background: linear-gradient\([^;]*#8B7FF8[^;]*#6455F0[^;]*#3E2FC2/);
     expect(barra).toContain('aria-label="Modo nocturno"');
     expect(shell).toContain('aria-label="Abrir menú"');
     expect(shell).toContain("setMenu(false); }, [path]");

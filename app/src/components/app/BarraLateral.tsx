@@ -203,7 +203,7 @@ function Deslizante({ activa, children }: { activa: string | null; children: (de
       onMouseOver={(e) => { const el = fila(e); if (el) setSobre({ y: alto(el), key: el.dataset.nav }); else if ((e.target as HTMLElement).closest(".fold")) setSobre(null); }}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const sec = (e.target as HTMLElement).closest("a")?.closest<HTMLElement>("[data-seccion]")?.dataset.seccion; if (sec) setYendo(sec); setSobre(null); }}>
       {sobre && <span aria-hidden className="tab-glide pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-slate-200/60" style={{ transform: `translateY(${sobre.y}px)`, opacity: sobre.key === destino ? 0 : 1 }} />}
-      {y !== null && <span aria-hidden className={clsx("capsula pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-indigo shadow-[0_6px_16px_-6px_rgba(79,63,224,0.55)]", lista && "tab-glide")} style={{ transform: `translateY(${y}px)` }} />}
+      {y !== null && <span aria-hidden className={clsx("capsula pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full", lista && "tab-glide")} style={{ transform: `translateY(${y}px)` }} />}
       {children(destino)}
     </nav>
   );
