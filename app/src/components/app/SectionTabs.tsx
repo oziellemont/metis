@@ -60,7 +60,7 @@ export function SectionTabs({ section, active, badgeOf }: { section: NavSection;
                 on ? "font-medium text-ink" : "text-slate-500 hover:text-ink")}
             >
               {t.label}
-              {n > 0 && <span className={clsx("grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold text-white", t.badge === "sesiones" ? "bg-amber" : "bg-coral")}>{n}</span>}
+              {n > 0 && <span className="aviso grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold">{n}</span>}
             </Link>
           );
         })}
