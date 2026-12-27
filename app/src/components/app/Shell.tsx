@@ -24,7 +24,7 @@ import { useRubberBand } from "@/components/ui/motion";
 
 /** Se recuerda si la barra lateral quedó abierta. */
 const BARRA_KEY = "metis-barra";
-const MOV_BARRA: KeyframeAnimationOptions = { duration: 420, easing: "cubic-bezier(.34,1.1,.5,1)" };
+const MOV_BARRA: KeyframeAnimationOptions = { duration: 280, easing: "cubic-bezier(.34,1.1,.5,1)" };
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Ícono de cada sección del menú. */
@@ -207,8 +207,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 function RailTooltip() {
   const [tip, setTip] = useState<{ text: string; x: number; y: number; side: boolean } | null>(null);
   useEffect(() => {
+    let actual: HTMLElement | null = null;
     const over = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.("[data-tip]") as HTMLElement | null;
+      if (el === actual) return; // sigue en el mismo elemento: nada que recalcular
+      actual = el;
       if (!el) { setTip(null); return; }
       const r = el.getBoundingClientRect();
       // en el menú lateral la etiqueta sale a la derecha; en el resto, arriba y centrada

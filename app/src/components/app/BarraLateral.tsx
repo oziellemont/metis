@@ -10,7 +10,7 @@ import clsx from "clsx";
 import { ChevronDown, ChevronRight, Lock, LogOut, Moon, Search, Sun, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/primitives";
-import { CrossIcon, MenuItem, PopMenu } from "@/components/ui/motion";
+import { CrossIcon, MenuItem, PopMenu, useSombra } from "@/components/ui/motion";
 
 export type OpcionMenu = {
   href: string; label: string; icon: React.ElementType; badge: number; bloqueada?: boolean;
@@ -25,7 +25,7 @@ type Props = {
   persona: { nombre: string; correo?: string; iniciales: string }; empresa: string; listas: ListaCuenta[]; onSalir: () => void;
 };
 
-const FILA = "relative z-10 flex h-11 w-full items-center rounded-full text-left text-[14px] transition-colors duration-200";
+const FILA = "relative z-10 flex h-11 w-full items-center rounded-full text-left text-[14px] transition-colors duration-100";
 const Icono = ({ children }: { children: ReactNode }) => <span className="relative grid h-11 w-11 shrink-0 place-items-center">{children}</span>;
 const Texto = ({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) => <span className={clsx("barra-texto min-w-0 flex-1 truncate pr-3", className)} data-on={on ? "1" : "0"} aria-hidden={!on || undefined}>{children}</span>;
 const Linea = () => <div role="separator" className="mx-2.5 my-2 h-px shrink-0 bg-slate-300/70" />;
@@ -147,20 +147,20 @@ function Cuenta({ abierta, persona, empresa, listas, onSalir }: Props) {
 /** Pantallas de una sección: el mismo deslizamiento de las pestañas (SectionTabs), en vertical. */
 function Pantallas({ tabs, activa }: { tabs: OpcionMenu["tabs"]; activa: string | null }) {
   const [yendo, setYendo] = useState<string | null>(null);
-  const [sobre, setSobre] = useState<number | null>(null);
+  const { ref: sombra, mover, ocultar } = useSombra<HTMLLIElement>();
   useEffect(() => { setYendo(null); }, [activa]);
   const destino = yendo ?? activa;
   const n = tabs.findIndex((t) => t.href === destino);
   const FONDO = "pointer-events-none absolute inset-x-0 top-0 h-8 rounded-full";
   return (
     <div className="ml-[21px] border-l border-slate-300/70 py-1.5 pl-3">
-      <ul className="relative" onMouseLeave={() => setSobre(null)}>
-        {sobre !== null && sobre !== n && <li aria-hidden className={clsx(FONDO, "tab-glide bg-slate-200/50")} style={{ transform: `translateY(${sobre * 2}rem)` }} />}
+      <ul className="relative" onMouseLeave={ocultar}>
+        <li ref={sombra} aria-hidden className={clsx(FONDO, "sombra bg-slate-200/50")} />
         {n >= 0 && <li aria-hidden className={clsx(FONDO, "tab-glide bg-slate-200/80")} style={{ transform: `translateY(${n * 2}rem)` }} />}
         {tabs.map((t, i) => (
-          <li key={t.href} className="relative" onMouseEnter={() => setSobre(i)}>
+          <li key={t.href} className="relative" onMouseEnter={() => (i === n ? ocultar() : mover(`translateY(${i * 2}rem)`))}>
             <Link href={t.href} aria-current={activa === t.href ? "page" : undefined} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setYendo(t.href); }}
-              className={clsx("flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors duration-200", destino === t.href ? "font-medium text-ink" : "text-slate-500 hover:text-ink")}>
+              className={clsx("flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors duration-100", destino === t.href ? "font-medium text-ink" : "text-slate-500 hover:text-ink")}>
               <span className="min-w-0 flex-1 truncate">{t.label}</span>
               {t.badge > 0 && <span className="aviso grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold">{t.badge}</span>}
             </Link>
@@ -175,7 +175,9 @@ function Pantallas({ tabs, activa }: { tabs: OpcionMenu["tabs"]; activa: string 
 function Deslizante({ activa, children }: { activa: string | null; children: (destino: string | null) => ReactNode }) {
   const wrap = useRef<HTMLElement>(null);
   const [y, setY] = useState<number | null>(null);
-  const [sobre, setSobre] = useState<{ y: number; key?: string } | null>(null);
+  const { ref: sombra, mover, ocultar } = useSombra();
+  const enFila = useRef<string | undefined>(undefined); // fila bajo el cursor: no se vuelve a medir mientras no cambie
+  const quitar = () => { enFila.current = undefined; ocultar(); };
   const [lista, setLista] = useState(false);
   // al dar clic la cápsula sale de inmediato, sin esperar a que cargue la página
   const [yendo, setYendo] = useState<string | null>(null);
@@ -199,10 +201,17 @@ function Deslizante({ activa, children }: { activa: string | null; children: (de
   useEffect(() => { const t = requestAnimationFrame(() => setLista(true)); return () => cancelAnimationFrame(t); }, []); // la primera vez se coloca sin animación
   const fila = (e: React.MouseEvent) => { const el = (e.target as HTMLElement).closest<HTMLElement>("[data-nav]"); return el && wrap.current?.contains(el) ? el : null; };
   return (
-    <nav ref={wrap} aria-label="Menú principal" className="relative" onMouseLeave={() => setSobre(null)}
-      onMouseOver={(e) => { const el = fila(e); if (el) setSobre({ y: alto(el), key: el.dataset.nav }); else if ((e.target as HTMLElement).closest(".fold")) setSobre(null); }}
-      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const sec = (e.target as HTMLElement).closest("a")?.closest<HTMLElement>("[data-seccion]")?.dataset.seccion; if (sec) setYendo(sec); setSobre(null); }}>
-      {sobre && <span aria-hidden className="tab-glide pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-slate-200/60" style={{ transform: `translateY(${sobre.y}px)`, opacity: sobre.key === destino ? 0 : 1 }} />}
+    <nav ref={wrap} aria-label="Menú principal" className="relative" onMouseLeave={quitar}
+      onMouseOver={(e) => {
+        const el = fila(e), key = el?.dataset.nav;
+        if (!el) { if ((e.target as HTMLElement).closest(".fold")) quitar(); return; }
+        if (key === enFila.current) return;
+        if (key === destino) { quitar(); return; } // la activa ya tiene su cápsula
+        enFila.current = key;
+        mover(`translateY(${alto(el)}px)`);
+      }}
+      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; const sec = (e.target as HTMLElement).closest("a")?.closest<HTMLElement>("[data-seccion]")?.dataset.seccion; if (sec) setYendo(sec); quitar(); }}>
+      <span ref={sombra} aria-hidden className="sombra pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-slate-200/60" />
       {y !== null && <span aria-hidden className={clsx("capsula pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full", lista && "tab-glide")} style={{ transform: `translateY(${y}px)` }} />}
       {children(destino)}
     </nav>

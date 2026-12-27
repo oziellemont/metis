@@ -97,6 +97,7 @@ export const GUIDES: Record<string, Guide> = {
       "Abre un compromiso para ver el detalle: comentarios, ligas, historial de cambios y su vínculo con la estrategia.",
       "Crea con «Nuevo compromiso» o con «Agregar» dentro de un grupo; ligarlo a un indicador o proyecto es opcional.",
       "Divide un compromiso en subcompromisos (al crearlo, con el botón de pasos de la fila o en su detalle). La barra de avance se llena conforme los marcas; sin subcompromisos se llena al cumplirlo.",
+      "Las tareas de proyecto van aparte, una tarjeta por proyecto. Con «Agregar tarea», cualquiera que participe en el proyecto le suma más, para sí o para alguien más.",
     ],
     faqs: [
       { q: "¿Los subcompromisos cierran el compromiso?", a: "No. Cuando todos están hechos, mêtis te sugiere marcarlo como cumplido, pero la decisión es tuya. El cumplimiento se sigue midiendo por compromiso, no por paso." },

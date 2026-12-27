@@ -9,7 +9,7 @@
  *    estado (Abierto, En curso, Bloqueado, Cumplido, Cancelado) y nota. El responsable de un paso
  *    puede avanzarlo (marcarlo, estado y nota) aunque no pueda editar el compromiso.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AlertTriangle, Check, CheckCircle2, Plus, StickyNote, X } from "lucide-react";
 import { newId, useMetis } from "@/lib/store";
@@ -25,13 +25,20 @@ import { BOARD_STATUS_UI, DatePick, PersonPicker, StatusPill, useBoard } from ".
 
 const EMPTY: CommitmentStep[] = [];
 
+/** Todos los renglones comparten la misma agrupación: antes cada uno la volvía a calcular. */
+let ultima: { de: CommitmentStep[]; mapa: Map<string, CommitmentStep[]> } | null = null;
+function agrupados(all: CommitmentStep[]) {
+  if (ultima?.de !== all) ultima = { de: all, mapa: groupSteps(all) };
+  return ultima.mapa;
+}
+
 export function useSteps() {
   const s = useMetis();
   const { me, can, save } = useBoard();
   const enabled = !!s.tenant.features?.commitmentSteps;
   const details = enabled && !!s.tenant.features?.stepDetails;
   const all = s.commitmentSteps ?? EMPTY;
-  const byId = useMemo(() => groupSteps(all), [all]);
+  const byId = agrupados(all);
   const of = useCallback((id: string) => byId.get(id) ?? EMPTY, [byId]);
   const progress = useCallback((c: Commitment): Progress => progressOf(c, of(c.id)), [of]);
 
@@ -154,7 +161,7 @@ function StepStatusPicker({ x, disabled, onChange }: { x: CommitmentStep; disabl
           const ui = BOARD_STATUS_UI[k];
           return (
             <button key={k} type="button" role="menuitem" onClick={() => { onChange(k); if (k === "done" && st !== "done") burst(btn.current); setOpen(false); }}
-              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-slate-100", k === st && "font-medium")}>
+              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm hover:bg-slate-100", k === st && "font-medium")}>
               <span className={clsx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
               <span className="flex-1">{ui.label}</span>
               {k === st && <CheckCircle2 size={14} className="text-ink" />}

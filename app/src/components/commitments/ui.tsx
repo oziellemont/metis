@@ -74,7 +74,7 @@ export function StatusPicker({ c, onError, full = false }: { c: Commitment; onEr
           const ui = BOARD_STATUS_UI[k];
           return (
             <button key={k} type="button" role="menuitem" onClick={() => { const err = save(applyBoardStatus(c, k)); if (err) onError?.(err); else if (k === "done" && st !== "done") burst(btn.current); setOpen(false); }}
-              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-slate-100", k === st && "font-medium")}>
+              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm hover:bg-slate-100", k === st && "font-medium")}>
               <span className={clsx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
               <span className="flex-1">{ui.label}</span>
               {k === st && <CheckCircle2 size={14} className="text-ink" />}
@@ -119,7 +119,7 @@ export function PersonPicker({ value, onChange, disabled, label, compact = false
   return (
     <div className="relative min-w-0">
       <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}
-        className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100">
+        className="-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100">
         {face}
       </button>
       <PopMenu open={open} onClose={close} anchor={btn} label={label} className={clsx("top-full mt-1 w-64", align === "right" ? "right-0" : "left-0")}>

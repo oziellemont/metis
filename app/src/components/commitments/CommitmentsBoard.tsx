@@ -16,6 +16,7 @@ import {
   BOARD_GROUPS, boardCounts, canWrite, complianceHistory, dueForGroup, filterBoard, groupBoard, groupOf,
   type BoardGroup, type BoardSort, type BoardStatus, type BoardType,
 } from "@/lib/sessions/board";
+import { canAddTask, newTask } from "@/lib/domain/projects";
 import { compliance, teamOf } from "@/lib/sessions/logic";
 import { StatCards, type Focus } from "./StatCards";
 import { BoardTable } from "./BoardTable";
@@ -92,6 +93,14 @@ export function CommitmentsBoard() {
     s.upsertCommitment(c);
   };
   const filtersOn = type !== "all" || status !== "all" || query.trim() !== "" || focus !== "all";
+  const addTask = (projectId: string, t: { title: string; ownerId: string; dueDate: string }) => {
+    const el = s.elementOf(projectId);
+    if (!canAddTask(me, el, s.elementScopes, s.commitments, s.commitmentSteps)) { onError("Solo quienes participan en el proyecto pueden agregarle tareas."); return; }
+    s.upsertCommitment(newTask(projectId, { id: newId(), ...t }, me.id));
+    // si no va a verse en esta lista, se avisa que sí quedó
+    if (!people.has(t.ownerId)) setToast(`Tarea agregada para ${s.userOf(t.ownerId).name}. La verá en sus Compromisos.`);
+    else if (filtersOn) setToast("Tarea agregada. Si no la ves, limpia los filtros.");
+  };
   const clear = () => { setType("all"); setStatus("all"); setQuery(""); setFocus("all"); };
 
   return (
@@ -154,7 +163,7 @@ export function CommitmentsBoard() {
               defaultOwner={defaultOwner} showQuick={type === "all" || type === "commitments"}
               filtered={filtersOn && focus !== "history"} onNew={() => setAdding(true)} onClear={clear} />
           )}
-          {view === "table" && <ProjectTasks list={projectTasks} onOpen={setOpenId} onError={onError} />}
+          {view === "table" && <ProjectTasks list={projectTasks} onOpen={setOpenId} onError={onError} onAdd={addTask} defaultOwner={tab === "team" && who !== "all" ? who : me.id} />}
           {view === "kanban" && <BoardKanban list={focused} onOpen={setOpenId} onError={onError} />}
           {view === "calendar" && <BoardCalendar list={focused} onOpen={setOpenId} onError={onError} />}
         </div>
