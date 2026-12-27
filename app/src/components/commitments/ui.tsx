@@ -119,7 +119,7 @@ export function PersonPicker({ value, onChange, disabled, label, compact = false
   return (
     <div className="relative min-w-0">
       <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}
-        className="-mx-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100">
+        className="-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-slate-100">
         {face}
       </button>
       <PopMenu open={open} onClose={close} anchor={btn} label={label} className={clsx("top-full mt-1 w-64", align === "right" ? "right-0" : "left-0")}>
