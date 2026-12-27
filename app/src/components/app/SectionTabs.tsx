@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import { useSombra } from "@/components/ui/motion";
 import type { NavSection, NavTab } from "@/lib/nav/sections";
 
 /**
@@ -12,7 +13,7 @@ import type { NavSection, NavTab } from "@/lib/nav/sections";
 export function SectionTabs({ section, active, badgeOf }: { section: NavSection; active: string | null; badgeOf: (t: NavTab) => number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
-  const [hover, setHover] = useState<{ x: number; w: number } | null>(null);
+  const { ref: sombra, mover, ocultar } = useSombra();
   const [ready, setReady] = useState(false);
 
   useLayoutEffect(() => {
@@ -35,13 +36,10 @@ export function SectionTabs({ section, active, badgeOf }: { section: NavSection;
       <nav
         ref={wrap}
         aria-label={section.label}
-        onMouseLeave={() => setHover(null)}
+        onMouseLeave={ocultar}
         className="relative inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 p-1"
       >
-        {hover && (
-          <span aria-hidden className="tab-glide pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/60"
-            style={{ transform: `translateX(${hover.x}px)`, width: hover.w }} />
-        )}
+        <span ref={sombra} aria-hidden className="sombra pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/60" />
         {pill && (
           <span aria-hidden className={clsx("pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white shadow-[0_1px_2px_rgba(23,26,58,0.06),0_4px_14px_-6px_rgba(23,26,58,0.22)] ring-1 ring-slate-200/70", ready && "tab-glide")}
             style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />
@@ -55,7 +53,7 @@ export function SectionTabs({ section, active, badgeOf }: { section: NavSection;
               href={t.href}
               data-tab={t.href}
               aria-current={on ? "page" : undefined}
-              onMouseEnter={(e) => setHover({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth })}
+              onMouseEnter={(e) => mover(`translateX(${e.currentTarget.offsetLeft}px)`, e.currentTarget.offsetWidth)}
               className={clsx("relative z-10 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[14px] transition-colors duration-200",
                 on ? "font-medium text-ink" : "text-slate-500 hover:text-ink")}
             >

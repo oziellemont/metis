@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Commitment, CommitmentStep, ElementScope } from "./types";
 import {
-  autoProjectEsIds, canEditProject, expectedProgress, ganttModel, paceOf, projectOwners, projectProgress, rangeLabel, sanitizeMechanisms, syncProjectResults, tasksOf,
+  autoProjectEsIds, canAddTask, canEditProject, expectedProgress, ganttModel, newTask, paceOf, projectOwners, projectProgress, rangeLabel, sanitizeMechanisms, syncProjectResults, tasksOf,
 } from "./projects";
 import { buildProjectDeck } from "../deck/project";
 import { canWrite } from "../sessions/board";
@@ -154,5 +154,28 @@ describe("presentación del proyecto", () => {
   it("sin ficha ni tareas sigue siendo una presentación válida", () => {
     const d = buildProjectDeck({ ...input, details: null, commitments: [] });
     expect(d.slides.map((s) => s.t)).toEqual(["cover", "statement", "statement", "closing"]);
+  });
+});
+
+describe("agregar tareas al proyecto", () => {
+  const p1 = { id: "p1", type: "project" as const };
+  const quien = (id: string, role: "collaborator" | "admin" = "collaborator") => ({ id, role }) as Parameters<typeof canAddTask>[0];
+  it("puede cualquiera que participe: dueño, responsable de una tarea o de un subcompromiso, y el administrador", () => {
+    const paso = { ...step("s1", "a", false), ownerId: "u2" };
+    expect(canAddTask(quien("own2"), p1, es, [])).toBe(true);
+    expect(canAddTask(quien("u1"), p1, es, [task("a")])).toBe(true);
+    expect(canAddTask(quien("u2"), p1, es, [task("a")], [paso])).toBe(true);
+    expect(canAddTask(quien("jefa", "admin"), p1, es, [])).toBe(true);
+  });
+  it("no puede quien no participa, ni quien sólo tuvo una tarea cancelada o de otro proyecto", () => {
+    expect(canAddTask(quien("x"), p1, es, [task("a")])).toBe(false);
+    expect(canAddTask(quien("u1"), p1, es, [task("a", { status: "cancelled" }), task("b", { projectId: "p2" })])).toBe(false);
+    expect(canAddTask(quien("own"), { id: "k1", type: "kpi" }, es, [])).toBe(false);
+  });
+  it("la tarea nueva cuenta para el proyecto y la puede guardar quien la crea, aunque sea para otra persona", () => {
+    const t = newTask("p1", { id: "n", title: "  Cotizar  ", ownerId: "u9", dueDate: "2026-06-26" }, "u1", T);
+    expect(t).toMatchObject({ title: "Cotizar", ownerId: "u9", createdBy: "u1", projectId: "p1", status: "open", approved: true, startDate: "2026-06-15" });
+    expect(tasksOf([t], "p1")).toHaveLength(1);
+    expect(newTask("p1", { id: "n", title: "x", ownerId: "u9", dueDate: "2026-06-01" }, "u1", T).startDate).toBeNull();
   });
 });

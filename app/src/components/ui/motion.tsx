@@ -15,13 +15,37 @@
  *  useRubberBand · la página se estira un poco al pasar el borde y regresa
  *  ExpandFrame   · la misma tarjeta crece a pantalla completa y regresa a su lugar
  */
-import { Children, Fragment, cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Children, Fragment, cloneElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { Check, ChevronDown, Search } from "lucide-react";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/* ───────────────────────────── useSombra ───────────────────────────── */
+
+/**
+ * Sombra tenue que sigue al cursor sobre una lista. Mueve el elemento directamente, sin pasar por React:
+ * así el cursor no obliga a volver a dibujar la lista completa. El elemento lleva la clase «sombra».
+ */
+export function useSombra<E extends HTMLElement = HTMLSpanElement>() {
+  const ref = useRef<E>(null);
+  const visible = useRef(false);
+  const mover = useCallback((transform: string, ancho?: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const entra = !visible.current;
+    if (entra) el.style.transition = "none"; // aparece ya bajo el cursor, no viaja desde la última posición
+    el.style.transform = transform;
+    if (ancho !== undefined) el.style.width = `${ancho}px`;
+    if (entra) { void el.offsetWidth; el.style.transition = ""; }
+    el.style.opacity = "1";
+    visible.current = true;
+  }, []);
+  const ocultar = useCallback(() => { if (ref.current) ref.current.style.opacity = "0"; visible.current = false; }, []);
+  return { ref, mover, ocultar };
+}
 
 /* ───────────────────────────── ToggleBar ───────────────────────────── */
 
@@ -33,7 +57,7 @@ export function ToggleBar<T extends string>({ options, value, onChange, label, s
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
-  const [hover, setHover] = useState<{ x: number; w: number } | null>(null);
+  const { ref: sombra, mover, ocultar } = useSombra();
   const [ready, setReady] = useState(false);
 
   useIso(() => {
@@ -48,12 +72,9 @@ export function ToggleBar<T extends string>({ options, value, onChange, label, s
   }, [value, options.length]);
 
   return (
-    <div ref={wrap} role="tablist" aria-label={label} onMouseLeave={() => setHover(null)}
+    <div ref={wrap} role="tablist" aria-label={label} onMouseLeave={ocultar}
       className={clsx("relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-slate-200/80 bg-slate-100/80 p-1 [scrollbar-width:none]", className)}>
-      {hover && (
-        <span aria-hidden className="tab-glide pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/60"
-          style={{ transform: `translateX(${hover.x}px)`, width: hover.w }} />
-      )}
+      <span ref={sombra} aria-hidden className="sombra pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/60" />
       {pill && (
         <span aria-hidden className={clsx("pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white shadow-[0_1px_2px_rgba(23,26,58,0.06),0_4px_14px_-6px_rgba(23,26,58,0.22)] ring-1 ring-slate-200/70", ready && "tab-glide")}
           style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />
@@ -63,7 +84,7 @@ export function ToggleBar<T extends string>({ options, value, onChange, label, s
         return (
           <button key={o.value} type="button" role="tab" aria-selected={on} data-opt={o.value}
             onClick={() => onChange(o.value)}
-            onMouseEnter={(e) => setHover({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth })}
+            onMouseEnter={(e) => mover(`translateX(${e.currentTarget.offsetLeft}px)`, e.currentTarget.offsetWidth)}
             className={clsx("relative z-10 inline-flex items-center gap-2 whitespace-nowrap rounded-full transition-colors duration-200",
               size === "sm" ? "px-3 py-1.5 text-[13px]" : "px-4 py-2 text-[14px]",
               on ? "font-medium text-ink" : "text-slate-500 hover:text-ink")}>
@@ -132,7 +153,7 @@ export function MenuItem({ icon: Icon, children, onClick, danger, selected }: {
 }) {
   return (
     <button type="button" role="menuitem" onClick={onClick}
-      className={clsx("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors",
+      className={clsx("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm",
         danger ? "text-coral hover:bg-coral/5" : "text-ink hover:bg-slate-100", selected && "font-medium")}>
       {Icon && <Icon size={15} className={clsx("shrink-0", danger ? "text-coral" : "text-slate-400")} />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
@@ -247,10 +268,19 @@ export function Dropdown<T extends string | number>({
   }, [open]);
 
   useEffect(() => { if (open) setAct(q ? 0 : list.findIndex((o) => o.value === value)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [q]);
-  useEffect(() => { listRef.current?.querySelector<HTMLElement>(`[data-i="${act}"]`)?.scrollIntoView({ block: "nearest" }); }, [act]);
+  // sólo con el teclado (o al abrir): si también corriera con el cursor, la lista se movería debajo de él
+  const conCursor = useRef(false);
+  useEffect(() => {
+    if (conCursor.current) { conCursor.current = false; return; }
+    listRef.current?.querySelector<HTMLElement>(`[data-i="${act}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [act]);
   useEffect(() => { if (open && !withSearch && pos) menu.current?.focus({ preventScroll: true }); }, [open, withSearch, shown, !!pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (o: DropOption<T>) => { if (o.disabled) return; onChange(o.value); close(); };
+  const elegirRef = useRef(pick);
+  elegirRef.current = pick;
+  const elegir = useCallback((o: DropOption<string | number>) => elegirRef.current(o as DropOption<T>), []);
+  const sobre = useCallback((i: number) => setAct((a) => { if (a === i) return a; conCursor.current = true; return i; }), []);
   const step = (d: number) => {
     if (!list.length) return;
     let i = act;
@@ -304,18 +334,10 @@ export function Dropdown<T extends string | number>({
                   const head = o.group && o.group !== lastGroup ? o.group : null;
                   lastGroup = o.group;
                   const sel = o.value === value;
-                  const Icon = o.icon;
                   return (
                     <Fragment key={String(o.value)}>
                       {head && <div className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{head}</div>}
-                      <div role="option" aria-selected={sel} aria-disabled={o.disabled || undefined} data-i={i}
-                        onMouseEnter={() => setAct(i)} onClick={() => pick(o)}
-                        className={clsx("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
-                          o.disabled ? "cursor-default text-slate-300" : i === act ? "bg-slate-100" : "", sel && "font-medium")}>
-                        {Icon && <Icon size={15} className="shrink-0 text-slate-400" />}
-                        <span className="min-w-0 flex-1 truncate">{o.label}{o.hint && <span className="font-normal text-slate-400"> · {o.hint}</span>}</span>
-                        {sel && <Check size={14} className="shrink-0 text-ink" />}
-                      </div>
+                      <Opcion o={o} i={i} sel={sel} activa={i === act} sobre={sobre} elegir={elegir} />
                     </Fragment>
                   );
                 })}
@@ -328,6 +350,21 @@ export function Dropdown<T extends string | number>({
     </>
   );
 }
+
+/** Un renglón de la lista. Con memo: al mover el cursor sólo cambian el renglón que se deja y el que se toma. */
+const Opcion = memo(function Opcion({ o, i, sel, activa, sobre, elegir }: {
+  o: DropOption<string | number>; i: number; sel: boolean; activa: boolean; sobre: (i: number) => void; elegir: (o: DropOption<string | number>) => void;
+}) {
+  const Icon = o.icon;
+  return (
+    <div role="option" aria-selected={sel} aria-disabled={o.disabled || undefined} data-i={i} onMouseEnter={() => sobre(i)} onClick={() => elegir(o)}
+      className={clsx("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm", o.disabled ? "cursor-default text-slate-300" : activa ? "bg-slate-100" : "", sel && "font-medium")}>
+      {Icon && <Icon size={15} className="shrink-0 text-slate-400" />}
+      <span className="min-w-0 flex-1 truncate">{o.label}{o.hint && <span className="font-normal text-slate-400"> · {o.hint}</span>}</span>
+      {sel && <Check size={14} className="shrink-0 text-ink" />}
+    </div>
+  );
+});
 
 /* ───────────────────────────── CrossIcon ───────────────────────────── */
 
@@ -375,7 +412,7 @@ export function AvatarGroup({ people, max = 4, size = "sm", ring = "ring-white",
 
 /**
  * Capa para ventanas emergentes. Mientras exista, la pantalla de atrás se aleja un poco y se
- * desenfoca (stage the focus). Se monta en #metis-layer, fuera del escenario que se aleja.
+ * oscurece (stage the focus). Se monta en #metis-layer, fuera del escenario que se aleja.
  */
 export function Layer({ children, stage = true }: { children: ReactNode; stage?: boolean }) {
   const [host, setHost] = useState<HTMLElement | null>(() => (typeof document === "undefined" ? null : document.getElementById("metis-layer") ?? document.body));
@@ -510,10 +547,11 @@ export function useRubberBand(ref: RefObject<HTMLElement | null>, enabled = true
 
     const wheel = (e: WheelEvent) => {
       if (!inside(e.target) || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (root.classList.contains("stage-on") || innerScrollable(e.target, e.deltaY)) return;
+      if (root.classList.contains("stage-on")) return;
       const up = e.deltaY < 0 && atTop();
       const down = e.deltaY > 0 && atBottom();
       if (!up && !down) { if (pull) release(); return; }
+      if (innerScrollable(e.target, e.deltaY)) return; // lo más caro, sólo en el borde
       el.classList.remove("rubber-release");
       raw += -e.deltaY * 0.6;
       if ((up && raw < 0) || (down && raw > 0)) raw = 0;

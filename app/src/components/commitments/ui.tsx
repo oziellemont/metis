@@ -74,7 +74,7 @@ export function StatusPicker({ c, onError, full = false }: { c: Commitment; onEr
           const ui = BOARD_STATUS_UI[k];
           return (
             <button key={k} type="button" role="menuitem" onClick={() => { const err = save(applyBoardStatus(c, k)); if (err) onError?.(err); else if (k === "done" && st !== "done") burst(btn.current); setOpen(false); }}
-              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-slate-100", k === st && "font-medium")}>
+              className={clsx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm hover:bg-slate-100", k === st && "font-medium")}>
               <span className={clsx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
               <span className="flex-1">{ui.label}</span>
               {k === st && <CheckCircle2 size={14} className="text-ink" />}

@@ -143,6 +143,30 @@ export function canEditProject(me: Pick<User, "id" | "role">, el: Pick<Element, 
   return projectOwners(elementScopes, el.id).includes(me.id);
 }
 
+/**
+ * ¿Puede agregar tareas al proyecto? Todos los que participan en él: el dueño, el administrador y quien tenga
+ * a su cargo una tarea o un subcompromiso. La ficha y las tareas de otros siguen las reglas de siempre.
+ */
+export function canAddTask(
+  me: Pick<User, "id" | "role">, el: Pick<Element, "id" | "type">, elementScopes: ElementScope[], commitments: Commitment[], steps: CommitmentStep[] = [],
+): boolean {
+  if (!me.id || el.type !== "project") return false;
+  if (canEditProject(me, el, elementScopes)) return true;
+  const live = commitments.filter((c) => c.projectId === el.id && c.approved && c.status !== "cancelled");
+  if (live.some((c) => c.ownerId === me.id)) return true;
+  const ids = new Set(live.map((c) => c.id));
+  return steps.some((x) => x.ownerId === me.id && ids.has(x.commitmentId));
+}
+
+/** Tarea nueva de proyecto: un compromiso de su responsable, con inicio hoy (sin inicio si ya vencía: queda como hito). */
+export function newTask(projectId: string, t: { id: string; title: string; ownerId: string; dueDate: string }, createdBy: string, now = new Date()): Commitment {
+  const hoy = iso(now.getTime());
+  return {
+    id: t.id, kind: "commitment", sessionId: null, ownerId: t.ownerId, requestedBy: null, title: t.title.trim().slice(0, 200), dueDate: t.dueDate,
+    startDate: t.dueDate >= hoy ? hoy : null, status: "open", elementScopeId: null, approved: true, createdBy, createdAt: now.toISOString(), projectId,
+  };
+}
+
 // ------------------------------------------------------------------ Gantt ---
 const DAY = 86_400_000;
 export function dayOf(iso: string): number {
