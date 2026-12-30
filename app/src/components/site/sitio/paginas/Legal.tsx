@@ -6,7 +6,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Encabezado } from "../Encabezado";
 import { Pie } from "../Pie";
-import { Etiqueta } from "../piezas";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { GOOGLE_POLICY_URL, LEGAL_ALIGN_UPDATED, PRIVACIDAD_ALIGN, TERMINOS_ALIGN, type DocLegal } from "../legal-align";
 
@@ -37,8 +36,7 @@ function Documento({ doc, actual }: { doc: DocLegal; actual: "privacidad" | "ter
       <Encabezado />
       <main id="contenido" className="bg-white pt-[72px]">
         <div className="mx-auto max-w-3xl px-6 py-14 sm:py-20">
-          <Etiqueta>mêtis Align</Etiqueta>
-          <h1 className="mt-4 text-4xl sm:text-5xl font-light tracking-tight text-ink">{doc.title}</h1>
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-ink">{doc.title}</h1>
           <p className="mt-3 text-sm text-slate-500">Última actualización: {LEGAL_ALIGN_UPDATED}</p>
           <nav aria-label="Documentos legales" className="mt-6 flex gap-5 text-sm">
             <Link href="/privacidad" aria-current={actual === "privacidad" ? "page" : undefined} className={actual === "privacidad" ? "font-semibold text-ink" : "text-indigo hover:underline"}>Aviso de privacidad</Link>

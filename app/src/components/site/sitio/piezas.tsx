@@ -8,23 +8,18 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Aparece } from "./Aparece";
 
-export function Portada({ foto, alt, etiqueta, titulo, texto, acciones, posicion = "center", alta = true }: { foto: string; alt: string; etiqueta: string; titulo: ReactNode; texto: string; acciones?: ReactNode; posicion?: string; alta?: boolean }) {
+export function Portada({ foto, alt, titulo, texto, acciones, posicion = "center", alta = true }: { foto: string; alt: string; titulo: ReactNode; texto: string; acciones?: ReactNode; posicion?: string; alta?: boolean }) {
   return (
     <section className={"relative isolate overflow-hidden bg-[#0E1030] text-white " + (alta ? "min-h-[640px] lg:min-h-[92vh]" : "min-h-[480px] lg:min-h-[62vh]") + " flex items-end"}>
       <Image src={foto} alt={alt} fill priority sizes="100vw" className="-z-20 object-cover sitio-zoom" style={{ objectPosition: posicion }} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/90 via-[#0E1030]/45 to-[#0E1030]/30" />
       <div className="mx-auto w-full max-w-7xl px-6 lg:px-10 pt-36 pb-16 lg:pb-24">
-        <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70 sin-huerfanos">{etiqueta}</div></Aparece>
-        <Aparece retraso={80}><h1 className="mt-5 max-w-4xl text-[2.6rem] leading-[1.08] sm:text-6xl lg:text-[4.4rem] font-light tracking-tight">{titulo}</h1></Aparece>
+        <Aparece><h1 className="max-w-4xl text-[2.6rem] leading-[1.08] sm:text-6xl lg:text-[4.4rem] font-light tracking-tight">{titulo}</h1></Aparece>
         <Aparece retraso={160}><p className="mt-6 max-w-2xl text-lg text-white/80 leading-relaxed">{texto}</p></Aparece>
         {acciones && <Aparece retraso={240}><div className="mt-9 flex flex-wrap items-center gap-4">{acciones}</div></Aparece>}
       </div>
     </section>
   );
-}
-
-export function Etiqueta({ children, claro = false }: { children: ReactNode; claro?: boolean }) {
-  return <div className={"sin-huerfanos text-[12px] font-medium uppercase tracking-[0.22em] " + (claro ? "text-white/60" : "text-indigo")}>{children}</div>;
 }
 
 export function Titulo({ children, como: Tag = "h2", className = "" }: { children: ReactNode; como?: "h2" | "h3"; className?: string }) {

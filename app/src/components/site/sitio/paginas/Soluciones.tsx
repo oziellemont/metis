@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Encabezado } from "../Encabezado";
 import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
-import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
+import { Portada, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
 import { CONTENIDO } from "../contenido";
 import { RUTAS, alternos, metaEn, propuestaHref, type Idioma } from "../idioma";
 import { RutaImplementacion } from "@/components/site/RutaImplementacion";
@@ -20,23 +20,23 @@ export const META_SOLUCIONES: Record<Idioma, Metadata> = {
 
 const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> = {
   es: {
-    alt: "Cordillera nevada con cielo rosa al amanecer", etiqueta: "Soluciones",
+    alt: "Cordillera nevada con cielo rosa al amanecer",
     titulo: <>Estrategia que se convierte en <strong className="font-semibold">decisiones y resultados.</strong></>,
     texto: "Te acompañamos desde el diagnóstico hasta el crecimiento sostenido: definir la estrategia, llevarla a cada persona y mantener el ritmo que la cumple.",
     propuesta: "Solicita una propuesta",
-    areas: "Áreas de práctica", areasTitulo: <>Tres prácticas que se refuerzan <strong className="font-semibold">entre sí.</strong></>,
+    areasTitulo: <>Tres prácticas que se refuerzan <strong className="font-semibold">entre sí.</strong></>,
     areasTexto: "Cada servicio puede contratarse por separado o como parte de un acompañamiento continuo. La plataforma mêtis las conecta en un solo lugar.",
-    growth: "Growth", growthTitulo: <>Seis capacidades para <strong className="font-semibold">crecer con rentabilidad.</strong></>,
+    growthTitulo: <>Seis capacidades para <strong className="font-semibold">crecer con rentabilidad.</strong></>,
     growthTexto: "Dentro de la práctica de Growth trabajamos seis capacidades. Cada una se conecta con la estrategia, se mide en el scorecard y se revisa en el ritmo de gestión.",
-    enfoque: "Nuestro enfoque", enfoqueTitulo: <>Un método probado, <strong className="font-semibold">adaptado a tu empresa.</strong></>,
-    impl: "Implementación", implTitulo: <>De la estrategia al primer cierre <strong className="font-semibold">en doce semanas.</strong></>,
+    enfoqueTitulo: <>Un método probado, <strong className="font-semibold">adaptado a tu empresa.</strong></>,
+    implTitulo: <>De la estrategia al primer cierre <strong className="font-semibold">en doce semanas.</strong></>,
     implP1: "Un proyecto típico de alineación: entendemos dónde estás, diseñamos la estrategia contigo, la desplegamos a cada área y acompañamos el primer cierre mensual con tu equipo.",
     implP2: "La duración final depende del tamaño de tu organización y del punto de partida.",
-    continuo: "Acompañamiento continuo",
+
     gpTexto: "Para empresas que quieren un aliado estratégico de forma permanente: estrategia, alineación y crecimiento en un solo acompañamiento.",
     gpNota: "El alcance, la frecuencia de sesiones y la inversión se definen en una propuesta a la medida.",
     gpAlt: "Cumbre nevada bajo un cielo morado",
-    herramienta: "La herramienta", herramientaTitulo: <>Lo que diseñamos juntos <strong className="font-semibold">vive en la plataforma mêtis.</strong></>,
+    herramientaTitulo: <>Lo que diseñamos juntos <strong className="font-semibold">vive en la plataforma mêtis.</strong></>,
     herramientaTexto: "Objetivos, indicadores, scorecards y sesiones de seguimiento en un solo lugar, para que el trabajo no se quede en una presentación.",
     conocePlataforma: "Conoce la plataforma",
     cierreTitulo: <>¿Por dónde <strong className="font-semibold">empezamos?</strong></>,
@@ -51,23 +51,23 @@ const T: Record<Idioma, Record<string, ReactNode> & { partnership: string[] }> =
     ],
   },
   en: {
-    alt: "Snow-capped range under a pink dawn sky", etiqueta: "Solutions",
+    alt: "Snow-capped range under a pink dawn sky",
     titulo: <>Strategy that drives decisions <strong className="font-semibold">and delivers results.</strong></>,
     texto: "We partner with you from the initial assessment to sustained growth: defining the strategy, embedding it across your organization, and maintaining the cadence that delivers it.",
     propuesta: "Request a proposal",
-    areas: "Practice areas", areasTitulo: <>Three practices that <strong className="font-semibold">reinforce each other.</strong></>,
+    areasTitulo: <>Three practices that <strong className="font-semibold">reinforce each other.</strong></>,
     areasTexto: "Each service is available on its own or as part of an ongoing engagement. The mêtis platform brings them together in one place.",
-    growth: "Growth", growthTitulo: <>Six capabilities for <strong className="font-semibold">profitable growth.</strong></>,
+    growthTitulo: <>Six capabilities for <strong className="font-semibold">profitable growth.</strong></>,
     growthTexto: "Our Growth practice works across six capabilities. Each one connects to your strategy, is measured in the scorecard, and is reviewed in your management cadence.",
-    enfoque: "Our approach", enfoqueTitulo: <>A proven methodology, <strong className="font-semibold">tailored to your organization.</strong></>,
-    impl: "Implementation", implTitulo: <>From strategy to your first monthly performance review <strong className="font-semibold">in twelve weeks.</strong></>,
+    enfoqueTitulo: <>A proven methodology, <strong className="font-semibold">tailored to your organization.</strong></>,
+    implTitulo: <>From strategy to your first monthly performance review <strong className="font-semibold">in twelve weeks.</strong></>,
     implP1: "A typical alignment engagement: we assess where you stand, design the strategy with you, cascade it across every department, and support your team through its first monthly performance review.",
     implP2: "The final timeline depends on the size of your organization and your starting point.",
-    continuo: "Ongoing strategic advisory",
+
     gpTexto: "For organizations that want a long-term strategic partner: strategy, alignment, and growth in a single engagement.",
     gpNota: "Scope, review frequency, and investment are defined in a tailored proposal.",
     gpAlt: "Snow-capped peak under a purple sky",
-    herramienta: "The platform", herramientaTitulo: <>What we design together <strong className="font-semibold">lives on the mêtis platform.</strong></>,
+    herramientaTitulo: <>What we design together <strong className="font-semibold">lives on the mêtis platform.</strong></>,
     herramientaTexto: "Objectives, KPIs, scorecards, and performance reviews in one platform, so the strategy doesn’t stay trapped in a slide deck.",
     conocePlataforma: "Explore the platform",
     cierreTitulo: <>Where should <strong className="font-semibold">we start?</strong></>,
@@ -96,7 +96,6 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
           foto="/sitio/cordillera-alba.webp"
           alt={t.alt as string}
           posicion="center 55%"
-          etiqueta={t.etiqueta as string}
           titulo={t.titulo}
           texto={t.texto as string}
           acciones={<BotonPrincipal href={PROPUESTA} claro>{t.propuesta}</BotonPrincipal>}
@@ -105,8 +104,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.areas}</Etiqueta>
-              <Titulo className="mt-5">{t.areasTitulo}</Titulo>
+              <Titulo>{t.areasTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.areasTexto}</p>
             </Aparece>
 
@@ -133,8 +131,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
         <section className="bg-canvas border-b border-slate-200/70" id="capacidades-growth">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.growth}</Etiqueta>
-              <Titulo className="mt-5">{t.growthTitulo}</Titulo>
+              <Titulo>{t.growthTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.growthTexto}</p>
             </Aparece>
             <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200 border border-slate-200">
@@ -152,8 +149,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
         <section className="bg-[#0E1030] text-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta claro>{t.enfoque}</Etiqueta>
-              <Titulo className="mt-5">{t.enfoqueTitulo}</Titulo>
+              <Titulo>{t.enfoqueTitulo}</Titulo>
             </Aparece>
             <Pasos pasos={c.enfoque} claro />
           </div>
@@ -162,8 +158,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
         <section className="bg-canvas border-b border-slate-200/70">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32 grid lg:grid-cols-[1fr_1fr] gap-14 lg:gap-20 items-center">
             <Aparece>
-              <Etiqueta>{t.impl}</Etiqueta>
-              <Titulo className="mt-5">{t.implTitulo}</Titulo>
+              <Titulo>{t.implTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.implP1}</p>
               <p className="mt-4 text-[17px] leading-relaxed text-slate-600">{t.implP2}</p>
             </Aparece>
@@ -176,8 +171,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
             <div className="relative overflow-hidden rounded-3xl bg-[#0E1030] text-white grid lg:grid-cols-[1.2fr_1fr]">
               <div className="p-10 lg:p-16">
                 <Aparece>
-                  <Etiqueta claro>{t.continuo}</Etiqueta>
-                  <h2 className="mt-5 text-3xl sm:text-4xl font-light leading-tight tracking-tight">mêtis <strong className="font-semibold">Growth Partnership.</strong></h2>
+                  <h2 className="text-3xl sm:text-4xl font-light leading-tight tracking-tight">mêtis <strong className="font-semibold">Growth Partnership.</strong></h2>
                   <p className="mt-5 text-white/75 text-[17px] leading-relaxed">{t.gpTexto}</p>
                 </Aparece>
                 <Aparece retraso={100}>
@@ -198,8 +192,7 @@ export function PaginaSoluciones({ idioma }: { idioma: Idioma }) {
         <section className="bg-canvas border-t border-slate-200/70">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-24 grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
             <Aparece>
-              <Etiqueta>{t.herramienta}</Etiqueta>
-              <Titulo className="mt-5">{t.herramientaTitulo}</Titulo>
+              <Titulo>{t.herramientaTitulo}</Titulo>
               <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-600">{t.herramientaTexto}</p>
             </Aparece>
             <Aparece retraso={100} className="lg:justify-self-end"><EnlaceFlecha href={RUTAS.plataforma[idioma]}>{t.conocePlataforma}</EnlaceFlecha></Aparece>

@@ -16,7 +16,7 @@ import { Logo } from "@/components/ui/Logo";
 import { Encabezado } from "@/components/site/sitio/Encabezado";
 import { Pie } from "@/components/site/sitio/Pie";
 import { Aparece } from "@/components/site/sitio/Aparece";
-import { Portada, Etiqueta, Titulo } from "@/components/site/sitio/piezas";
+import { Portada, Titulo } from "@/components/site/sitio/piezas";
 import { RUTAS, type Idioma } from "@/components/site/sitio/idioma";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -32,7 +32,7 @@ const T = {
     texto: "Mide qué tan conectada está la estrategia con lo que hace cada persona el lunes por la mañana. Al terminar recibes tu índice de 0 a 100, tus cinco dimensiones y la primera brecha que conviene cerrar.",
     empezar: "Empezar el diagnóstico",
     datos: [[String(QUESTIONS.length), "preguntas"], ["6", "minutos"], ["Gratis", "sin compromiso"]] as [string, string][],
-    mide: "Qué mide", mideTitulo: <>Cinco dimensiones que separan a una empresa alineada <strong className="font-semibold">de una que sólo tiene un plan.</strong></>,
+    mideTitulo: <>Cinco dimensiones que separan a una empresa alineada <strong className="font-semibold">de una que sólo tiene un plan.</strong></>,
     consejo: "Respóndelo pensando en cómo opera hoy tu empresa, no en cómo debería operar.",
     alt: "Cumbre nevada bajo un cielo morado",
     pregunta: (n: number, t: number) => `Pregunta ${n} de ${t}`, dimension: "Dimensión", salir: "Salir",
@@ -46,7 +46,7 @@ const T = {
     calculando: "Calculando…", verIndice: "Ver mi Índice de Alineación",
     resultado: "Resultado", esta: "está", de100: "de 100",
     agendar: "Agendar revisión sin costo", pdf: "Descargar PDF",
-    porDimension: "Por dimensión", dimTitulo: <>Dónde estás fuerte <strong className="font-semibold">y dónde se abre la brecha.</strong></>,
+    dimTitulo: <>Dónde estás fuerte <strong className="font-semibold">y dónde se abre la brecha.</strong></>,
     referencia: (s: string, b: number) => `Referencia para empresas de ${s} colaboradores: ${b}`,
     arriba: (n: number) => `Tu índice está ${n} puntos arriba de la referencia.`, abajo: (n: number) => `Tu índice está ${n} puntos abajo de la referencia.`,
     marca: "Referencia", brecha: "Primera brecha a cerrar", recomendacion: "Recomendación mêtis", fase: "Fase de entrada sugerida", siguientePaso: "Siguiente paso",
@@ -62,7 +62,7 @@ const T = {
     texto: "Measure how closely your strategy is connected to what every person does on Monday morning. When you finish, you’ll receive your alignment score from 0 to 100, your results across five dimensions, and the first gap to close.",
     empezar: "Start the assessment",
     datos: [[String(QUESTIONS.length), "questions"], ["6", "minutes"], ["Free", "no obligation"]] as [string, string][],
-    mide: "What we measure", mideTitulo: <>Five dimensions that separate an aligned organization <strong className="font-semibold">from one that simply has a plan.</strong></>,
+    mideTitulo: <>Five dimensions that separate an aligned organization <strong className="font-semibold">from one that simply has a plan.</strong></>,
     consejo: "Answer based on how your organization actually operates today, not how it should.",
     alt: "Snow-capped peak under a purple sky",
     pregunta: (n: number, t: number) => `Question ${n} of ${t}`, dimension: "Dimension", salir: "Exit",
@@ -76,7 +76,7 @@ const T = {
     calculando: "Calculating…", verIndice: "See my Alignment Index",
     resultado: "Results", esta: "is", de100: "out of 100",
     agendar: "Schedule a complimentary review", pdf: "Download PDF",
-    porDimension: "By dimension", dimTitulo: <>Where you are strong, <strong className="font-semibold">and where the gaps are.</strong></>,
+    dimTitulo: <>Where you are strong, <strong className="font-semibold">and where the gaps are.</strong></>,
     referencia: (s: string, b: number) => `Benchmark for companies with ${s} employees: ${b}`,
     arriba: (n: number) => `Your score is ${n} points above the benchmark.`, abajo: (n: number) => `Your score is ${n} points below the benchmark.`,
     marca: "Benchmark", brecha: "First gap to close", recomendacion: "mêtis recommendation", fase: "Suggested entry phase", siguientePaso: "Next step",
@@ -141,7 +141,6 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
           foto="/sitio/cumbre-nevada.webp"
           alt={t.alt}
           posicion="center 45%"
-          etiqueta={t.etiqueta}
           titulo={t.titulo}
           texto={t.texto}
           acciones={<>
@@ -154,8 +153,7 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32 grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
             <Aparece>
-              <Etiqueta>{t.mide}</Etiqueta>
-              <Titulo className="mt-5">{t.mideTitulo}</Titulo>
+              <Titulo>{t.mideTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.consejo}</p>
               <div className="mt-10"><Boton onClick={() => setStep("quiz")}>{t.empezar}</Boton></div>
             </Aparece>
@@ -186,16 +184,15 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
               <Image src="/sitio/cordillera-alba.webp" alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="-z-20 object-cover" style={{ objectPosition: "center 55%" }} />
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/95 via-[#0E1030]/55 to-[#0E1030]/25" />
               <div className="w-full px-6 lg:px-14 pt-16 pb-10 lg:pb-16">
-                <Etiqueta claro>{t.etiqueta}</Etiqueta>
                 {step === "quiz" ? (
                   <>
-                    <p className="mt-5 text-sm text-white/60">{t.dimension} {q.dim} / {DIMENSIONS.length}</p>
+                    <p className="text-sm text-white/60">{t.dimension} {q.dim} / {DIMENSIONS.length}</p>
                     <h2 className="mt-1 text-3xl sm:text-4xl font-light leading-tight tracking-tight">{dimTxt(q.dim).name}</h2>
                     <p className="mt-3 max-w-md text-white/75 leading-relaxed hidden sm:block">{dimTxt(q.dim).question}</p>
                   </>
                 ) : (
                   <>
-                    <p className="mt-5 text-sm text-white/60">{t.casiListo}</p>
+                    <p className="text-sm text-white/60">{t.casiListo}</p>
                     <h2 className="mt-1 text-3xl sm:text-4xl font-light leading-tight tracking-tight">{t.respondidas(answered, QUESTIONS.length)}</h2>
                   </>
                 )}
@@ -294,9 +291,8 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0E1030]/95 via-[#0E1030]/60 to-[#0E1030]/35" />
           <div className="mx-auto max-w-7xl px-6 lg:px-10 pt-36 pb-16 lg:pb-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
             <div>
-              <Aparece><div className="text-[12px] font-medium uppercase tracking-[0.22em] text-white/70">{t.etiqueta} · {fecha}</div></Aparece>
-              <Aparece retraso={80}><h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.08] tracking-tight">{empresa} {t.esta} <strong className="font-semibold">{nivel.name.toLowerCase()}.</strong></h1></Aparece>
-              <Aparece retraso={160}><p className="mt-6 max-w-2xl text-lg text-white/80 leading-relaxed">{nivel.reading}</p></Aparece>
+              <Aparece><h1 className="text-4xl sm:text-5xl lg:text-6xl font-light leading-[1.08] tracking-tight">{empresa} {t.esta} <strong className="font-semibold">{nivel.name.toLowerCase()}.</strong></h1></Aparece>
+              <Aparece retraso={160}><p className="mt-6 max-w-2xl text-lg text-white/80 leading-relaxed">{nivel.reading}</p><p className="mt-3 text-sm text-white/60">{fecha}</p></Aparece>
               <Aparece retraso={240}>
                 <div className="mt-9 flex flex-wrap items-center gap-4">
                   <Link href={`${RUTAS.contacto[idioma]}?interes=indice`} className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium bg-white text-ink hover:bg-indigo-soft transition-colors">{t.agendar}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
@@ -314,8 +310,7 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-28 grid lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-24">
             <Aparece>
-              <Etiqueta>{t.porDimension}</Etiqueta>
-              <Titulo className="mt-5">{t.dimTitulo}</Titulo>
+              <Titulo>{t.dimTitulo}</Titulo>
               <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{t.referencia(tamano, bench)}. {result.total >= bench ? t.arriba(result.total - bench) : t.abajo(bench - result.total)}</p>
             </Aparece>
             <ol className="border-t border-slate-300">
@@ -345,8 +340,8 @@ export function IndiceWizard({ idioma = "es" }: { idioma?: Idioma }) {
         <section className="bg-canvas border-y border-slate-200/70">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-28 grid lg:grid-cols-[1fr_1.3fr] gap-14 lg:gap-24">
             <Aparece>
-              <Etiqueta>{t.brecha}</Etiqueta>
-              <Titulo className="mt-5">{dimTxt(result.weakest.dim.id).name} <strong className="font-semibold">· {result.weakest.pct}/100</strong></Titulo>
+              <p className="text-[17px] text-slate-600">{t.brecha}</p>
+              <Titulo className="mt-2">{dimTxt(result.weakest.dim.id).name} <strong className="font-semibold">· {result.weakest.pct}/100</strong></Titulo>
               <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{dimTxt(result.weakest.dim.id).question}</p>
             </Aparece>
             <ol className="divide-y divide-slate-200 border-y border-slate-200">
