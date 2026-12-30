@@ -7,6 +7,9 @@ export interface PriceTier { id: string; name: string; from: number; to: number 
 
 export const MIN_SEATS = 15;
 
+/** Cuota de configuración inicial: oculta en el sitio hasta definirla. Con `true` vuelve a salir (con los montos de `setup`). */
+export const MOSTRAR_CONFIGURACION: boolean = false;
+
 export const PRICE_TIERS: PriceTier[] = [
   { id: "arranca", name: "Arranque", from: 15, to: 60, price: 189, setup: "$35,000" },
   { id: "crece", name: "Crecimiento", from: 61, to: 300, price: 159, setup: "$75,000", hot: true },

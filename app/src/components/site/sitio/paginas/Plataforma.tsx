@@ -8,7 +8,7 @@ import { Portada, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre 
 import { CONTENIDO } from "../contenido";
 import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
 import { PlatformGlimpse } from "@/components/deck/PlatformGlimpse";
-import { PRICE_TIERS, MIN_SEATS } from "@/lib/billing";
+import { PRICE_TIERS, MIN_SEATS, MOSTRAR_CONFIGURACION } from "@/lib/billing";
 
 export const META_PLATAFORMA: Record<Idioma, Metadata> = {
   es: {
@@ -43,7 +43,7 @@ const T: Record<Idioma, Textos> = {
     masElegido: "Más elegido", con: "colaboradores con scorecard", a: "a", masDe: "Más de",
     medida: "A la medida", porMes: "MXN por colaborador con scorecard al mes, plan anual", volumen: "Precio por volumen y alcance",
     configuracion: "Configuración inicial:",
-    notaPrecios: `Precios en MXN antes de IVA. Mínimo ${MIN_SEATS} colaboradores con scorecard. Se factura el número máximo de scorecards activos del mes. La configuración inicial se bonifica al 100% si contratas la Arquitectura Estratégica. Los primeros 10 Clientes Fundadores reciben 20% de descuento en plataforma durante 24 meses.`,
+    notaPrecios: `Precios en MXN antes de IVA. Mínimo ${MIN_SEATS} colaboradores con scorecard. Se factura el número máximo de scorecards activos del mes. ${MOSTRAR_CONFIGURACION ? "La configuración inicial se bonifica al 100% si contratas la Arquitectura Estratégica. " : ""}Los primeros 10 Clientes Fundadores reciben 20% de descuento en plataforma durante 24 meses.`,
     buscas: "¿Buscas consultoría?", propuesta: "Solicita una propuesta",
     cierreTitulo: <>Conoce la plataforma <strong className="font-semibold">con tus propios retos.</strong></>,
     cierreTexto: "Te mostramos cómo se vería tu estrategia en mêtis y qué plan tiene más sentido para tu empresa.",
@@ -79,7 +79,7 @@ const T: Record<Idioma, Textos> = {
     masElegido: "Most popular", con: "employees with a scorecard", a: "to", masDe: "More than",
     medida: "Custom", porMes: "MXN per employee with a scorecard, per month, billed annually", volumen: "Volume- and scope-based pricing",
     configuracion: "One-time setup fee:",
-    notaPrecios: `Prices in Mexican pesos (MXN), excluding VAT. Minimum of ${MIN_SEATS} employees with a scorecard. Billing is based on the highest number of active scorecards in each month. The setup fee is fully credited when you engage our Strategic Architecture service. Our first 10 Founding Clients receive 20% off the platform for 24 months.`,
+    notaPrecios: `Prices in Mexican pesos (MXN), excluding VAT. Minimum of ${MIN_SEATS} employees with a scorecard. Billing is based on the highest number of active scorecards in each month. ${MOSTRAR_CONFIGURACION ? "The setup fee is fully credited when you engage our Strategic Architecture service. " : ""}Our first 10 Founding Clients receive 20% off the platform for 24 months.`,
     buscas: "Looking for consulting?", propuesta: "Request a proposal",
     cierreTitulo: <>See the platform <strong className="font-semibold">applied to your own challenges.</strong></>,
     cierreTexto: "We’ll show you what your strategy would look like in mêtis and which plan best fits your organization.",
@@ -216,7 +216,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
                   <p className="mt-1 text-sm text-slate-500">{p.to ? `${fmt(p.from)} ${t.a} ${fmt(p.to)}` : `${t.masDe} ${fmt(p.from - 1)}`} {t.con}</p>
                   <div className="mt-8 text-4xl font-light tracking-tight tabular-nums">{p.price ? `$${p.price}` : t.medida}</div>
                   <p className="mt-2 text-sm text-slate-500">{p.price ? t.porMes : t.volumen}</p>
-                  <p className="mt-6 pt-4 border-t border-slate-200 text-sm text-slate-600">{t.configuracion} <span className="font-medium text-ink">{setup(p.setup)}</span></p>
+                  {MOSTRAR_CONFIGURACION && <p className="mt-6 pt-4 border-t border-slate-200 text-sm text-slate-600">{t.configuracion} <span className="font-medium text-ink">{setup(p.setup)}</span></p>}
                 </Aparece>
               ))}
             </div>
