@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Encabezado } from "../Encabezado";
 import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
-import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre } from "../piezas";
+import { Portada, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre } from "../piezas";
 import { CONTENIDO } from "../contenido";
 import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
 import { PlatformGlimpse } from "@/components/deck/PlatformGlimpse";
@@ -26,19 +26,19 @@ type Textos = Record<string, ReactNode> & { hilo: [string, string][]; principios
 
 const T: Record<Idioma, Textos> = {
   es: {
-    alt: "Silueta de una montaña bajo un cielo índigo", etiqueta: "Plataforma mêtis",
+    alt: "Silueta de una montaña bajo un cielo índigo",
     titulo: <>El sistema de gestión que conecta la estrategia, <strong className="font-semibold">las personas y el crecimiento.</strong></>,
     texto: "Combinamos consultoría estratégica, alineación organizacional y tecnología para convertir la estrategia en resultados empresariales medibles y sostenibles.",
     demo: "Solicita una demo", verPrecios: "Ver precios",
-    como: "Cómo funciona", comoTitulo: <>Un solo hilo, de la estrategia <strong className="font-semibold">al resultado.</strong></>,
+    comoTitulo: <>Un solo hilo, de la estrategia <strong className="font-semibold">al resultado.</strong></>,
     comoTexto: "Cada paso alimenta al siguiente: si cambia una prioridad, sabes qué objetivos, indicadores y personas se ven afectados.",
-    vista: "Vista previa", vistaTitulo: <>Todo en un solo lugar. <strong className="font-semibold">Y se mueve solo.</strong></>,
+    vistaTitulo: <>Todo en un solo lugar. <strong className="font-semibold">Y se mueve solo.</strong></>,
     vistaTexto: "La estrategia, los scorecards, los datos y las sesiones conectados: capturas una vez y lo demás se actualiza.",
     tambien: "También:", ejemplo: "Pantallas con datos de ejemplo.",
     explorar: "Explorar la plataforma en modo demo",
-    modulos: "Módulos", modulosTitulo: <>Todo lo que tu gestión estratégica necesita, <strong className="font-semibold">conectado.</strong></>,
+    modulosTitulo: <>Todo lo que tu gestión estratégica necesita, <strong className="font-semibold">conectado.</strong></>,
     retos: <>¿Quieres verla con <strong className="font-semibold">los retos de tu empresa?</strong></>,
-    precios: "Precios de la plataforma", preciosTitulo: <>Un precio que <strong className="font-semibold">crece contigo.</strong></>,
+    preciosTitulo: <>Un precio que <strong className="font-semibold">crece contigo.</strong></>,
     preciosTexto: "Pagas sólo por los colaboradores activos con scorecard, no por toda tu plantilla. Todos los planes incluyen la plataforma completa.",
     masElegido: "Más elegido", con: "colaboradores con scorecard", a: "a", masDe: "Más de",
     medida: "A la medida", porMes: "MXN por colaborador con scorecard al mes, plan anual", volumen: "Precio por volumen y alcance",
@@ -62,19 +62,19 @@ const T: Record<Idioma, Textos> = {
     ],
   },
   en: {
-    alt: "Silhouette of a mountain under an indigo sky", etiqueta: "mêtis platform",
+    alt: "Silhouette of a mountain under an indigo sky",
     titulo: <>The operating system for strategy, <strong className="font-semibold">people, and growth.</strong></>,
     texto: "We combine strategic advisory, organizational alignment, and technology to turn strategic intent into measurable, sustainable business results.",
     demo: "Request a demo", verPrecios: "View pricing",
-    como: "How it works", comoTitulo: <>One connected journey <strong className="font-semibold">from strategy to results.</strong></>,
+    comoTitulo: <>One connected journey <strong className="font-semibold">from strategy to results.</strong></>,
     comoTexto: "Each step feeds the next. When a priority changes, you know exactly which objectives, KPIs, and people are affected.",
-    vista: "Preview", vistaTitulo: <>Everything in one place. <strong className="font-semibold">And it runs itself.</strong></>,
+    vistaTitulo: <>Everything in one place. <strong className="font-semibold">And it runs itself.</strong></>,
     vistaTexto: "Strategy, scorecards, data and reviews, connected: enter a number once and everything else updates.",
     tambien: "Also:", ejemplo: "Screens shown with sample data.",
     explorar: "Explore the platform in demo mode",
-    modulos: "Modules", modulosTitulo: <>Everything you need to manage and execute your strategy, <strong className="font-semibold">connected.</strong></>,
+    modulosTitulo: <>Everything you need to manage and execute your strategy, <strong className="font-semibold">connected.</strong></>,
     retos: <>Want to see it applied to <strong className="font-semibold">your company’s challenges?</strong></>,
-    precios: "Platform pricing", preciosTitulo: <>Pricing that scales <strong className="font-semibold">with your business.</strong></>,
+    preciosTitulo: <>Pricing that scales <strong className="font-semibold">with your business.</strong></>,
     preciosTexto: "You only pay for active employees with a scorecard, not your entire headcount. Every plan includes the full platform.",
     masElegido: "Most popular", con: "employees with a scorecard", a: "to", masDe: "More than",
     medida: "Custom", porMes: "MXN per employee with a scorecard, per month, billed annually", volumen: "Volume- and scope-based pricing",
@@ -119,7 +119,6 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
           foto="/sitio/cumbre-noche.webp"
           alt={t.alt as string}
           posicion="center 70%"
-          etiqueta={t.etiqueta as string}
           titulo={t.titulo}
           texto={t.texto as string}
           acciones={<>
@@ -131,8 +130,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.como}</Etiqueta>
-              <Titulo className="mt-5">{t.comoTitulo}</Titulo>
+              <Titulo>{t.comoTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.comoTexto}</p>
             </Aparece>
             <ol className="mt-16 grid sm:grid-cols-2 lg:grid-cols-5 gap-y-10">
@@ -155,8 +153,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
               <div>
-                <Etiqueta>{t.vista}</Etiqueta>
-                <Titulo className="mt-5">{t.vistaTitulo}</Titulo>
+                <Titulo>{t.vistaTitulo}</Titulo>
               </div>
               <p className="text-[17px] leading-relaxed text-slate-600">{t.vistaTexto}</p>
             </Aparece>
@@ -173,8 +170,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.modulos}</Etiqueta>
-              <Titulo className="mt-5">{t.modulosTitulo}</Titulo>
+              <Titulo>{t.modulosTitulo}</Titulo>
             </Aparece>
             <div className="mt-16 grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
               {c.modulos.map((m, i) => (
@@ -209,8 +205,7 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
         <section id="precios" className="bg-white scroll-mt-20">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.precios}</Etiqueta>
-              <Titulo className="mt-5">{t.preciosTitulo}</Titulo>
+              <Titulo>{t.preciosTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.preciosTexto}</p>
             </Aparece>
             <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 border-t border-slate-300">

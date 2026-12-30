@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Encabezado } from "../Encabezado";
 import { Pie } from "../Pie";
 import { Aparece } from "../Aparece";
-import { Portada, Etiqueta, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
+import { Portada, Titulo, BotonPrincipal, BotonSecundario, EnlaceFlecha, Cierre, Pasos } from "../piezas";
 import { CONTENIDO } from "../contenido";
 import { RUTAS, alternos, metaEn, demoHref, propuestaHref, type Idioma } from "../idioma";
 
@@ -28,15 +28,15 @@ const T: Record<Idioma, Record<string, ReactNode>> = {
     p1: "La dirección tiene clara la visión, pero no llega con la misma fuerza a cada área.",
     p2: "Los indicadores se multiplican y cada equipo mide el éxito a su manera.",
     p3: "Las reuniones discuten el dato, no la decisión, y el plan anual se queda en el cajón.",
-    reto: "El reto", retoTitulo: <>La estrategia existe. <strong className="font-semibold">El problema es que no baja.</strong></>,
+    retoTitulo: <>La estrategia existe. <strong className="font-semibold">El problema es que no baja.</strong></>,
     retoP1: "Cuando una empresa crece, la visión del consejo y lo que hace cada colaborador el lunes por la mañana se separan.",
     retoP2: "mêtis existe para cerrar esa distancia: elegir con claridad, traducirla en compromisos concretos y medir si de verdad está pasando.",
-    areas: "Áreas de práctica", areasTitulo: <>Tres prácticas, un mismo objetivo: <strong className="font-semibold">que la estrategia se cumpla.</strong></>, verSoluciones: "Ver todas las soluciones",
-    enfoque: "Nuestro enfoque", enfoqueTitulo: <>De la claridad a las decisiones. <strong className="font-semibold">De las decisiones a los resultados.</strong></>,
-    formas: "Dos formas de trabajar juntos", formasTitulo: <>Criterio experto para decidir. <strong className="font-semibold">Tecnología para sostenerlo.</strong></>,
+    areasTitulo: <>Tres prácticas, un mismo objetivo: <strong className="font-semibold">que la estrategia se cumpla.</strong></>, verSoluciones: "Ver todas las soluciones",
+    enfoqueTitulo: <>De la claridad a las decisiones. <strong className="font-semibold">De las decisiones a los resultados.</strong></>,
+    formasTitulo: <>Criterio experto para decidir. <strong className="font-semibold">Tecnología para sostenerlo.</strong></>,
     consultoria: "Consultoría", consultoriaTitulo: "Diseñamos y acompañamos la estrategia", consultoriaTexto: "Un equipo que trabaja con tu dirección: diagnóstico, arquitectura estratégica, despliegue a cada área y un ritmo de gestión que se sostiene.", conoceSoluciones: "Conoce las soluciones",
     plataforma: "Plataforma mêtis", plataformaTitulo: "La estrategia, viva en el día a día", plataformaTexto: "Objetivos, indicadores, scorecards por persona y sesiones de seguimiento en un solo lugar, con un dato y un dueño para cada cifra.", demo: "Solicita una demo", conocePlataforma: "Conoce la plataforma",
-    indice: "Índice de Alineación", indiceTitulo: <>¿Qué tan alineada está tu empresa <strong className="font-semibold">con su estrategia?</strong></>, indiceTexto: "Responde en seis minutos y recibe en PDF dónde está la brecha entre tu estrategia y tu operación, y qué hacer primero. Es gratis.", medirMi: "Medir mi alineación",
+    indiceTitulo: <>¿Qué tan alineada está tu empresa <strong className="font-semibold">con su estrategia?</strong></>, indiceTexto: "Responde en seis minutos y recibe en PDF dónde está la brecha entre tu estrategia y tu operación, y qué hacer primero. Es gratis.", medirMi: "Medir mi alineación",
     cierreTitulo: <>Hablemos de hacia dónde <strong className="font-semibold">quieres llevar tu empresa.</strong></>, cierreTexto: "Te escuchamos, entendemos tu contexto y te enviamos una propuesta a la medida.", escribenos: "Escríbenos",
   },
   en: {
@@ -48,15 +48,15 @@ const T: Record<Idioma, Record<string, ReactNode>> = {
     p1: "Leadership has a clear vision, but it loses strength on its way to every department.",
     p2: "Metrics multiply, and every team defines success on its own terms.",
     p3: "Meetings debate the numbers instead of making decisions, and the annual plan ends up on a shelf.",
-    reto: "The challenge", retoTitulo: <>The strategy is there. <strong className="font-semibold">The challenge is execution.</strong></>,
+    retoTitulo: <>The strategy is there. <strong className="font-semibold">The challenge is execution.</strong></>,
     retoP1: "As a company grows, the gap widens between the board’s vision and what each team member does on Monday morning.",
     retoP2: "mêtis exists to close that gap: make clear choices, translate them into concrete commitments, and measure whether they are actually happening.",
-    areas: "Practice areas", areasTitulo: <>Three practices. <strong className="font-semibold">One goal: turning strategy into results.</strong></>, verSoluciones: "See all solutions",
-    enfoque: "Our approach", enfoqueTitulo: <>From clarity to decisions. <strong className="font-semibold">From decisions to results.</strong></>,
-    formas: "Two ways to work with us", formasTitulo: <>Expert guidance for better decisions. <strong className="font-semibold">Technology to sustain execution.</strong></>,
+    areasTitulo: <>Three practices. <strong className="font-semibold">One goal: turning strategy into results.</strong></>, verSoluciones: "See all solutions",
+    enfoqueTitulo: <>From clarity to decisions. <strong className="font-semibold">From decisions to results.</strong></>,
+    formasTitulo: <>Expert guidance for better decisions. <strong className="font-semibold">Technology to sustain execution.</strong></>,
     consultoria: "Consulting", consultoriaTitulo: "We design your strategy and guide its execution", consultoriaTexto: "A team that works alongside your leadership: assessment, strategic architecture, strategy cascading across every department, and a management cadence built to last.", conoceSoluciones: "Explore our solutions",
     plataforma: "mêtis platform", plataformaTitulo: "Bringing strategy to life every day", plataformaTexto: "Objectives, KPIs, individual scorecards, and performance reviews in one platform, with a single source of truth and one owner for every metric.", demo: "Request a demo", conocePlataforma: "Explore the platform",
-    indice: "Alignment Index", indiceTitulo: <>How aligned is your organization <strong className="font-semibold">with its strategy?</strong></>, indiceTexto: "In six minutes, get a PDF that shows where your strategy and your operations diverge, and what to address first. It’s free.", medirMi: "Measure your alignment",
+    indiceTitulo: <>How aligned is your organization <strong className="font-semibold">with its strategy?</strong></>, indiceTexto: "In six minutes, get a PDF that shows where your strategy and your operations diverge, and what to address first. It’s free.", medirMi: "Measure your alignment",
     cierreTitulo: <>Let’s talk about where <strong className="font-semibold">you want to take your business.</strong></>, cierreTexto: "We listen, understand your context, and send you a tailored proposal.", escribenos: "Contact us",
   },
 };
@@ -73,7 +73,6 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
           foto="/sitio/cumbres-rosa.webp"
           alt={t.alt as string}
           posicion="center 70%"
-          etiqueta="Strategy · Strategic Alignment · Growth"
           titulo={t.titulo}
           texto={t.texto as string}
           acciones={<>
@@ -98,8 +97,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
         <section className="bg-canvas border-y border-slate-200/70">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-28 grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
             <Aparece>
-              <Etiqueta>{t.reto}</Etiqueta>
-              <Titulo className="mt-5">{t.retoTitulo}</Titulo>
+              <Titulo>{t.retoTitulo}</Titulo>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{t.retoP1}</p>
               <p className="mt-4 text-[17px] leading-relaxed text-slate-600">{t.retoP2}</p>
             </Aparece>
@@ -118,8 +116,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <div className="flex flex-col lg:flex-row lg:items-end gap-8 justify-between">
               <Aparece className="max-w-3xl">
-                <Etiqueta>{t.areas}</Etiqueta>
-                <Titulo className="mt-5">{t.areasTitulo}</Titulo>
+                <Titulo>{t.areasTitulo}</Titulo>
               </Aparece>
               <Aparece retraso={100}><EnlaceFlecha href={RUTAS.soluciones[idioma]}>{t.verSoluciones}</EnlaceFlecha></Aparece>
             </div>
@@ -145,8 +142,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
         <section className="bg-[#0E1030] text-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta claro>{t.enfoque}</Etiqueta>
-              <Titulo className="mt-5">{t.enfoqueTitulo}</Titulo>
+              <Titulo>{t.enfoqueTitulo}</Titulo>
             </Aparece>
             <Pasos pasos={c.enfoque} claro />
           </div>
@@ -155,8 +151,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-24 lg:py-32">
             <Aparece className="max-w-3xl">
-              <Etiqueta>{t.formas}</Etiqueta>
-              <Titulo className="mt-5">{t.formasTitulo}</Titulo>
+              <Titulo>{t.formasTitulo}</Titulo>
             </Aparece>
             <div className="mt-14 grid lg:grid-cols-2 gap-6">
               <Aparece className="h-full">
@@ -188,8 +183,7 @@ export function PaginaInicio({ idioma }: { idioma: Idioma }) {
         <section className="bg-canvas border-t border-slate-200/70">
           <div className="mx-auto max-w-7xl px-6 lg:px-10 py-20 lg:py-24 grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
             <Aparece>
-              <Etiqueta>{t.indice}</Etiqueta>
-              <Titulo className="mt-5">{t.indiceTitulo}</Titulo>
+              <Titulo>{t.indiceTitulo}</Titulo>
               <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-600">{t.indiceTexto}</p>
             </Aparece>
             <Aparece retraso={100} className="lg:justify-self-end"><BotonPrincipal href={RUTAS.indice[idioma]}>{t.medirMi}</BotonPrincipal></Aparece>
